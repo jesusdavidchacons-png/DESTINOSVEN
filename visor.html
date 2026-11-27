@@ -2,40 +2,447 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8" />
-  <title>Visor VR 360° Nativo - Meta Quest 3</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Visor VR &amp; Destinos — Meta Quest</title>
   <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
   <style>
-    body { margin: 0; background: #000; color: #fff; font-family: system-ui, sans-serif; overflow: hidden; }
+    :root {
+      --bg-base: #070b14;
+      --bg-card: #121b2e;
+      --bg-card-hover: #192640;
+      --accent: #38bdf8;
+      --accent-gold: #f5b942;
+      --ok: #4ade80;
+      --pending: #fbbf24;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: var(--bg-base);
+      color: var(--text-main);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      overflow: hidden;
+      min-height: 100vh;
+    }
+
+    /* Fondo base del entorno antes de reproducir */
+    #backdrop-stage {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      background:
+        radial-gradient(circle at 20% 20%, rgba(56, 189, 248, 0.14), transparent 45%),
+        radial-gradient(circle at 80% 75%, rgba(245, 185, 66, 0.12), transparent 50%),
+        linear-gradient(160deg, #060913 0%, #0d1629 100%);
+      transition: filter 0.35s ease;
+    }
+
+    /* Oscurecimiento del 50% al reproducir video 2D (Táchira, Lara, Aragua) */
+    #dimmer-50 {
+      position: fixed;
+      inset: 0;
+      z-index: 20;
+      background: rgba(0, 0, 0, 0);
+      pointer-events: none;
+      transition: background-color 0.35s ease;
+    }
+    body.dim-2d-active #dimmer-50 {
+      background: rgba(0, 0, 0, 0.5);
+    }
+
+    /* Reproductor 2D envolvente sobre el fondo oscurecido al 50% */
+    #player-2d-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 30;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 28px;
+      pointer-events: auto;
+    }
+    body.mode-2d-playing #player-2d-layer {
+      display: flex;
+    }
+
+    .player-2d-shell {
+      width: 100%;
+      max-width: 1120px;
+      background: rgba(8, 13, 24, 0.86);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: 0 28px 80px rgba(0, 0, 0, 0.75);
+      backdrop-filter: blur(12px);
+    }
+
+    .player-2d-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 20px;
+      background: rgba(15, 23, 42, 0.85);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .player-2d-title {
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      font-size: 1rem;
+      color: var(--accent);
+    }
+
+    .player-2d-badge {
+      font-size: 0.75rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(245, 185, 66, 0.16);
+      color: var(--accent-gold);
+      border: 1px solid rgba(245, 185, 66, 0.35);
+      font-weight: 700;
+    }
+
+    #video-2d {
+      width: 100%;
+      max-height: 72vh;
+      display: block;
+      background: #000;
+    }
+
+    .player-2d-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 20px;
+      background: rgba(10, 15, 28, 0.92);
+    }
+
+    .ctrl-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .btn-ctrl {
+      padding: 10px 16px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(30, 41, 59, 0.9);
+      color: #fff;
+      font-weight: 700;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+    .btn-ctrl:hover { background: rgba(51, 65, 85, 0.95); }
+    .btn-ctrl.close {
+      background: rgba(225, 29, 72, 0.22);
+      border-color: rgba(244, 63, 94, 0.45);
+      color: #fda4af;
+    }
+
+    /* Menú principal de destinos en el visor / tótem */
+    #hub-menu {
+      position: fixed;
+      inset: 0;
+      z-index: 10;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 28px;
+      text-align: center;
+    }
+    body.hub-visible #hub-menu {
+      display: flex;
+    }
+
+    .hub-heading {
+      margin: 0 0 6px;
+      font-size: 1.85rem;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+    }
+
+    .hub-sub {
+      margin: 0 0 24px;
+      color: var(--text-muted);
+      font-size: 0.95rem;
+    }
+
+    .destinos-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+      max-width: 1020px;
+      width: 100%;
+    }
+
+    .destino-card {
+      background: rgba(18, 27, 46, 0.88);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 16px;
+      padding: 20px;
+      text-align: left;
+      cursor: pointer;
+      transition: transform 0.18s ease, border-color 0.18s ease, background 0.18s ease;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+      color: #fff;
+    }
+    .destino-card:hover {
+      transform: translateY(-3px);
+      border-color: var(--accent);
+      background: var(--bg-card-hover);
+    }
+    .destino-card.is-360 {
+      border-color: rgba(245, 185, 66, 0.45);
+      background: linear-gradient(155deg, rgba(25, 38, 64, 0.95), rgba(36, 26, 12, 0.85));
+    }
+    .destino-card.is-360:hover {
+      border-color: var(--accent-gold);
+    }
+
+    .tag-tipo {
+      display: inline-block;
+      font-size: 0.7rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 4px 8px;
+      border-radius: 6px;
+      background: rgba(56, 189, 248, 0.15);
+      color: var(--accent);
+      width: fit-content;
+    }
+    .destino-card.is-360 .tag-tipo {
+      background: rgba(245, 185, 66, 0.2);
+      color: var(--accent-gold);
+    }
+
+    .destino-nombre {
+      font-size: 1.25rem;
+      font-weight: 800;
+      margin: 2px 0;
+    }
+
+    .destino-desc {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      line-height: 1.35;
+    }
+
+    /* Panel inicial de carga offline en las Meta Quest */
     #setup-panel {
-      position: fixed; inset: 0; z-index: 9999; background: rgba(10, 15, 28, 0.96);
-      display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 30px; text-align: center;
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: rgba(10, 15, 28, 0.97);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      text-align: center;
+      overflow-y: auto;
     }
-    .box { background: #1e293b; padding: 24px; border-radius: 16px; max-width: 520px; width: 100%; margin: 12px 0; }
-    .row { display: flex; justify-content: space-between; align-items: center; margin: 14px 0; text-align: left; }
+
+    .box {
+      background: #1e293b;
+      padding: 20px 24px;
+      border-radius: 16px;
+      max-width: 580px;
+      width: 100%;
+      margin: 12px 0;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin: 12px 0;
+      padding-bottom: 10px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      text-align: left;
+    }
+    .row:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+      margin-bottom: 0;
+    }
+
+    input[type="file"] {
+      max-width: 210px;
+      color: #cbd5e1;
+      font-size: 0.78rem;
+    }
+
     button.start {
-      margin-top: 20px; padding: 18px 36px; font-size: 1.2rem; font-weight: bold;
-      background: #0284c7; color: white; border: none; border-radius: 14px; cursor: pointer;
+      margin-top: 16px;
+      padding: 16px 34px;
+      font-size: 1.1rem;
+      font-weight: 800;
+      background: #0284c7;
+      color: white;
+      border: none;
+      border-radius: 14px;
+      cursor: pointer;
     }
-    .ok { color: #4ade80; font-weight: bold; }
-    .pending { color: #fbbf24; }
+    button.start:hover { background: #0369a1; }
+
+    .ok { color: var(--ok); font-weight: 700; font-size: 0.85rem; }
+    .pending { color: var(--pending); font-size: 0.85rem; }
+
     #debug-bar {
-      position: fixed; top: 10px; left: 10px; z-index: 10000; background: rgba(0,0,0,0.8);
-      padding: 8px 14px; border-radius: 8px; font-size: 0.85rem; color: #38bdf8;
+      position: fixed;
+      top: 10px;
+      left: 10px;
+      z-index: 10000;
+      background: rgba(0, 0, 0, 0.82);
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      color: #38bdf8;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    #btn-reabrir-config {
+      position: fixed;
+      top: 10px;
+      right: 10px;
+      z-index: 9500;
+      background: rgba(15, 23, 42, 0.85);
+      color: #e2e8f0;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: none;
+    }
+    body.hub-visible #btn-reabrir-config {
+      display: block;
     }
   </style>
 </head>
-<body>
+<body class="hub-visible">
+
+  <div id="backdrop-stage"></div>
+  <div id="dimmer-50"></div>
 
   <div id="debug-bar">Estado: Esperando inicio...</div>
+  <button id="btn-reabrir-config" onclick="mostrarConfiguracion()">⚙ Cargar / Cambiar Videos</button>
 
+  <!-- MENÚ PRINCIPAL DE DESTINOS EN EL VISOR -->
+  <div id="hub-menu">
+    <h2 class="hub-heading">Selecciona un Destino</h2>
+    <p class="hub-sub">Videos 2D con fondo oscurecido al 50% y vuelo inmersivo 360° en memoria local de las Meta Quest</p>
+
+    <div class="destinos-grid">
+      <button class="destino-card" onclick="reproducirDestino('tachira')">
+        <span class="tag-tipo">Video 2D · Fondo 50%</span>
+        <div>
+          <div class="destino-nombre">Táchira</div>
+          <div class="destino-desc">Reproducción 2D envolvente con atenuación de entorno al 50%.</div>
+        </div>
+      </button>
+
+      <button class="destino-card" onclick="reproducirDestino('lara')">
+        <span class="tag-tipo">Video 2D · Fondo 50%</span>
+        <div>
+          <div class="destino-nombre">Lara</div>
+          <div class="destino-desc">Reproducción 2D envolvente con atenuación de entorno al 50%.</div>
+        </div>
+      </button>
+
+      <button class="destino-card" onclick="reproducirDestino('aragua')">
+        <span class="tag-tipo">Video 2D · Fondo 50%</span>
+        <div>
+          <div class="destino-nombre">Aragua</div>
+          <div class="destino-desc">Reproducción 2D envolvente con atenuación de entorno al 50%.</div>
+        </div>
+      </button>
+
+      <button class="destino-card is-360" onclick="reproducirDestino('coloniatovar')">
+        <span class="tag-tipo">Vuelo 360° · Inmersivo</span>
+        <div>
+          <div class="destino-nombre">Colonia Tovar 360°</div>
+          <div class="destino-desc">Vuelo 360° por la Colonia Tovar en capa equirectangular sin costura.</div>
+        </div>
+      </button>
+    </div>
+  </div>
+
+  <!-- REPRODUCTOR 2D PARA TÁCHIRA, LARA Y ARAGUA (SOBRE FONDO OSCURECIDO AL 50%) -->
+  <div id="player-2d-layer">
+    <div class="player-2d-shell">
+      <div class="player-2d-header">
+        <div class="player-2d-title" id="titulo-2d-activo">Destino 2D</div>
+        <span class="player-2d-badge">Fondo 50% Oscurecido</span>
+      </div>
+
+      <video id="video-2d" playsinline webkit-playsinline controls></video>
+
+      <div class="player-2d-controls">
+        <div class="ctrl-group">
+          <button class="btn-ctrl" onclick="alternarPausaActual()">⏯ Pausa / Reproducir</button>
+          <button class="btn-ctrl" onclick="reiniciarVideoActual()">↺ Reiniciar</button>
+        </div>
+        <div class="ctrl-group">
+          <button class="btn-ctrl close" onclick="volverAlMenu()">✕ Volver al Menú</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PANEL INICIAL DE CARGA LOCAL EN LAS META QUEST -->
   <div id="setup-panel">
-    <h1>Configuración del Tótem VR</h1>
-    <p style="color:#94a3b8; margin-top:6px;">Carga los videos desde los lentes una sola vez (quedan guardados offline).</p>
+    <h1 style="margin:0;">Configuración del Tótem VR</h1>
+    <p style="color:#94a3b8; margin-top:6px; max-width:540px;">
+      Carga los videos desde los lentes una sola vez (quedan guardados offline en IndexedDB).
+    </p>
 
     <div class="box">
       <div class="row">
         <div>
-          <strong>1. coloniatovar.mp4</strong><br/>
+          <strong>1. Táchira (tachira.mp4)</strong><br />
+          <span id="st-tachira" class="pending">Pendiente de cargar</span>
+        </div>
+        <input type="file" accept="video/mp4" onchange="guardarVideo('tachira', this.files[0])" />
+      </div>
+
+      <div class="row">
+        <div>
+          <strong>2. Lara (lara.mp4)</strong><br />
+          <span id="st-lara" class="pending">Pendiente de cargar</span>
+        </div>
+        <input type="file" accept="video/mp4" onchange="guardarVideo('lara', this.files[0])" />
+      </div>
+
+      <div class="row">
+        <div>
+          <strong>3. Aragua (aragua.mp4)</strong><br />
+          <span id="st-aragua" class="pending">Pendiente de cargar</span>
+        </div>
+        <input type="file" accept="video/mp4" onchange="guardarVideo('aragua', this.files[0])" />
+      </div>
+
+      <div class="row">
+        <div>
+          <strong>4. Vuelo 360° Colonia Tovar (coloniatovar.mp4)</strong><br />
           <span id="st-coloniatovar" class="pending">Pendiente de cargar</span>
         </div>
         <input type="file" accept="video/mp4" onchange="guardarVideo('coloniatovar', this.files[0])" />
@@ -43,7 +450,7 @@
 
       <div class="row">
         <div>
-          <strong>2. bahíadecata.mp4</strong><br/>
+          <strong>Extra opcional · bahíadecata.mp4</strong><br />
           <span id="st-bahíadecata" class="pending">Pendiente de cargar</span>
         </div>
         <input type="file" accept="video/mp4" onchange="guardarVideo('bahíadecata', this.files[0])" />
@@ -54,24 +461,64 @@
     <button class="start" onclick="iniciarExperienciaVR()">INICIAR MODO VR EN TÓTEM</button>
   </div>
 
+  <!-- Video dedicado para esfera 360° (Colonia Tovar) -->
   <video id="video-360" loop playsinline webkit-playsinline crossorigin="anonymous" style="display:none;"></video>
 
   <script>
     const VISOR_ID = 'barbarie-totem-quest3-01';
     const DB_NAME = 'TotemVR_Videos';
-    const videoEl = document.getElementById('video-360');
+
+    const DESTINOS_CONFIG = {
+      tachira: {
+        label: 'Táchira',
+        modo: '2d',
+        loop: false
+      },
+      lara: {
+        label: 'Lara',
+        modo: '2d',
+        loop: false
+      },
+      aragua: {
+        label: 'Aragua',
+        modo: '2d',
+        loop: false
+      },
+      coloniatovar: {
+        label: 'Vuelo 360° · Colonia Tovar',
+        modo: '360',
+        loop: true
+      },
+      'bahíadecata': {
+        label: 'Bahía de Cata 360°',
+        modo: '360',
+        loop: true
+      }
+    };
+
+    const KEYS_GUARDADOS = Object.keys(DESTINOS_CONFIG);
+
+    const video360El = document.getElementById('video-360');
+    const video2dEl = document.getElementById('video-2d');
     const debugBar = document.getElementById('debug-bar');
+    const titulo2dEl = document.getElementById('titulo-2d-activo');
 
     let db;
     let videoActual = null;
-    let currentBlobUrl = null;
+    let modoActual = null; // '2d' | '360'
+    let blobUrl360 = null;
+    let blobUrl2d = null;
     let xrSession = null;
     let xrRefSpace = null;
     let mediaBinding = null;
     let equirectLayer = null;
 
     const req = indexedDB.open(DB_NAME, 1);
-    req.onupgradeneeded = e => e.target.result.createObjectStore('videos');
+    req.onupgradeneeded = e => {
+      if (!e.target.result.objectStoreNames.contains('videos')) {
+        e.target.result.createObjectStore('videos');
+      }
+    };
     req.onsuccess = e => {
       db = e.target.result;
       verificarVideosGuardados();
@@ -82,29 +529,65 @@
       const tx = db.transaction('videos', 'readwrite');
       tx.objectStore('videos').put(file, key);
       tx.oncomplete = () => {
-        document.getElementById('st-' + key).textContent = 'Guardado (' + (file.size / 1048576).toFixed(0) + ' MB)';
-        document.getElementById('st-' + key).className = 'ok';
+        const el = document.getElementById('st-' + key);
+        if (el) {
+          el.textContent = 'Guardado (' + (file.size / 1048576).toFixed(0) + ' MB)';
+          el.className = 'ok';
+        }
       };
     }
 
     function verificarVideosGuardados() {
-      ['coloniatovar', 'bahíadecata'].forEach(key => {
+      KEYS_GUARDADOS.forEach(key => {
         const tx = db.transaction('videos', 'readonly');
         const getReq = tx.objectStore('videos').get(key);
         getReq.onsuccess = () => {
-          if (getReq.result) {
-            document.getElementById('st-' + key).textContent = 'Listo en memoria local';
-            document.getElementById('st-' + key).className = 'ok';
+          const el = document.getElementById('st-' + key);
+          if (getReq.result && el) {
+            el.textContent = 'Listo en memoria local';
+            el.className = 'ok';
           }
         };
       });
     }
 
-    function actualizarCapaNativa() {
-      if (!xrSession || !mediaBinding || !xrRefSpace || videoEl.readyState < 1) return;
+    function mostrarConfiguracion() {
+      document.getElementById('setup-panel').style.display = 'flex';
+    }
+
+    function volverAlMenu() {
+      video2dEl.pause();
+      video360El.pause();
+      videoActual = null;
+      modoActual = null;
+      document.body.classList.remove('dim-2d-active', 'mode-2d-playing');
+      document.body.classList.add('hub-visible');
+      debugBar.textContent = 'Estado: Menú de destinos listo';
+      debugBar.style.color = '#38bdf8';
+    }
+
+    function alternarPausaActual() {
+      const target = modoActual === '2d' ? video2dEl : video360El;
+      if (!target || !target.src) return;
+      if (target.paused) {
+        target.play().catch(() => {});
+      } else {
+        target.pause();
+      }
+    }
+
+    function reiniciarVideoActual() {
+      const target = modoActual === '2d' ? video2dEl : video360El;
+      if (!target || !target.src) return;
+      target.currentTime = 0;
+      target.play().catch(() => {});
+    }
+
+    function actualizarCapaNativa360() {
+      if (!xrSession || !mediaBinding || !xrRefSpace || video360El.readyState < 1) return;
 
       try {
-        equirectLayer = mediaBinding.createEquirectLayer(videoEl, {
+        equirectLayer = mediaBinding.createEquirectLayer(video360El, {
           space: xrRefSpace,
           layout: 'mono',
           radius: 0,
@@ -114,7 +597,7 @@
           lowerVerticalAngle: -Math.PI / 2
         });
 
-        // Orientación inicial -90 grados en Y (ajusta -90 si quieres mover la costura atrás del espectador)
+        // Orientación inicial -90 grados en Y
         const halfAngle = (-90 * Math.PI / 180) / 2;
         equirectLayer.transform = new XRRigidTransform(
           { x: 0, y: 0, z: 0 },
@@ -125,45 +608,111 @@
           layers: [equirectLayer]
         });
 
-        debugBar.textContent = 'ACTIVO: Capa Nativa Sin Costura (' + videoEl.videoWidth + 'x' + videoEl.videoHeight + ')';
+        debugBar.textContent = 'ACTIVO 360°: Colonia Tovar (' + video360El.videoWidth + 'x' + video360El.videoHeight + ')';
         debugBar.style.color = '#4ade80';
       } catch (err) {
-        debugBar.textContent = 'ERROR Capa Nativa: ' + err.message;
+        debugBar.textContent = 'ERROR Capa 360°: ' + err.message;
         debugBar.style.color = '#f87171';
       }
     }
 
+    function reproducirVideo2D(key, blob, cfg) {
+      video360El.pause();
+      modoActual = '2d';
+      videoActual = key;
+
+      // Activa oscurecimiento al 50% del fondo para realzar el video 2D
+      document.body.classList.remove('hub-visible');
+      document.body.classList.add('dim-2d-active', 'mode-2d-playing');
+      titulo2dEl.textContent = cfg.label;
+
+      video2dEl.pause();
+      if (blobUrl2d) URL.revokeObjectURL(blobUrl2d);
+      blobUrl2d = URL.createObjectURL(blob);
+
+      video2dEl.loop = Boolean(cfg.loop);
+      video2dEl.src = blobUrl2d;
+      video2dEl.load();
+
+      video2dEl.play().then(() => {
+        debugBar.textContent = 'REPRODUCIENDO 2D (Fondo 50%): ' + cfg.label;
+        debugBar.style.color = '#4ade80';
+      }).catch(() => {
+        video2dEl.muted = true;
+        video2dEl.play().then(() => {
+          video2dEl.muted = false;
+          debugBar.textContent = 'REPRODUCIENDO 2D (Fondo 50%): ' + cfg.label;
+          debugBar.style.color = '#4ade80';
+        });
+      });
+    }
+
+    function reproducirVideo360(key, blob, cfg) {
+      video2dEl.pause();
+      modoActual = '360';
+      videoActual = key;
+
+      // En 360° se quita el oscurecimiento 2D para que la esfera 360° ocupe el entorno completo
+      document.body.classList.remove('dim-2d-active', 'mode-2d-playing', 'hub-visible');
+
+      video360El.pause();
+      if (blobUrl360) URL.revokeObjectURL(blobUrl360);
+      blobUrl360 = URL.createObjectURL(blob);
+
+      video360El.loop = Boolean(cfg.loop);
+      video360El.src = blobUrl360;
+      video360El.load();
+
+      video360El.onloadedmetadata = () => {
+        if (xrSession) {
+          actualizarCapaNativa360();
+        }
+      };
+
+      video360El.play().then(() => {
+        if (xrSession && video360El.readyState >= 1) {
+          actualizarCapaNativa360();
+        } else {
+          debugBar.textContent = 'REPRODUCIENDO 360°: ' + cfg.label;
+          debugBar.style.color = '#f5b942';
+        }
+      }).catch(() => {
+        video360El.muted = true;
+        video360El.play().then(() => {
+          video360El.muted = false;
+          if (xrSession && video360El.readyState >= 1) {
+            actualizarCapaNativa360();
+          }
+        });
+      });
+    }
+
     function reproducirDesdeDB(key) {
-      if (!db || videoActual === key) return;
+      if (!db) return;
+      const cfg = DESTINOS_CONFIG[key] || { label: key, modo: '2d', loop: false };
 
       const tx = db.transaction('videos', 'readonly');
       const getReq = tx.objectStore('videos').get(key);
 
       getReq.onsuccess = () => {
         const blob = getReq.result;
-        if (!blob) return;
+        if (!blob) {
+          debugBar.textContent = 'Falta cargar en memoria: ' + key;
+          debugBar.style.color = '#fbbf24';
+          mostrarConfiguracion();
+          return;
+        }
 
-        videoEl.pause();
-        if (currentBlobUrl) URL.revokeObjectURL(currentBlobUrl);
-
-        currentBlobUrl = URL.createObjectURL(blob);
-        videoEl.src = currentBlobUrl;
-        videoEl.load();
-
-        videoEl.onloadedmetadata = () => {
-          actualizarCapaNativa();
-        };
-
-        videoEl.play().then(() => {
-          videoActual = key;
-        }).catch(() => {
-          videoEl.muted = true;
-          videoEl.play().then(() => {
-            videoActual = key;
-            videoEl.muted = false;
-          });
-        });
+        if (cfg.modo === '360') {
+          reproducirVideo360(key, blob, cfg);
+        } else {
+          reproducirVideo2D(key, blob, cfg);
+        }
       };
+    }
+
+    function reproducirDestino(key) {
+      reproducirDesdeDB(key);
     }
 
     const peer = new Peer(VISOR_ID);
@@ -173,28 +722,29 @@
     peer.on('connection', conn => {
       conn.on('data', data => {
         if (data.action === 'PLAY' && data.videoId) {
-          reproducirDesdeDB(data.videoId);
+          reproducirDesdeDB(String(data.videoId).toLowerCase());
         } else if (data.action === 'PAUSE') {
-          videoEl.paused ? videoEl.play() : videoEl.pause();
+          alternarPausaActual();
         } else if (data.action === 'RESTART') {
-          videoEl.currentTime = 0;
-          videoEl.play();
+          reiniciarVideoActual();
+        } else if (data.action === 'MENU' || data.action === 'STOP') {
+          volverAlMenu();
         }
       });
     });
 
     async function iniciarExperienciaVR() {
       document.getElementById('setup-panel').style.display = 'none';
-      videoEl.play().catch(() => {});
-      reproducirDesdeDB('coloniatovar');
+      document.body.classList.add('hub-visible');
+      debugBar.textContent = 'Modo VR activo · Elige un destino';
+      debugBar.style.color = '#38bdf8';
 
       if (!navigator.xr) {
-        debugBar.textContent = 'WebXR no disponible en este navegador';
+        debugBar.textContent = 'WebXR no disponible · Modo visor local activo';
         return;
       }
 
       try {
-        // 'local' centra la esfera directo a nivel de los ojos al iniciar, sin depender del suelo ni del Guardian
         xrSession = await navigator.xr.requestSession('immersive-vr', {
           requiredFeatures: ['local', 'layers']
         });
@@ -202,8 +752,8 @@
         xrRefSpace = await xrSession.requestReferenceSpace('local');
         mediaBinding = new XRMediaBinding(xrSession);
 
-        if (videoEl.readyState >= 1) {
-          actualizarCapaNativa();
+        if (modoActual === '360' && video360El.readyState >= 1) {
+          actualizarCapaNativa360();
         }
 
         const onXRFrame = (time, frame) => {
@@ -214,12 +764,13 @@
         xrSession.addEventListener('end', () => {
           xrSession = null;
           equirectLayer = null;
+          volverAlMenu();
           document.getElementById('setup-panel').style.display = 'flex';
         });
 
       } catch (err) {
-        debugBar.textContent = 'Fallo al iniciar sesión XR: ' + err.message;
-        debugBar.style.color = '#f87171';
+        debugBar.textContent = 'Sesión XR no iniciada (modo visor 2D/360 local listo): ' + err.message;
+        debugBar.style.color = '#fbbf24';
       }
     }
   </script>
