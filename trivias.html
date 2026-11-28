@@ -9,7 +9,6 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Ruta Venezuela" />
 
-  <!-- Metadatos para vista previa en WhatsApp y Redes Sociales -->
   <meta property="og:type" content="website" />
   <meta property="og:title" content="Ruta Venezuela | Trivias & Photo Booth" />
   <meta property="og:description" content="Juega por regiones, crea tu foto vertical en el Photo Booth y participa por el sorteo final." />
@@ -38,7 +37,7 @@
   <!-- Canvas Confetti -->
   <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
 
-  <!-- html2canvas para descargar el Pasaporte Vertical como imagen -->
+  <!-- html2canvas para exportar el Pasaporte Vertical como imagen -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 
   <!-- QRCodeJS para Modo Activación en Eventos -->
@@ -225,10 +224,10 @@
       100% { transform: translateY(-55px) scale(1); opacity: 0; }
     }
 
-    /* Marco del Photo Booth estrictamente vertical (3:4 / 9:16 sin achatarse) */
+    /* Marco del Photo Booth limpio y vertical */
     .booth-frame {
       position: relative;
-      width: 225px;
+      width: 230px;
       aspect-ratio: 3 / 4;
       background: #141210;
       border-radius: 22px;
@@ -238,7 +237,7 @@
       transition: aspect-ratio 0.25s ease, width 0.25s ease;
     }
     .booth-frame.group-ratio {
-      width: 250px;
+      width: 255px;
       aspect-ratio: 3 / 4;
     }
     .booth-frame video,
@@ -252,28 +251,6 @@
     }
     .booth-frame video.mirror {
       transform: scaleX(-1);
-    }
-
-    .cam-chip {
-      background: rgba(27, 67, 50, 0.88);
-      backdrop-filter: blur(8px);
-      color: #F5F0E6;
-      border: 1px solid rgba(216, 243, 220, 0.3);
-      border-radius: 999px;
-      padding: 5px 10px;
-      font-size: 0.68rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.15s ease;
-      max-width: 185px;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    .cam-chip.active {
-      background: #A47148;
-      color: #fff;
-      border-color: #D8F3DC;
     }
 
     .vertical-passport {
@@ -295,13 +272,10 @@
 <body class="font-sans text-tierra-dark">
 
   <div class="app-viewport">
-    <!-- Contenedor Único Estilo App -->
     <main id="app" class="app-shell flex flex-col relative overflow-hidden">
 
-      <!-- Barra Superior Tierra y Verde -->
       <div class="earth-top-bar h-1.5 w-full shrink-0"></div>
 
-      <!-- Header Estilo App -->
       <header id="app-header" class="px-4 pt-3 pb-2.5 bg-[#F5F0E6]/95 backdrop-blur-md border-b border-tierra-clay/25 flex items-center justify-between shrink-0 z-20">
         <button onclick="goHome()" class="flex items-center gap-2.5 text-left group focus:outline-none">
           <img
@@ -338,12 +312,9 @@
         </div>
       </header>
 
-      <!-- Área Dinámica de Pantallas -->
       <div id="screen-container" class="flex-1 overflow-y-auto no-scrollbar relative flex flex-col">
 
-        <!-- ========================================================= -->
-        <!-- PANTALLA 1: INICIO                                        -->
-        <!-- ========================================================= -->
+        <!-- PANTALLA 1: INICIO -->
         <section id="screen-home" class="flex-1 flex flex-col justify-between px-6 py-5 bg-gradient-to-b from-[#F5F0E6] via-[#EDE4D3]/60 to-verde-mint/35">
           <div class="mt-2 text-center">
             <div class="mx-auto w-56 h-28 mb-5 flex items-center justify-center animate-float">
@@ -389,9 +360,7 @@
           </div>
         </section>
 
-        <!-- ========================================================= -->
-        <!-- PANTALLA 2: SELECTOR DE REGIONES                          -->
-        <!-- ========================================================= -->
+        <!-- PANTALLA 2: SELECTOR DE REGIONES -->
         <section id="screen-regions" class="hidden flex-1 flex flex-col p-5">
           <div class="mb-4">
             <div class="flex items-center justify-between">
@@ -429,9 +398,7 @@
           </div>
         </section>
 
-        <!-- ========================================================= -->
-        <!-- PANTALLA 3: TRIVIA ACTIVA CON BARRA DE TIEMPO + 50:50     -->
-        <!-- ========================================================= -->
+        <!-- PANTALLA 3: TRIVIA -->
         <section id="screen-quiz" class="hidden flex-1 flex flex-col p-5">
           <div class="flex items-center justify-between gap-2 mb-2.5">
             <button onclick="quitQuiz()" class="w-8 h-8 rounded-full bg-tierra-linen hover:bg-tierra-clay/30 flex items-center justify-center text-tierra-cacao shrink-0">
@@ -510,9 +477,7 @@
           </div>
         </section>
 
-        <!-- ========================================================= -->
-        <!-- PANTALLA 4: RESULTADO DE LA REGIÓN                        -->
-        <!-- ========================================================= -->
+        <!-- PANTALLA 4: RESULTADO DE LA REGIÓN -->
         <section id="screen-result" class="hidden flex-1 flex flex-col justify-between p-6 text-center">
           <div class="my-auto">
             <div id="result-stamp" class="mx-auto w-24 h-24 rounded-3xl flex items-center justify-center text-5xl shadow-lg mb-4 animate-stamp-slam">
@@ -555,10 +520,8 @@
           </div>
         </section>
 
-        <!-- ========================================================= -->
-        <!-- PANTALLA 5: PHOTO BOOTH VERTICAL + IA + VIDEO COMPLETO     -->
-        <!-- ========================================================= -->
-        <section id="screen-photobooth" class="hidden flex-1 flex flex-col justify-between p-4 bg-[#141210] text-[#F5F0E6] font-montserrat relative">
+        <!-- PANTALLA 5: PHOTO BOOTH VERTICAL + IA + VIDEO COMPLETO -->
+        <section id="screen-photobooth" class="hidden flex-1 flex flex-col justify-between p-3.5 bg-[#141210] text-[#F5F0E6] font-montserrat relative">
           <div>
             <div class="flex items-center justify-between mb-1">
               <button onclick="stopBoothStream(); stopPubliVideoOverlay(); showScreen('regions')" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white">
@@ -572,7 +535,7 @@
               Elige tu encuadre y destino
             </h2>
 
-            <div id="booth-selectors" class="flex flex-col gap-1.5 mb-2.5">
+            <div id="booth-selectors" class="flex flex-col gap-1.5 mb-2">
               <div class="grid grid-cols-2 gap-1.5 bg-black/40 p-1 rounded-xl border border-white/10">
                 <button type="button" class="py-1.5 px-2 rounded-lg text-[11px] font-semibold bg-verde-forest text-white transition-all" id="mode-selfie" onclick="setBoothMode('selfie')">
                   Selfie Vertical
@@ -590,13 +553,14 @@
                   Salto Ángel
                 </button>
               </div>
+
+              <!-- Selector limpio de cámara FUERA del visor (nunca tapa la cara) -->
+              <div id="cam-switcher-bar" class="hidden flex items-center justify-center gap-1.5 pt-0.5"></div>
             </div>
           </div>
 
-          <!-- Visor Estrictamente Vertical -->
-          <div id="booth-frame" class="booth-frame mx-auto my-1">
-            <div id="cam-switcher-bar" class="hidden absolute top-2.5 left-2.5 right-2.5 z-10 flex flex-wrap justify-center gap-1"></div>
-
+          <!-- Visor Limpio sin botones encima -->
+          <div id="booth-frame" class="booth-frame mx-auto my-0.5">
             <div id="booth-placeholder" class="absolute inset-0 flex flex-col items-center justify-center p-4 text-stone-400 text-center gap-2">
               <i data-lucide="camera" class="w-9 h-9 text-verde-moss"></i>
               <span class="text-[11px]">Encuadre vertical listo</span>
@@ -608,8 +572,7 @@
             <div id="booth-countdown" class="hidden absolute inset-0 z-15 bg-black/55 flex items-center justify-center font-extrabold text-7xl text-white">3</div>
           </div>
 
-          <!-- Controles Inferiores -->
-          <div class="mt-2.5">
+          <div class="mt-2">
             <div id="booth-ui-start" class="flex flex-col gap-1.5">
               <div class="grid grid-cols-2 gap-2">
                 <button type="button" onclick="startBoothWithMode('internal')" class="py-2.5 px-3 rounded-xl bg-verde-forest hover:bg-verde-deep text-white font-bold text-xs transition-all active:scale-98">
@@ -641,9 +604,9 @@
             </div>
 
             <div id="booth-ui-done" class="hidden flex flex-col gap-1.5">
-              <button type="button" onclick="savePosterToGallery()" class="w-full py-2.5 px-4 rounded-xl bg-tierra-sand hover:bg-tierra-cacao text-white font-bold text-xs flex items-center justify-center gap-2 transition-all active:scale-98">
-                <i data-lucide="download" class="w-4 h-4"></i>
-                <span>Descargar Foto del Photo Booth</span>
+              <button type="button" onclick="saveImageToGallery('photobooth')" class="w-full py-2.5 px-4 rounded-xl bg-tierra-sand hover:bg-tierra-cacao text-white font-bold text-xs flex items-center justify-center gap-2 transition-all active:scale-98">
+                <i data-lucide="image-down" class="w-4 h-4"></i>
+                <span>Guardar Foto en Galería</span>
               </button>
 
               <button type="button" onclick="insertPosterIntoPassport()" class="btn-3d btn-shine w-full py-3 px-4 rounded-xl bg-verde-forest hover:bg-verde-deep text-white font-extrabold text-xs flex items-center justify-center gap-2 shadow-[0_3px_0_0_#0f2419]">
@@ -659,7 +622,6 @@
             <p id="booth-error-box" class="hidden text-red-400 text-[11px] mt-1.5 text-center leading-snug break-words"></p>
           </div>
 
-          <!-- OVERLAY PANTALLA COMPLETA CON publi.mp4 (SE REPRODUCE COMPLETO SIN CORTARSE) -->
           <div id="booth-ai-loader" class="hidden fixed inset-0 z-50 bg-black flex flex-col justify-between p-3">
             <div class="w-full flex items-center justify-between text-white px-1 z-10">
               <span id="booth-loader-label" class="px-3 py-1 rounded-full bg-white/15 text-xs font-bold text-verde-mint flex items-center gap-2">
@@ -694,9 +656,7 @@
           </div>
         </section>
 
-        <!-- ========================================================= -->
-        <!-- PANTALLA 6: FORMULARIO PARA TICKET AUTOMÓVIL 0 KM         -->
-        <!-- ========================================================= -->
+        <!-- PANTALLA 6: FORMULARIO PARA TICKET AUTOMÓVIL 0 KM -->
         <section id="screen-register" class="hidden flex-1 flex flex-col p-5">
           <div class="flex items-center gap-2 mb-3">
             <button onclick="showScreen('photobooth')" class="w-8 h-8 rounded-full bg-tierra-linen flex items-center justify-center text-tierra-cacao">
@@ -802,9 +762,7 @@
           </form>
         </section>
 
-        <!-- ========================================================= -->
-        <!-- PANTALLA 7: PASAPORTE VERTICAL TIERRA Y VERDE (0 KM)      -->
-        <!-- ========================================================= -->
+        <!-- PANTALLA 7: PASAPORTE VERTICAL TIERRA Y VERDE -->
         <section id="screen-ticket" class="hidden flex-1 flex flex-col justify-between p-4">
           <div id="passport-export-card" class="vertical-passport">
             <div class="earth-top-bar h-2 w-full"></div>
@@ -880,14 +838,14 @@
               <i data-lucide="instagram" class="w-4 h-4"></i>
             </div>
             <p class="text-[10px] sm:text-[11px] text-tierra-dark leading-snug">
-              Descarga tu pasaporte y súbelo a tus <strong>Historias</strong> etiquetando a <strong class="text-verde-deep">@marcapaisvenezuela</strong> con <strong>#RutaVenezuela</strong> para participar por el <strong>Automóvil 0 km</strong>.
+              Guarda tu pasaporte en tu galería y súbelo a tus <strong>Historias</strong> etiquetando a <strong class="text-verde-deep">@marcapaisvenezuela</strong> con <strong>#RutaVenezuela</strong>.
             </p>
           </div>
 
           <div class="space-y-2">
-            <button id="download-ticket-btn" onclick="downloadTicketPassportImage()" class="btn-3d btn-shine w-full py-3 px-4 rounded-2xl bg-verde-forest hover:bg-verde-deep text-white font-display font-bold text-sm shadow-[0_4px_0_0_#143326] flex items-center justify-center gap-2">
-              <i data-lucide="download" class="w-4 h-4"></i>
-              <span>Descargar Pasaporte Vertical</span>
+            <button id="download-ticket-btn" onclick="saveImageToGallery('passport')" class="btn-3d btn-shine w-full py-3 px-4 rounded-2xl bg-verde-forest hover:bg-verde-deep text-white font-display font-bold text-sm shadow-[0_4px_0_0_#143326] flex items-center justify-center gap-2">
+              <i data-lucide="image-down" class="w-4 h-4"></i>
+              <span>Guardar Pasaporte en Galería</span>
             </button>
 
             <div class="grid grid-cols-2 gap-2">
@@ -910,9 +868,7 @@
 
       </div>
 
-      <!-- ========================================================= -->
-      <!-- MODAL PASAPORTE DE SELLOS                                 -->
-      <!-- ========================================================= -->
+      <!-- MODAL PASAPORTE DE SELLOS -->
       <div id="passport-modal" class="hidden absolute inset-0 bg-black/60 backdrop-blur-xs z-50 flex items-end sm:items-center justify-center p-4">
         <div class="bg-[#F5F0E6] w-full rounded-3xl p-5 shadow-2xl border border-tierra-clay/30">
           <div class="flex items-center justify-between mb-3">
@@ -938,9 +894,7 @@
         </div>
       </div>
 
-      <!-- ========================================================= -->
-      <!-- MODAL MODO ACTIVACIÓN EN EVENTOS (QR + PANTALLA COMPLETA)  -->
-      <!-- ========================================================= -->
+      <!-- MODAL MODO ACTIVACIÓN EN EVENTOS -->
       <div id="event-modal" class="hidden absolute inset-0 bg-black/70 backdrop-blur-xs z-50 flex items-center justify-center p-4">
         <div class="bg-[#F5F0E6] w-full max-w-[360px] rounded-3xl p-5 shadow-2xl text-center border border-tierra-clay/30">
           <div class="flex items-center justify-between mb-2">
@@ -979,10 +933,28 @@
         </div>
       </div>
 
+      <!-- MODAL VISOR PARA GUARDAR DIRECTO EN GALERÍA -->
+      <div id="gallery-save-modal" class="hidden fixed inset-0 bg-black/85 backdrop-blur-xs z-50 flex flex-col items-center justify-center p-4">
+        <div class="bg-[#141210] border border-white/15 rounded-3xl p-4 max-w-sm w-full text-center text-white">
+          <div class="flex items-center justify-between mb-2">
+            <span id="gallery-modal-title" class="text-xs font-bold text-verde-mint">Guardar en Galería</span>
+            <button onclick="closeGallerySaveModal()" class="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center text-white">
+              <i data-lucide="x" class="w-4 h-4"></i>
+            </button>
+          </div>
+          <p class="text-[11px] text-stone-300 mb-3">
+            Mantén presionada la imagen y selecciona <strong>"Guardar en Fotos"</strong> o <strong>"Descargar imagen"</strong>.
+          </p>
+          <img id="gallery-modal-img" alt="Imagen lista para guardar" class="w-full max-h-[58dvh] object-contain rounded-2xl bg-black mx-auto mb-3" />
+          <button onclick="closeGallerySaveModal()" class="w-full py-2.5 rounded-xl bg-verde-forest text-white font-bold text-xs">
+            Listo
+          </button>
+        </div>
+      </div>
+
     </main>
   </div>
 
-  <!-- Canvas fuera de pantalla en formato vertical 3:4 -->
   <canvas id="canvas" width="768" height="1024" style="position:fixed; left:-9999px; top:-9999px;"></canvas>
 
   <script>
@@ -1786,37 +1758,53 @@
       }
     }
 
-    function formatBoothCamLabel(device, index) {
-      const raw = (device.label || '').trim();
-      if (!raw) return `Cámara ${index + 1}`;
-      const lower = raw.toLowerCase();
-      if (lower.includes('osmo') || lower.includes('dji')) return 'DJI Osmo Action';
-      if (lower.includes('usb') || lower.includes('uvc') || lower.includes('external')) return 'Cámara USB';
-      if (lower.includes('front') || lower.includes('user')) return 'Cámara Frontal';
-      if (lower.includes('back') || lower.includes('environment')) return 'Cámara Trasera';
-      return raw.replace(/\s*\([0-9a-f]{4}:[0-9a-f]{4}\)\s*/i, '');
-    }
+    // Filtra y agrupa cámaras en opciones limpias sin saturar la pantalla
+    function getCleanCameraChoices(videoInputs) {
+      const choices = [];
+      const frontCam = videoInputs.find(d => {
+        const l = (d.label || '').toLowerCase();
+        return l.includes('front') || l.includes('user') || l.includes('frontal');
+      });
+      const backCam = videoInputs.find(d => {
+        const l = (d.label || '').toLowerCase();
+        return l.includes('back') || l.includes('environment') || l.includes('trasera') || l.includes('posterior');
+      });
+      const usbCam = videoInputs.find(d => {
+        const l = (d.label || '').toLowerCase();
+        return l.includes('usb') || l.includes('osmo') || l.includes('dji') || l.includes('uvc') || l.includes('external');
+      });
 
-    function isBoothUsbOrExternal(device) {
-      const l = (device.label || '').toLowerCase();
-      return l.includes('usb') || l.includes('osmo') || l.includes('dji') ||
-             l.includes('uvc') || l.includes('webcam') || l.includes('external') ||
-             l.includes('camera 1') || l.includes('back') || l.includes('environment');
+      if (frontCam) choices.push({ id: frontCam.deviceId, label: 'Frontal', mirror: true });
+      if (backCam && backCam.deviceId !== frontCam?.deviceId) choices.push({ id: backCam.deviceId, label: 'Trasera', mirror: false });
+      if (usbCam && usbCam.deviceId !== frontCam?.deviceId && usbCam.deviceId !== backCam?.deviceId) {
+        choices.push({ id: usbCam.deviceId, label: 'USB / Action', mirror: false });
+      }
+
+      if (choices.length === 0) {
+        videoInputs.slice(0, 2).forEach((d, idx) => {
+          choices.push({ id: d.deviceId, label: idx === 0 ? 'Cámara 1' : 'Cámara 2', mirror: idx === 0 });
+        });
+      }
+      return choices;
     }
 
     async function renderBoothCameraChips(activeDeviceId) {
       const devices = await navigator.mediaDevices.enumerateDevices();
       const videoInputs = devices.filter(d => d.kind === 'videoinput');
+      const choices = getCleanCameraChoices(videoInputs);
 
       camSwitcherBar.innerHTML = '';
-      if (videoInputs.length <= 1) return;
+      if (choices.length <= 1) return;
 
-      videoInputs.forEach((dev, idx) => {
+      choices.forEach((ch) => {
         const btn = document.createElement('button');
         btn.type = 'button';
-        btn.className = 'cam-chip' + (dev.deviceId === activeDeviceId ? ' active' : '');
-        btn.textContent = formatBoothCamLabel(dev, idx);
-        btn.onclick = () => openSpecificBoothCamera(dev.deviceId, !isBoothUsbOrExternal(dev));
+        const isActive = ch.id === activeDeviceId;
+        btn.className = `px-2.5 py-1 rounded-full text-[10px] font-bold transition-all ${
+          isActive ? 'bg-tierra-sand text-white' : 'bg-white/10 text-stone-300 hover:bg-white/20'
+        }`;
+        btn.textContent = ch.label;
+        btn.onclick = () => openSpecificBoothCamera(ch.id, ch.mirror);
         camSwitcherBar.appendChild(btn);
       });
     }
@@ -1877,38 +1865,40 @@
           return;
         }
 
-        const initialStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+        const facing = mode === 'usb' ? 'environment' : 'user';
+        let stream = null;
+        try {
+          stream = await navigator.mediaDevices.getUserMedia({
+            video: { facingMode: { ideal: facing }, width: { ideal: 768 }, height: { ideal: 1024 } },
+            audio: false
+          });
+        } catch (err) {
+          stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+        }
+
         const devices = await navigator.mediaDevices.enumerateDevices();
         const videoInputs = devices.filter(d => d.kind === 'videoinput');
+        const choices = getCleanCameraChoices(videoInputs);
+        const activeTrackId = stream.getVideoTracks()[0]?.getSettings?.()?.deviceId;
 
-        if (videoInputs.length === 0) {
-          initialStream.getTracks().forEach(t => t.stop());
-          showBoothError('No se detectó ninguna cámara conectada.');
+        if (mode === 'usb' && choices.some(c => c.label === 'USB / Action')) {
+          const usbChoice = choices.find(c => c.label === 'USB / Action');
+          stream.getTracks().forEach(t => t.stop());
+          await openSpecificBoothCamera(usbChoice.id, false);
           return;
         }
 
-        const chosenDevice = mode === 'usb'
-          ? (videoInputs.find(isBoothUsbOrExternal) || videoInputs[videoInputs.length - 1])
-          : (videoInputs.find(d => !isBoothUsbOrExternal(d)) || videoInputs[0]);
+        currentBoothStream = stream;
+        state.isMirrored = mode === 'internal';
+        boothVideo.srcObject = currentBoothStream;
+        boothVideo.classList.toggle('mirror', state.isMirrored);
+        await boothVideo.play().catch(() => {});
+        await renderBoothCameraChips(activeTrackId);
 
-        const initialTrackId = initialStream.getVideoTracks()[0]?.getSettings?.()?.deviceId;
-
-        if (chosenDevice.deviceId === initialTrackId && mode === 'internal') {
-          currentBoothStream = initialStream;
-          state.isMirrored = true;
-          boothVideo.srcObject = currentBoothStream;
-          boothVideo.classList.add('mirror');
-          await boothVideo.play().catch(() => {});
-          await renderBoothCameraChips(initialTrackId);
-
-          boothPlaceholder.classList.add('hidden');
-          boothResultImg.classList.add('hidden');
-          boothVideo.classList.remove('hidden');
-          setBoothStep('booth-ui-camera');
-        } else {
-          initialStream.getTracks().forEach(t => t.stop());
-          await openSpecificBoothCamera(chosenDevice.deviceId, mode === 'internal');
-        }
+        boothPlaceholder.classList.add('hidden');
+        boothResultImg.classList.add('hidden');
+        boothVideo.classList.remove('hidden');
+        setBoothStep('booth-ui-camera');
       } catch (e) {
         if (e.name === 'NotAllowedError') {
           showBoothError('Permiso denegado. Habilita la cámara o sube una foto de galería.');
@@ -1944,7 +1934,6 @@
       }, 180);
     }
 
-    // Captura y recorta estrictamente en formato vertical 3:4 (768x1024)
     function captureBoothFrame() {
       try {
         const verticalRatio = 3 / 4;
@@ -2082,7 +2071,6 @@
       posterCanvas.height = 1024;
       const ctx = posterCanvas.getContext('2d');
 
-      // Ajuste proporcional vertical sin deformar
       const imgRatio = baseImg.width / baseImg.height;
       const targetRatio = 768 / 1024;
       let sx = 0, sy = 0, sw = baseImg.width, sh = baseImg.height;
@@ -2262,21 +2250,43 @@
       }
     }
 
-    async function savePosterToGallery() {
-      const imgToSave = state.generatedPosterDataUrl || state.capturedDataUrl;
-      if (!imgToSave) return;
-      const filename = `photobooth-vertical-venezuela-${state.selectedDestination}-${state.selectedMode}.jpg`;
+    async function saveImageToGallery(kind) {
+      let dataUrl = null;
+      let filename = 'imagen-venezuela.jpg';
+      let modalTitle = 'Guardar en Galería';
+
+      if (kind === 'photobooth') {
+        dataUrl = state.generatedPosterDataUrl || state.capturedDataUrl;
+        filename = `photobooth-vertical-${state.selectedDestination}.jpg`;
+        modalTitle = 'Guardar Foto del Photo Booth';
+      } else {
+        const card = document.getElementById('passport-export-card');
+        if (!card) return;
+        const canvas = await html2canvas(card, {
+          scale: 2.5,
+          useCORS: true,
+          backgroundColor: null,
+          scrollY: -window.scrollY
+        });
+        dataUrl = canvas.toDataURL('image/jpeg', 0.94);
+        const cleanCode = (state.registration?.ticketCode || 'VE-2026').replace('#', '');
+        filename = `Pasaporte-Vertical-${cleanCode}.jpg`;
+        modalTitle = 'Guardar Pasaporte Vertical en Galería';
+      }
+
+      if (!dataUrl) return;
 
       try {
-        const response = await fetch(imgToSave);
+        const response = await fetch(dataUrl);
         const blob = await response.blob();
         const file = new File([blob], filename, { type: 'image/jpeg' });
 
         if (navigator.canShare && navigator.canShare({ files: [file] })) {
           await navigator.share({
             files: [file],
-            title: 'Photo Booth Vertical Venezuela'
+            title: modalTitle
           });
+          AudioEngine.correct();
           return;
         }
       } catch (err) {
@@ -2284,11 +2294,20 @@
       }
 
       const a = document.createElement('a');
-      a.href = imgToSave;
+      a.href = dataUrl;
       a.download = filename;
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
+
+      document.getElementById('gallery-modal-title').textContent = modalTitle;
+      document.getElementById('gallery-modal-img').src = dataUrl;
+      document.getElementById('gallery-save-modal').classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function closeGallerySaveModal() {
+      document.getElementById('gallery-save-modal').classList.add('hidden');
     }
 
     function insertPosterIntoPassport() {
@@ -2421,36 +2440,6 @@
       } else {
         stampsContainer.innerHTML = '<span class="text-[10px] text-verde-mint">—</span>';
       }
-    }
-
-    async function downloadTicketPassportImage() {
-      const btn = document.getElementById('download-ticket-btn');
-      const originalHTML = btn.innerHTML;
-      btn.disabled = true;
-      btn.innerHTML = '<span>Preparando pasaporte...</span>';
-
-      try {
-        const card = document.getElementById('passport-export-card');
-        const canvas = await html2canvas(card, {
-          scale: 2.5,
-          useCORS: true,
-          backgroundColor: null,
-          scrollY: -window.scrollY
-        });
-
-        const link = document.createElement('a');
-        const cleanCode = (state.registration?.ticketCode || 'VE-2026').replace('#', '');
-        link.download = `Pasaporte-Vertical-MarcaPais-${cleanCode}.jpg`;
-        link.href = canvas.toDataURL('image/jpeg', 0.93);
-        link.click();
-        AudioEngine.correct();
-      } catch (err) {
-        alert('Haz una captura de pantalla de tu Pasaporte Vertical para compartirla en tus Historias.');
-      }
-
-      btn.disabled = false;
-      btn.innerHTML = originalHTML;
-      lucide.createIcons();
     }
 
     function copyTicketCode() {
