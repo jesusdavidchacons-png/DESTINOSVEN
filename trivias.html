@@ -224,7 +224,6 @@
       100% { transform: translateY(-55px) scale(1); opacity: 0; }
     }
 
-    /* Marco del Photo Booth limpio y vertical */
     .booth-frame {
       position: relative;
       width: 230px;
@@ -333,7 +332,7 @@
               ¿Qué tanto conoces de <span class="text-verde-forest">Venezuela</span>?
             </h1>
             <p class="text-tierra-cacao text-sm leading-relaxed max-w-xs mx-auto">
-              Juega por regiones, arma tu foto en el <strong class="text-tierra-dark">Photo Booth</strong> y entra al sorteo de un <strong class="text-verde-deep">Automóvil 0 km</strong>.
+              Juega por regiones, crea tu foto en el <strong class="text-tierra-dark">Photo Booth</strong>, publícala en tu feed y guarda tu pasaporte para el <strong class="text-verde-deep">Automóvil 0 km</strong>.
             </p>
           </div>
 
@@ -343,7 +342,7 @@
             </div>
             <div class="text-left">
               <p class="font-display font-bold text-sm text-tierra-dark leading-snug">Sorteo Final: Automóvil 0 km</p>
-              <p class="text-xs text-tierra-bark mt-0.5 leading-snug">Suma sellos en el mapa y crea tu pasaporte con foto al terminar.</p>
+              <p class="text-xs text-tierra-bark mt-0.5 leading-snug">Postea tu foto del Photo Booth en tu feed y guarda tu pasaporte.</p>
             </div>
           </div>
 
@@ -489,7 +488,7 @@
             </span>
             <h2 id="result-title" class="font-display font-bold text-2xl text-tierra-dark mb-1">¡Excelente recorrido!</h2>
             <p id="result-subtitle" class="text-xs text-tierra-bark max-w-xs mx-auto mb-5">
-              Ya puedes pasar al Photo Booth para crear tu foto vertical en Venezuela y armar tu Pasaporte.
+              Ya puedes pasar al Photo Booth para crear tu foto en Venezuela y armar tu Pasaporte.
             </p>
 
             <div class="grid grid-cols-3 gap-2.5 bg-white p-3.5 rounded-2xl border border-tierra-clay/30 shadow-xs mb-5">
@@ -554,12 +553,10 @@
                 </button>
               </div>
 
-              <!-- Selector limpio de cámara FUERA del visor (nunca tapa la cara) -->
               <div id="cam-switcher-bar" class="hidden flex items-center justify-center gap-1.5 pt-0.5"></div>
             </div>
           </div>
 
-          <!-- Visor Limpio sin botones encima -->
           <div id="booth-frame" class="booth-frame mx-auto my-0.5">
             <div id="booth-placeholder" class="absolute inset-0 flex flex-col items-center justify-center p-4 text-stone-400 text-center gap-2">
               <i data-lucide="camera" class="w-9 h-9 text-verde-moss"></i>
@@ -567,7 +564,7 @@
             </div>
 
             <video id="booth-video" autoplay playsinline muted class="hidden"></video>
-            <img id="booth-result-img" class="hidden" alt="Foto Vertical Capturada" />
+            <img id="booth-result-img" class="hidden" alt="Foto Photo Booth" />
             <div id="booth-flash" class="hidden absolute inset-0 z-20 bg-white pointer-events-none"></div>
             <div id="booth-countdown" class="hidden absolute inset-0 z-15 bg-black/55 flex items-center justify-center font-extrabold text-7xl text-white">3</div>
           </div>
@@ -606,7 +603,7 @@
             <div id="booth-ui-done" class="hidden flex flex-col gap-1.5">
               <button type="button" onclick="saveImageToGallery('photobooth')" class="w-full py-2.5 px-4 rounded-xl bg-tierra-sand hover:bg-tierra-cacao text-white font-bold text-xs flex items-center justify-center gap-2 transition-all active:scale-98">
                 <i data-lucide="image-down" class="w-4 h-4"></i>
-                <span>Guardar Foto en Galería</span>
+                <span>Guardar Foto para Publicar en Feed</span>
               </button>
 
               <button type="button" onclick="insertPosterIntoPassport()" class="btn-3d btn-shine w-full py-3 px-4 rounded-xl bg-verde-forest hover:bg-verde-deep text-white font-extrabold text-xs flex items-center justify-center gap-2 shadow-[0_3px_0_0_#0f2419]">
@@ -664,7 +661,7 @@
             </button>
             <div>
               <h2 class="font-display font-bold text-xl text-tierra-dark leading-tight">Datos para tu Pasaporte</h2>
-              <p class="text-xs text-tierra-bark">Participa en el sorteo del Automóvil 0 km</p>
+              <p class="text-xs text-tierra-bark">Guarda tu pasaporte y postea tu foto en el feed</p>
             </div>
           </div>
 
@@ -835,17 +832,17 @@
 
           <div class="my-2 p-2.5 rounded-2xl bg-verde-mint/60 border border-verde-leaf/35 flex items-center gap-2.5">
             <div class="w-8 h-8 rounded-xl bg-verde-forest text-white flex items-center justify-center shrink-0">
-              <i data-lucide="instagram" class="w-4 h-4"></i>
+              <i data-lucide="bookmark-check" class="w-4 h-4"></i>
             </div>
             <p class="text-[10px] sm:text-[11px] text-tierra-dark leading-snug">
-              Guarda tu pasaporte en tu galería y súbelo a tus <strong>Historias</strong> etiquetando a <strong class="text-verde-deep">@marcapaisvenezuela</strong> con <strong>#RutaVenezuela</strong>.
+              <strong>Guarda este pasaporte</strong> para validar tu participación y sube tu <strong>foto del Photo Booth como publicación en tu feed</strong> etiquetando a <strong class="text-verde-deep">@marcapaisvenezuela</strong> con <strong>#RutaVenezuela</strong>.
             </p>
           </div>
 
           <div class="space-y-2">
             <button id="download-ticket-btn" onclick="saveImageToGallery('passport')" class="btn-3d btn-shine w-full py-3 px-4 rounded-2xl bg-verde-forest hover:bg-verde-deep text-white font-display font-bold text-sm shadow-[0_4px_0_0_#143326] flex items-center justify-center gap-2">
               <i data-lucide="image-down" class="w-4 h-4"></i>
-              <span>Guardar Pasaporte en Galería</span>
+              <span>Guardar Pasaporte para Participar</span>
             </button>
 
             <div class="grid grid-cols-2 gap-2">
@@ -855,7 +852,7 @@
               </button>
               <button onclick="showScreen('photobooth')" class="py-2 px-3 rounded-xl bg-verde-mint hover:bg-verde-moss/30 text-verde-deep font-bold text-xs flex items-center justify-center gap-1.5">
                 <i data-lucide="camera" class="w-3.5 h-3.5"></i>
-                <span>Photo Booth</span>
+                <span>Foto para Feed</span>
               </button>
             </div>
 
@@ -1758,7 +1755,6 @@
       }
     }
 
-    // Filtra y agrupa cámaras en opciones limpias sin saturar la pantalla
     function getCleanCameraChoices(videoInputs) {
       const choices = [];
       const frontCam = videoInputs.find(d => {
@@ -2257,8 +2253,8 @@
 
       if (kind === 'photobooth') {
         dataUrl = state.generatedPosterDataUrl || state.capturedDataUrl;
-        filename = `photobooth-vertical-${state.selectedDestination}.jpg`;
-        modalTitle = 'Guardar Foto del Photo Booth';
+        filename = `photobooth-feed-venezuela-${state.selectedDestination}.jpg`;
+        modalTitle = 'Guardar Foto para Publicar en Feed';
       } else {
         const card = document.getElementById('passport-export-card');
         if (!card) return;
@@ -2271,7 +2267,7 @@
         dataUrl = canvas.toDataURL('image/jpeg', 0.94);
         const cleanCode = (state.registration?.ticketCode || 'VE-2026').replace('#', '');
         filename = `Pasaporte-Vertical-${cleanCode}.jpg`;
-        modalTitle = 'Guardar Pasaporte Vertical en Galería';
+        modalTitle = 'Guardar Pasaporte en Galería';
       }
 
       if (!dataUrl) return;
