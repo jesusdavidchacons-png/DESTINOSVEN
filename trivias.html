@@ -20,7 +20,7 @@
   <!-- Canvas Confetti -->
   <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
 
-  <!-- html2canvas para descargar el Pasaporte/Ticket como imagen PNG -->
+  <!-- html2canvas para descargar el Pasaporte Vertical como imagen -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 
   <!-- QRCodeJS para Modo Activación en Eventos -->
@@ -48,25 +48,20 @@
           },
           animation: {
             'float': 'float 3.2s ease-in-out infinite',
-            'pop': 'pop 0.38s cubic-bezier(0.34, 1.56, 0.64, 1) forwards',
-            'slide-up': 'slideUp 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards',
-            'shake': 'shake 0.45s cubic-bezier(.36,.07,.19,.97) both',
+            'pop': 'pop 0.32s cubic-bezier(0.34, 1.56, 0.64, 1) forwards',
+            'shake': 'shake 0.42s cubic-bezier(.36,.07,.19,.97) both',
             'pulse-glow': 'pulseGlow 2s infinite',
-            'stamp-slam': 'stampSlam 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards',
+            'stamp-slam': 'stampSlam 0.5s cubic-bezier(0.22, 1, 0.36, 1) forwards',
             'wiggle': 'wiggle 0.4s ease-in-out infinite',
           },
           keyframes: {
             float: {
               '0%, 100%': { transform: 'translateY(0px) rotate(0deg)' },
-              '50%': { transform: 'translateY(-8px) rotate(1deg)' },
+              '50%': { transform: 'translateY(-7px) rotate(1deg)' },
             },
             pop: {
-              '0%': { transform: 'scale(0.84)', opacity: '0' },
+              '0%': { transform: 'scale(0.94)', opacity: '0.4' },
               '100%': { transform: 'scale(1)', opacity: '1' },
-            },
-            slideUp: {
-              '0%': { transform: 'translateY(18px)', opacity: '0' },
-              '100%': { transform: 'translateY(0)', opacity: '1' },
             },
             shake: {
               '10%, 90%': { transform: 'translate3d(-2px, 0, 0)' },
@@ -79,8 +74,8 @@
               '50%': { boxShadow: '0 5px 0 0 #d97706, 0 0 0 12px rgba(255, 204, 0, 0)' },
             },
             stampSlam: {
-              '0%': { transform: 'scale(2.4) rotate(-18deg)', opacity: '0' },
-              '70%': { transform: 'scale(0.92) rotate(4deg)', opacity: '1' },
+              '0%': { transform: 'scale(2.2) rotate(-14deg)', opacity: '0' },
+              '70%': { transform: 'scale(0.94) rotate(3deg)', opacity: '1' },
               '100%': { transform: 'scale(1) rotate(0deg)', opacity: '1' },
             },
             wiggle: {
@@ -143,16 +138,16 @@
       box-shadow: 0 1px 0 0 rgba(0, 0, 0, 0.2) !important;
     }
 
+    /* Opciones SIEMPRE visibles (nunca quedan en opacidad 0) */
     .option-card {
-      opacity: 0;
-      animation: slideUp 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-      transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.2s ease, border-color 0.2s ease, opacity 0.25s ease;
+      opacity: 1;
+      transition: transform 0.16s ease, background-color 0.2s ease, border-color 0.2s ease, opacity 0.2s ease;
     }
     .option-card:hover:not(:disabled) {
       transform: translateY(-2px);
     }
     .option-card:active:not(:disabled) {
-      transform: scale(0.97);
+      transform: scale(0.98);
     }
 
     .floating-pts {
@@ -171,32 +166,36 @@
       100% { transform: translateY(-55px) scale(1); opacity: 0; }
     }
 
-    /* Estilos específicos del Photo Booth */
+    /* Visor del Photo Booth */
     .booth-frame {
       position: relative;
       width: 100%;
       aspect-ratio: 3 / 4;
+      max-height: 360px;
       background: #090b0e;
       border-radius: 22px;
       overflow: hidden;
-      border: 2px solid rgba(6, 27, 73, 0.15);
+      border: 2px solid rgba(255, 255, 255, 0.14);
       transition: aspect-ratio 0.25s ease;
     }
     .booth-frame.group-ratio {
       aspect-ratio: 4 / 3;
+      max-height: 290px;
     }
     .booth-frame video,
     .booth-frame img {
       width: 100%;
       height: 100%;
       object-fit: cover;
+      object-position: center top;
       display: block;
     }
     .booth-frame video.mirror {
       transform: scaleX(-1);
     }
+
     .cam-chip {
-      background: rgba(9, 11, 14, 0.84);
+      background: rgba(9, 11, 14, 0.85);
       backdrop-filter: blur(8px);
       color: #fff;
       border: 1px solid rgba(255, 255, 255, 0.25);
@@ -217,6 +216,19 @@
       border-color: #f59e0b;
     }
 
+    /* Pasaporte Vertical Oficial */
+    .vertical-passport {
+      width: 100%;
+      max-width: 330px;
+      margin: 0 auto;
+      border-radius: 26px;
+      overflow: hidden;
+      background: linear-gradient(165deg, #061B49 0%, #0a286b 55%, #0033A0 100%);
+      color: #ffffff;
+      box-shadow: 0 18px 40px rgba(6, 27, 73, 0.35);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
   </style>
@@ -224,7 +236,7 @@
 <body class="font-sans text-slate-800 flex items-center justify-center sm:p-4">
 
   <!-- Contenedor Estilo App Móvil -->
-  <main id="app" class="app-shell w-full sm:max-w-[440px] min-h-[100dvh] sm:min-h-[840px] sm:max-h-[900px] sm:rounded-[2.5rem] flex flex-col relative overflow-hidden">
+  <main id="app" class="app-shell w-full sm:max-w-[440px] min-h-[100dvh] sm:min-h-[840px] sm:max-h-[920px] sm:rounded-[2.5rem] flex flex-col relative overflow-hidden">
 
     <!-- Barra Tricolor Superior -->
     <div class="tricolor-bar h-1.5 w-full shrink-0"></div>
@@ -250,24 +262,20 @@
       </button>
 
       <div class="flex items-center gap-1.5">
-        <!-- Contador de Puntos -->
         <div id="score-pill" class="bg-amber-50 border border-amber-200/80 px-2.5 py-1 rounded-full flex items-center gap-1 shadow-xs transition-transform">
           <i data-lucide="sparkles" class="w-3 h-3 text-amber-500 fill-amber-400"></i>
           <span id="header-score" class="font-display font-bold text-xs text-amber-900">0 pts</span>
         </div>
 
-        <!-- Pasaporte -->
         <button onclick="openPassport()" title="Mi Pasaporte" class="relative w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-ve-navy flex items-center justify-center transition-transform active:scale-90">
           <i data-lucide="award" class="w-4 h-4"></i>
           <span id="badge-count" class="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-ve-red text-white text-[9px] font-bold flex items-center justify-center">0</span>
         </button>
 
-        <!-- Modo Evento / QR -->
         <button onclick="openEventModal()" title="Modo Evento / QR" class="w-8 h-8 rounded-full bg-blue-50 hover:bg-blue-100 text-ve-blue flex items-center justify-center transition-transform active:scale-90">
           <i data-lucide="qr-code" class="w-4 h-4"></i>
         </button>
 
-        <!-- Control de Audio -->
         <button onclick="toggleSound()" id="sound-btn" title="Sonido" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center transition-transform active:scale-90">
           <i data-lucide="volume-2" class="w-4 h-4"></i>
         </button>
@@ -278,16 +286,15 @@
     <div id="screen-container" class="flex-1 overflow-y-auto no-scrollbar relative flex flex-col">
 
       <!-- ========================================================= -->
-      <!-- PANTALLA 1: INICIO / SPLASH INTERACTIVO                   -->
+      <!-- PANTALLA 1: INICIO                                        -->
       <!-- ========================================================= -->
       <section id="screen-home" class="flex-1 flex flex-col justify-between p-6 bg-gradient-to-b from-white via-slate-50 to-blue-50/40">
         <div class="mt-1 text-center">
-          <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-50 border border-blue-100 text-ve-blue text-xs font-bold mb-3 animate-pop">
+          <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-50 border border-blue-100 text-ve-blue text-xs font-bold mb-3">
             <span class="w-2 h-2 rounded-full bg-ve-emerald animate-ping"></span>
             Edición Especial · Sorteo Nacional 2026
           </div>
 
-          <!-- Logo Oficial Marca País en Azul -->
           <div class="relative mx-auto w-56 h-32 mb-3.5 flex items-center justify-center animate-float">
             <div class="absolute inset-3 bg-gradient-to-tr from-ve-blue/25 via-blue-400/20 to-ve-yellow/20 rounded-3xl blur-xl"></div>
             <div class="relative w-full h-full bg-white rounded-3xl shadow-xl shadow-blue-950/10 border border-blue-100/80 px-6 py-4 flex items-center justify-center">
@@ -308,11 +315,10 @@
             Descubre lo mejor de <span class="text-transparent bg-clip-text bg-gradient-to-r from-ve-blue via-blue-600 to-ve-red">Venezuela</span>
           </h1>
           <p class="text-slate-600 text-xs sm:text-sm leading-relaxed max-w-xs mx-auto">
-            Supera las trivias regionales y al final crea tu <strong class="text-ve-navy">Póster IA en Photo Booth</strong> para tu Pasaporte del <strong class="text-ve-blue">Automóvil 0 km</strong>.
+            Supera las trivias regionales y al final crea tu <strong class="text-ve-navy">Póster IA en Photo Booth</strong> para tu Pasaporte Vertical del <strong class="text-ve-blue">Automóvil 0 km</strong>.
           </p>
         </div>
 
-        <!-- Tarjeta Resumen Gran Premio Automóvil 0km -->
         <div class="my-3.5 bg-gradient-to-br from-ve-navy via-[#0a286b] to-ve-blue rounded-3xl p-4 text-white shadow-lg relative overflow-hidden">
           <div class="absolute -right-6 -bottom-6 w-28 h-28 rounded-full bg-ve-yellow/15 blur-xl"></div>
           <div class="flex items-center gap-3.5 relative z-10">
@@ -322,12 +328,11 @@
             <div>
               <span class="text-[10px] font-extrabold uppercase tracking-widest text-ve-yellow">Gran Premio Final</span>
               <h3 class="font-display font-bold text-base leading-snug">¡Gánate un Automóvil 0 km!</h3>
-              <p class="text-[11px] text-blue-100/85 mt-0.5">Completa 1 región, genera tu póster con IA y reclama tu boleto.</p>
+              <p class="text-[11px] text-blue-100/85 mt-0.5">Completa 1 región, descarga tu foto IA y obtén tu pasaporte.</p>
             </div>
           </div>
         </div>
 
-        <!-- Botones Principales -->
         <div class="space-y-2.5 pb-1">
           <button onclick="showScreen('regions')" class="btn-3d btn-shine w-full py-4 px-6 rounded-2xl bg-ve-yellow hover:bg-amber-400 text-ve-navy font-display font-bold text-lg shadow-[0_5px_0_0_#d97706] flex items-center justify-center gap-2 animate-pulse-glow">
             <span>¡Comenzar Trivias!</span>
@@ -342,7 +347,7 @@
       </section>
 
       <!-- ========================================================= -->
-      <!-- PANTALLA 2: SELECTOR DE REGIONES DE VENEZUELA             -->
+      <!-- PANTALLA 2: SELECTOR DE REGIONES                          -->
       <!-- ========================================================= -->
       <section id="screen-regions" class="hidden flex-1 flex flex-col p-5">
         <div class="mb-4">
@@ -353,10 +358,8 @@
           <p class="text-xs text-slate-500 mt-1">Completa al menos 1 región para desbloquear el Photo Booth IA final.</p>
         </div>
 
-        <!-- Grid de 6 Regiones -->
         <div id="regions-grid" class="grid grid-cols-2 gap-3 pb-4"></div>
 
-        <!-- Banner Desbloqueo Photo Booth IA -->
         <div id="unlock-banner" class="mt-auto pt-2">
           <div id="locked-prize-card" class="p-3.5 rounded-2xl bg-slate-100 border border-slate-200 flex items-center gap-3">
             <div class="w-10 h-10 rounded-xl bg-slate-200 text-slate-500 flex items-center justify-center shrink-0">
@@ -364,7 +367,7 @@
             </div>
             <div class="text-xs">
               <p class="font-bold text-slate-700">Photo Booth IA Final bloqueado</p>
-              <p class="text-slate-500">Completa 1 trivia regional para habilitar tu póster y boleto.</p>
+              <p class="text-slate-500">Completa 1 trivia regional para habilitar tu póster y pasaporte.</p>
             </div>
           </div>
 
@@ -402,20 +405,18 @@
             </div>
           </div>
 
-          <!-- Badge de Racha (Combo) -->
-          <div id="streak-badge" class="hidden px-2 py-1 rounded-xl bg-orange-100 text-orange-700 font-display font-bold text-xs items-center gap-1 shrink-0 animate-pop">
+          <div id="streak-badge" class="hidden px-2 py-1 rounded-xl bg-orange-100 text-orange-700 font-display font-bold text-xs items-center gap-1 shrink-0">
             <span>🔥</span>
             <span id="streak-text">x2</span>
           </div>
 
-          <!-- Reloj Numérico -->
           <div id="timer-badge" class="px-2.5 py-1 rounded-xl bg-emerald-100 text-emerald-800 font-display font-bold text-xs flex items-center gap-1 shrink-0">
             <i data-lucide="timer" class="w-3.5 h-3.5"></i>
             <span id="timer-text">15s</span>
           </div>
         </div>
 
-        <!-- BARRA VISUAL DE DESCUENTO DE TIEMPO -->
+        <!-- Barra de Descuento de Tiempo -->
         <div class="mb-3">
           <div class="h-2.5 w-full bg-slate-200/90 rounded-full overflow-hidden p-0.5 shadow-inner">
             <div
@@ -426,8 +427,8 @@
           </div>
         </div>
 
-        <!-- Tarjeta de Pregunta + Comodín 50:50 (1 uso por región) -->
-        <div id="question-card" class="bg-white rounded-3xl p-4 sm:p-5 shadow-sm border border-slate-100 mb-3.5 relative overflow-hidden animate-pop">
+        <!-- Tarjeta de Pregunta + Comodín 50:50 -->
+        <div id="question-card" class="bg-white rounded-3xl p-4 sm:p-5 shadow-sm border border-slate-100 mb-3.5 relative overflow-hidden">
           <div class="flex items-center justify-between gap-2 mb-2.5">
             <div id="question-badge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-bold bg-blue-50 text-ve-blue">
               <i data-lucide="sparkles" class="w-3 h-3"></i>
@@ -442,7 +443,7 @@
             >
               <i data-lucide="split" class="w-3.5 h-3.5 text-ve-yellow"></i>
               <span>50:50</span>
-              <span id="lifeline-5050-count" class="px-1.5 py-0.2 rounded-full bg-white/20 text-[10px]">1</span>
+              <span id="lifeline-5050-count" class="px-1.5 py-0.5 rounded-full bg-white/20 text-[10px] leading-none">1</span>
             </button>
           </div>
 
@@ -451,16 +452,16 @@
           </h3>
         </div>
 
-        <!-- Opciones de Respuesta -->
+        <!-- Opciones de Respuesta (Siempre Visibles) -->
         <div id="options-container" class="space-y-2.5 flex-1"></div>
 
-        <!-- Dato Curioso Marca País -->
-        <div id="feedback-drawer" class="hidden mt-3 p-3.5 rounded-2xl border animate-pop">
+        <!-- Feedback / Dato Curioso -->
+        <div id="feedback-drawer" class="hidden mt-3 p-3.5 rounded-2xl border">
           <div class="flex items-start gap-2.5">
             <div id="feedback-icon" class="w-7 h-7 rounded-full flex items-center justify-center shrink-0 mt-0.5"></div>
             <div class="flex-1">
               <p id="feedback-title" class="font-display font-bold text-sm"></p>
-              <p id="feedback-fact" class="text-xs mt-1 leading-relaxed opacity-90"></p>
+              <p id="feedback-fact" class="text-xs mt-1 leading-relaxed"></p>
             </div>
           </div>
           <button onclick="nextQuestion()" id="next-question-btn" class="mt-3 w-full py-2.5 rounded-xl font-display font-bold text-sm text-white bg-ve-navy hover:bg-ve-blue transition-colors flex items-center justify-center gap-1.5">
@@ -484,7 +485,7 @@
           </span>
           <h2 id="result-title" class="font-display font-bold text-2xl text-ve-navy mb-1">¡Excelente recorrido!</h2>
           <p id="result-subtitle" class="text-xs text-slate-500 max-w-xs mx-auto mb-5">
-            Pasa al Photo Booth IA final para crear tu póster en Venezuela e insertarlo en tu Pasaporte del Automóvil 0 km.
+            Pasa al Photo Booth IA final para crear tu foto en Venezuela, descargarla y armar tu Pasaporte Vertical.
           </p>
 
           <div class="grid grid-cols-3 gap-2.5 bg-white p-3.5 rounded-2xl border border-slate-100 shadow-xs mb-5">
@@ -516,59 +517,58 @@
       </section>
 
       <!-- ========================================================= -->
-      <!-- PANTALLA 5: PHOTO BOOTH IA AL FINAL (VENEZUELA ABIERTA)   -->
+      <!-- PANTALLA 5: PHOTO BOOTH IA AL FINAL                        -->
       <!-- ========================================================= -->
       <section id="screen-photobooth" class="hidden flex-1 flex flex-col p-4 bg-[#090b0e] text-[#f8fafc] font-montserrat">
-        <div class="flex items-center justify-between mb-2">
-          <button onclick="stopBoothStream(); showScreen('regions')" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white">
+        <div class="flex items-center justify-between mb-1.5">
+          <button onclick="stopBoothStream(); stopPubliVideoOverlay(); showScreen('regions')" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white">
             <i data-lucide="arrow-left" class="w-4 h-4"></i>
           </button>
-          <span class="text-[10px] tracking-[2.2px] uppercase text-amber-400 font-bold">Venezuela • Abierta al Futuro</span>
+          <span class="text-[10px] tracking-[2px] uppercase text-amber-400 font-bold">Venezuela • Abierta al Futuro</span>
           <div class="w-8"></div>
         </div>
 
-        <h2 id="booth-heading" class="text-center font-bold text-base sm:text-lg mb-3 leading-snug text-white">
+        <h2 id="booth-heading" class="text-center font-bold text-sm sm:text-base mb-2.5 leading-snug text-white">
           Elige tu encuadre y destino
         </h2>
 
         <!-- Selectores de Encuadre y Destino -->
-        <div id="booth-selectors" class="flex flex-col gap-2 mb-3">
+        <div id="booth-selectors" class="flex flex-col gap-1.5 mb-2.5">
           <div class="grid grid-cols-2 gap-1.5 bg-black/40 p-1 rounded-xl border border-white/10">
-            <button type="button" class="pill-mode py-2 px-2 rounded-lg text-xs font-semibold bg-amber-500 text-black transition-all" id="mode-selfie" onclick="setBoothMode('selfie')">
+            <button type="button" class="py-1.5 px-2 rounded-lg text-xs font-semibold bg-amber-500 text-black transition-all" id="mode-selfie" onclick="setBoothMode('selfie')">
               Selfie (Individual)
             </button>
-            <button type="button" class="pill-mode py-2 px-2 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition-all" id="mode-group" onclick="setBoothMode('group')">
+            <button type="button" class="py-1.5 px-2 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition-all" id="mode-group" onclick="setBoothMode('group')">
               Foto Grupal
             </button>
           </div>
 
           <div class="grid grid-cols-2 gap-1.5 bg-black/40 p-1 rounded-xl border border-white/10">
-            <button type="button" class="py-2 px-2 rounded-lg text-xs font-semibold bg-amber-500 text-black transition-all" id="dest-medanos" onclick="setBoothDestination('medanos')">
+            <button type="button" class="py-1.5 px-2 rounded-lg text-xs font-semibold bg-amber-500 text-black transition-all" id="dest-medanos" onclick="setBoothDestination('medanos')">
               Médanos de Coro
             </button>
-            <button type="button" class="py-2 px-2 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition-all" id="dest-salto" onclick="setBoothDestination('salto')">
+            <button type="button" class="py-1.5 px-2 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition-all" id="dest-salto" onclick="setBoothDestination('salto')">
               Salto Ángel
             </button>
           </div>
         </div>
 
-        <!-- Visor Principal del Photo Booth -->
-        <div id="booth-frame" class="booth-frame mb-3.5">
-          <!-- Barra dinámica de cámaras detectadas -->
+        <!-- Visor Principal -->
+        <div id="booth-frame" class="booth-frame mx-auto mb-3">
           <div id="cam-switcher-bar" class="hidden absolute top-3 left-3 right-3 z-10 flex flex-wrap justify-center gap-1.5"></div>
 
-          <div id="booth-placeholder" class="absolute inset-0 flex flex-col items-center justify-center p-6 text-slate-400 text-center gap-2.5">
-            <i data-lucide="camera" class="w-11 h-11 text-amber-400/90"></i>
-            <span class="text-xs sm:text-sm">Elige la cámara que deseas activar</span>
+          <div id="booth-placeholder" class="absolute inset-0 flex flex-col items-center justify-center p-5 text-slate-400 text-center gap-2">
+            <i data-lucide="camera" class="w-10 h-10 text-amber-400/90"></i>
+            <span class="text-xs">Activa tu cámara o sube una foto</span>
           </div>
 
           <video id="booth-video" autoplay playsinline muted class="hidden"></video>
-          <img id="booth-result-img" class="hidden" alt="Póster Generado" />
-          <div id="booth-countdown" class="hidden absolute inset-0 z-15 bg-black/50 flex items-center justify-center font-extrabold text-7xl text-white">3</div>
+          <img id="booth-result-img" class="hidden" alt="Foto Photo Booth" />
+          <div id="booth-countdown" class="hidden absolute inset-0 z-15 bg-black/55 flex items-center justify-center font-extrabold text-7xl text-white">3</div>
 
-          <!-- OVERLAY DE CARGA CON VIDEO 9:16 publi.mp4 (SE CARGA Y REPRODUCE SOLO AL GENERAR IA) -->
-          <div id="booth-ai-loader" class="hidden absolute inset-0 z-20 bg-[#090b0e]/95 backdrop-blur-md flex flex-col items-center justify-center p-3">
-            <div class="relative w-full max-w-[250px] aspect-[9/16] rounded-2xl overflow-hidden border-2 border-amber-400/70 shadow-2xl bg-black flex items-center justify-center">
+          <!-- OVERLAY VIDEO publi.mp4 (9:16) SOLO AL GENERAR CON IA -->
+          <div id="booth-ai-loader" class="hidden absolute inset-0 z-20 bg-[#090b0e]/95 backdrop-blur-md flex flex-col items-center justify-center p-2.5">
+            <div class="relative h-full max-h-[300px] aspect-[9/16] rounded-2xl overflow-hidden border-2 border-amber-400/80 shadow-2xl bg-black flex items-center justify-center">
               <video
                 id="publi-video"
                 preload="none"
@@ -577,38 +577,42 @@
                 class="w-full h-full object-cover"
               ></video>
 
-              <div class="absolute top-2.5 left-2.5 right-2.5 flex items-center justify-between gap-2 z-10">
-                <span class="px-2.5 py-1 rounded-full bg-black/70 backdrop-blur-xs text-[10px] font-bold text-amber-300 flex items-center gap-1.5">
+              <div class="absolute top-2 left-2 right-2 flex items-center justify-between gap-1.5 z-10">
+                <span class="px-2 py-1 rounded-full bg-black/75 text-[10px] font-bold text-amber-300 flex items-center gap-1">
                   <span class="w-2 h-2 rounded-full bg-amber-400 animate-ping"></span>
-                  <span id="booth-loader-label">Creando póster IA...</span>
+                  <span id="booth-loader-label">Generando IA...</span>
                 </span>
 
                 <button
                   type="button"
                   onclick="togglePubliMute()"
-                  title="Activar/Silenciar audio del video"
-                  class="w-7 h-7 rounded-full bg-black/70 text-white flex items-center justify-center border border-white/20"
+                  title="Activar/Silenciar audio"
+                  class="w-7 h-7 rounded-full bg-black/75 text-white flex items-center justify-center border border-white/20"
                 >
                   <i id="publi-sound-icon" data-lucide="volume-2" class="w-3.5 h-3.5"></i>
                 </button>
               </div>
             </div>
-            <p class="text-[11px] text-slate-300 mt-2 text-center">
-              Disfruta el video mientras nuestra IA integra tu escena en Venezuela...
+            <p class="text-[10px] text-amber-200/90 mt-1.5 text-center font-medium">
+              Creando tu escena con IA mientras ves el video...
             </p>
           </div>
         </div>
 
-        <!-- Paso 1 Booth: Cámara Interna o Cámara USB (Action) -->
+        <!-- Paso 1 Booth: Cámaras + Subir de Galería -->
         <div id="booth-ui-start" class="flex flex-col gap-2">
           <div class="grid grid-cols-2 gap-2">
-            <button type="button" onclick="startBoothWithMode('internal')" class="py-3.5 px-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-black font-bold text-xs sm:text-sm transition-all active:scale-98">
+            <button type="button" onclick="startBoothWithMode('internal')" class="py-3 px-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-black font-bold text-xs transition-all active:scale-98">
               Cámara Interna
             </button>
-            <button type="button" onclick="startBoothWithMode('usb')" class="py-3.5 px-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-black font-bold text-xs sm:text-sm transition-all active:scale-98">
+            <button type="button" onclick="startBoothWithMode('usb')" class="py-3 px-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-black font-bold text-xs transition-all active:scale-98">
               Cámara USB (Action)
             </button>
           </div>
+          <label class="w-full py-2.5 px-3 rounded-xl bg-white/10 hover:bg-white/15 text-slate-200 font-semibold text-xs text-center cursor-pointer transition-colors">
+            Subir Foto desde Galería
+            <input type="file" accept="image/*" onchange="handleGalleryUpload(event)" class="hidden" />
+          </label>
         </div>
 
         <!-- Paso 2 Booth: Tomar Foto -->
@@ -618,34 +622,30 @@
           </button>
         </div>
 
-        <!-- Paso 3 Booth: Generar Póster con IA o Repetir -->
+        <!-- Paso 3 Booth: Generar Póster IA o Repetir -->
         <div id="booth-ui-preview" class="hidden flex flex-col gap-2">
           <button type="button" id="booth-generate-btn" onclick="processBoothImage()" class="w-full py-3.5 px-4 rounded-xl bg-amber-500 hover:bg-amber-400 text-black font-bold text-sm transition-all active:scale-98">
             Crear Póster en Médanos de Coro
           </button>
-          <button type="button" onclick="retakeBoothPhoto()" class="w-full py-3 px-4 rounded-xl bg-white/10 hover:bg-white/15 text-white font-semibold text-xs sm:text-sm transition-all">
+          <button type="button" onclick="retakeBoothPhoto()" class="w-full py-2.5 px-4 rounded-xl bg-white/10 hover:bg-white/15 text-white font-semibold text-xs transition-all">
             Repetir Foto
           </button>
         </div>
 
-        <!-- Paso 4 Booth: Guardar Póster + Insertar al Pasaporte para Ticket -->
+        <!-- Paso 4 Booth: Descargar Foto del Photo Booth ANTES de pasar al Pasaporte -->
         <div id="booth-ui-done" class="hidden flex flex-col gap-2">
-          <button type="button" onclick="savePosterToGallery()" class="w-full py-3.5 px-4 rounded-xl bg-amber-500 hover:bg-amber-400 text-black font-bold text-sm flex items-center justify-center gap-2 transition-all active:scale-98">
+          <button type="button" onclick="savePosterToGallery()" class="w-full py-3 px-4 rounded-xl bg-amber-500 hover:bg-amber-400 text-black font-bold text-xs sm:text-sm flex items-center justify-center gap-2 transition-all active:scale-98">
             <i data-lucide="download" class="w-4 h-4"></i>
-            <span>Guardar Póster en Galería</span>
+            <span>Descargar Foto del Photo Booth</span>
           </button>
 
-          <button type="button" onclick="insertPosterIntoPassport()" class="btn-3d btn-shine w-full py-3.5 px-4 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-black font-extrabold text-sm flex items-center justify-center gap-2 shadow-[0_3px_0_0_#047857]">
-            <i data-lucide="ticket" class="w-4 h-4"></i>
-            <span>Insertar al Pasaporte y Obtener Ticket (0 km)</span>
+          <button type="button" onclick="insertPosterIntoPassport()" class="btn-3d btn-shine w-full py-3.5 px-4 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-black font-extrabold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-[0_3px_0_0_#047857]">
+            <i data-lucide="book-open-check" class="w-4 h-4"></i>
+            <span>Pasar al Pasaporte Vertical y Ticket (0 km)</span>
           </button>
 
-          <p class="text-[11px] text-slate-400 text-center">
-            En iPhone/Android mantén presionado o toca "Guardar imagen" para enviarlo a Fotos.
-          </p>
-
-          <button type="button" onclick="resetBoothExperience()" class="w-full py-2.5 px-4 rounded-xl bg-white/10 hover:bg-white/15 text-slate-200 font-semibold text-xs transition-all">
-            Crear Otro Póster
+          <button type="button" onclick="resetBoothExperience()" class="w-full py-2 px-4 rounded-xl bg-white/10 hover:bg-white/15 text-slate-300 font-semibold text-[11px] transition-all">
+            Tomar Otra Foto
           </button>
         </div>
 
@@ -653,7 +653,7 @@
       </section>
 
       <!-- ========================================================= -->
-      <!-- PANTALLA 6: FORMULARIO FINAL PARA TICKET AUTOMÓVIL 0 KM   -->
+      <!-- PANTALLA 6: FORMULARIO PARA TICKET AUTOMÓVIL 0 KM         -->
       <!-- ========================================================= -->
       <section id="screen-register" class="hidden flex-1 flex flex-col p-5">
         <div class="flex items-center gap-2 mb-3">
@@ -661,27 +661,27 @@
             <i data-lucide="arrow-left" class="w-4 h-4"></i>
           </button>
           <div>
-            <h2 class="font-display font-bold text-xl text-ve-navy leading-tight">Ticket · Sorteo Automóvil 0 km</h2>
-            <p class="text-xs text-slate-500">Tu póster ya está listo para ir en tu Pasaporte Oficial</p>
+            <h2 class="font-display font-bold text-xl text-ve-navy leading-tight">Datos para tu Pasaporte</h2>
+            <p class="text-xs text-slate-500">Participa en el sorteo del Automóvil 0 km</p>
           </div>
         </div>
 
         <div class="bg-gradient-to-r from-ve-navy to-ve-blue text-white p-3 rounded-2xl mb-3 flex items-center gap-3">
-          <div class="w-14 h-16 rounded-xl bg-black/30 border border-ve-yellow/70 overflow-hidden shrink-0 flex items-center justify-center">
-            <img id="reg-poster-thumb" alt="Póster seleccionado" class="hidden w-full h-full object-cover" />
-            <i id="reg-poster-icon" data-lucide="car" class="w-6 h-6 text-ve-yellow"></i>
+          <div class="w-12 h-16 rounded-xl bg-black/30 border border-ve-yellow/70 overflow-hidden shrink-0 flex items-center justify-center">
+            <img id="reg-poster-thumb" alt="Foto seleccionada" class="hidden w-full h-full object-cover object-top" />
+            <i id="reg-poster-icon" data-lucide="car" class="w-5 h-5 text-ve-yellow"></i>
           </div>
           <div class="flex-1 min-w-0">
-            <span class="block text-[9px] uppercase tracking-wider text-blue-200 font-bold">Pasaporte Marca País</span>
+            <span class="block text-[9px] uppercase tracking-wider text-blue-200 font-bold">Pasaporte Vertical Marca País</span>
             <p id="form-score-summary" class="font-display font-bold text-base text-ve-yellow truncate">0 pts · 0 Sellos</p>
-            <p class="text-[10px] text-blue-100/90">Sorteo Final: Automóvil 0 km</p>
+            <p class="text-[10px] text-blue-100/90">Gran Premio: Automóvil 0 km</p>
           </div>
         </div>
 
         <form id="prize-form" onsubmit="submitRegistration(event)" class="space-y-2.5 flex-1 flex flex-col">
           <div>
             <label class="block text-[11px] font-bold text-slate-700 mb-0.5">Nombre y Apellido *</label>
-            <input type="text" id="inp-name" required placeholder="Ej. Camila Rodríguez"
+            <input type="text" id="inp-name" required placeholder="Ej. Jesús Chacón"
               class="w-full px-3 py-2 rounded-xl bg-white border border-slate-200 text-sm focus:outline-none focus:border-ve-blue focus:ring-2 focus:ring-blue-100" />
           </div>
 
@@ -754,114 +754,121 @@
           <div class="mt-auto pt-1.5">
             <button id="submit-prize-btn" type="submit" class="btn-3d btn-shine w-full py-3.5 rounded-2xl bg-ve-yellow hover:bg-amber-400 text-ve-navy font-display font-bold text-base shadow-[0_4px_0_0_#d97706] flex items-center justify-center gap-2">
               <i data-lucide="ticket" class="w-5 h-5"></i>
-              <span>Obtener mi Ticket Oficial (0 km)</span>
+              <span>Crear Pasaporte Vertical y Ticket</span>
             </button>
           </div>
         </form>
       </section>
 
       <!-- ========================================================= -->
-      <!-- PANTALLA 7: PASAPORTE / TICKET DESCARGABLE (AUTOMÓVIL 0KM) -->
+      <!-- PANTALLA 7: PASAPORTE VERTICAL OFICIAL (AUTOMÓVIL 0 KM)  -->
       <!-- ========================================================= -->
-      <section id="screen-ticket" class="hidden flex-1 flex flex-col justify-between p-4 sm:p-5">
-        <div id="passport-export-card" class="relative bg-gradient-to-br from-ve-navy via-[#0b2a73] to-ve-blue rounded-3xl text-white shadow-xl overflow-hidden border border-blue-400/25">
+      <section id="screen-ticket" class="hidden flex-1 flex flex-col justify-between p-4">
+        <!-- Tarjeta Vertical Exportable -->
+        <div id="passport-export-card" class="vertical-passport">
           <div class="tricolor-bar h-2 w-full"></div>
 
           <div class="p-4">
-            <div class="flex items-center justify-between mb-3">
-              <div class="flex items-center gap-2">
-                <div class="bg-white rounded-xl px-2.5 py-1 flex items-center justify-center shadow-xs">
-                  <img
-                    src="marcapais.png"
-                    alt="Marca País"
-                    class="h-6 w-auto object-contain logo-azul"
-                    onerror="this.style.display='none'; this.nextElementSibling.style.display='inline';"
-                  />
-                  <span style="display:none;" class="font-display font-bold text-xs text-ve-blue">MARCA PAÍS</span>
-                </div>
-                <div>
-                  <span class="block text-[9px] font-extrabold uppercase tracking-widest text-ve-yellow">Ticket Pasaporte</span>
-                  <span class="font-display font-bold text-sm leading-none">Sorteo Automóvil 0 km</span>
-                </div>
+            <!-- Encabezado Vertical -->
+            <div class="flex items-center justify-between gap-2 pb-3 border-b border-white/15">
+              <div class="bg-white rounded-xl px-2.5 py-1.5 flex items-center justify-center shrink-0 shadow-xs">
+                <img
+                  src="marcapais.png"
+                  alt="Marca País"
+                  class="h-6 w-auto object-contain logo-azul"
+                  onerror="this.style.display='none'; this.nextElementSibling.style.display='inline';"
+                />
+                <span style="display:none;" class="font-montserrat font-bold text-xs text-ve-blue">MARCA PAÍS</span>
               </div>
-              <span id="ticket-stamps-badge" class="px-2.5 py-1 rounded-full bg-ve-yellow text-ve-navy text-[10px] font-extrabold">
-                1 Sello
-              </span>
+
+              <div class="text-right">
+                <span class="block text-[9px] font-bold uppercase tracking-widest text-ve-yellow">Pasaporte Oficial</span>
+                <span class="font-montserrat font-extrabold text-xs text-white">SORTEO AUTOMÓVIL 0 KM</span>
+              </div>
             </div>
 
-            <div class="flex items-center gap-3 bg-white/10 rounded-2xl p-3 border border-white/10">
-              <div class="w-20 h-24 rounded-xl bg-blue-950/60 border-2 border-ve-yellow/80 overflow-hidden shrink-0 flex items-center justify-center shadow-md">
-                <img id="ticket-user-photo" alt="Póster Pasaporte" class="hidden w-full h-full object-cover" />
-                <div id="ticket-photo-fallback" class="text-center text-blue-200 p-1">
-                  <i data-lucide="car" class="w-7 h-7 mx-auto mb-0.5 text-ve-yellow"></i>
-                  <span class="block text-[8px] font-bold uppercase">Viajero VE</span>
+            <!-- Foto Vertical Centrada -->
+            <div class="my-3.5 flex flex-col items-center">
+              <div class="w-36 aspect-[3/4] rounded-2xl bg-blue-950/70 border-2 border-ve-yellow overflow-hidden shadow-lg flex items-center justify-center">
+                <img id="ticket-user-photo" alt="Foto Pasaporte" class="hidden w-full h-full object-cover object-top" />
+                <div id="ticket-photo-fallback" class="text-center text-blue-200 p-2">
+                  <i data-lucide="user-round" class="w-8 h-8 mx-auto mb-1 text-ve-yellow"></i>
+                  <span class="block text-[9px] font-bold uppercase">Viajero VE</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Datos del Titular -->
+            <div class="bg-white/10 rounded-2xl p-3 space-y-2 border border-white/10">
+              <div class="flex items-center justify-between gap-2 border-b border-white/10 pb-1.5">
+                <div class="min-w-0">
+                  <span class="block text-[9px] uppercase tracking-wider text-blue-200 font-semibold">Titular</span>
+                  <p id="ticket-name" class="font-montserrat font-bold text-sm text-white truncate">Nombre Participante</p>
+                </div>
+                <span id="ticket-stamps-badge" class="px-2.5 py-1 rounded-full bg-ve-yellow text-ve-navy text-[10px] font-extrabold shrink-0">
+                  1 Sello
+                </span>
+              </div>
+
+              <div class="grid grid-cols-2 gap-2 text-left">
+                <div>
+                  <span class="block text-[9px] uppercase text-blue-200 font-semibold">Documento</span>
+                  <p id="ticket-id" class="font-montserrat font-semibold text-xs text-white truncate">V-00.000.000</p>
+                </div>
+                <div class="text-right">
+                  <span class="block text-[9px] uppercase text-blue-200 font-semibold">Puntaje</span>
+                  <p id="ticket-score" class="font-montserrat font-bold text-xs text-ve-yellow">0 pts</p>
                 </div>
               </div>
 
-              <div class="flex-1 min-w-0 text-left space-y-1.5">
-                <div>
-                  <span class="block text-[9px] uppercase tracking-wider text-blue-200">Participante</span>
-                  <p id="ticket-name" class="font-display font-bold text-base truncate leading-tight">Nombre Participante</p>
-                </div>
-                <div class="grid grid-cols-2 gap-1.5 pt-1 border-t border-white/10">
-                  <div>
-                    <span class="block text-[9px] uppercase text-blue-200">Documento</span>
-                    <p id="ticket-id" class="font-semibold text-[11px] truncate">V-00.000.000</p>
-                  </div>
-                  <div>
-                    <span class="block text-[9px] uppercase text-blue-200">Puntaje</span>
-                    <p id="ticket-score" class="font-bold text-[11px] text-ve-yellow">0 pts</p>
-                  </div>
-                </div>
-                <div>
-                  <span class="block text-[9px] uppercase text-blue-200">Sellos Obtenidos</span>
-                  <div id="ticket-stamps-icons" class="flex items-center gap-1 text-sm mt-0.5"></div>
-                </div>
+              <div class="pt-1 border-t border-white/10 flex items-center justify-between">
+                <span class="text-[9px] uppercase text-blue-200 font-semibold">Sellos</span>
+                <div id="ticket-stamps-icons" class="flex items-center gap-1 text-sm"></div>
               </div>
             </div>
           </div>
 
-          <div class="border-t border-dashed border-white/25 py-2.5 px-4 flex items-center justify-between bg-black/20">
+          <!-- Pie con Código de Ticket -->
+          <div class="border-t border-dashed border-white/25 py-3 px-4 bg-black/25 flex items-center justify-between">
             <div>
-              <span class="block text-[8px] uppercase tracking-widest text-blue-200">Ticket Oficial Automóvil 0 km</span>
-              <span id="ticket-code" class="font-display font-bold text-base tracking-wider text-ve-yellow">#VE-2026-8842</span>
+              <span class="block text-[8px] uppercase tracking-widest text-blue-200 font-semibold">Ticket Automóvil 0 km</span>
+              <span id="ticket-code" class="font-montserrat font-extrabold text-sm tracking-wider text-ve-yellow">#VE-2026-8842</span>
             </div>
-            <span class="text-[10px] font-bold text-blue-100">@marcapaisvenezuela</span>
+            <span class="text-[10px] font-bold text-white">@marcapaisvenezuela</span>
           </div>
         </div>
 
-        <div class="my-2 p-3 rounded-2xl bg-amber-50 border border-amber-200/90 flex items-start gap-2.5">
-          <div class="w-8 h-8 rounded-xl bg-gradient-to-tr from-amber-500 via-pink-500 to-purple-600 text-white flex items-center justify-center shrink-0 mt-0.5 shadow-xs">
+        <!-- Instrucción para Historias -->
+        <div class="my-2 p-2.5 rounded-2xl bg-amber-50 border border-amber-200 flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-xl bg-gradient-to-tr from-amber-500 via-pink-500 to-purple-600 text-white flex items-center justify-center shrink-0">
             <i data-lucide="instagram" class="w-4 h-4"></i>
           </div>
-          <div class="text-[11px] text-slate-700 leading-snug">
-            <p class="font-bold text-ve-navy">¡Valida tu participación por el Automóvil 0 km!</p>
-            <p class="mt-0.5">
-              Descarga tu ticket-pasaporte y súbelo a tus <strong>Historias</strong> etiquetando a <strong class="text-ve-blue">@marcapaisvenezuela</strong> con <strong>#RutaVenezuela</strong>.
-            </p>
-          </div>
+          <p class="text-[10px] sm:text-[11px] text-slate-700 leading-snug">
+            Descarga tu pasaporte y súbelo a tus <strong>Historias</strong> etiquetando a <strong class="text-ve-blue">@marcapaisvenezuela</strong> con <strong>#RutaVenezuela</strong> para participar por el <strong>Automóvil 0 km</strong>.
+          </p>
         </div>
 
+        <!-- Botones de Acción -->
         <div class="space-y-2">
-          <button id="download-ticket-btn" onclick="downloadTicketPassportImage()" class="btn-3d btn-shine w-full py-3.5 px-4 rounded-2xl bg-ve-yellow hover:bg-amber-400 text-ve-navy font-display font-bold text-base shadow-[0_4px_0_0_#d97706] flex items-center justify-center gap-2">
-            <i data-lucide="download" class="w-5 h-5"></i>
-            <span>Descargar Ticket Pasaporte</span>
+          <button id="download-ticket-btn" onclick="downloadTicketPassportImage()" class="btn-3d btn-shine w-full py-3 px-4 rounded-2xl bg-ve-yellow hover:bg-amber-400 text-ve-navy font-display font-bold text-sm shadow-[0_4px_0_0_#d97706] flex items-center justify-center gap-2">
+            <i data-lucide="download" class="w-4 h-4"></i>
+            <span>Descargar Pasaporte Vertical</span>
           </button>
 
           <div class="grid grid-cols-2 gap-2">
-            <button onclick="copyTicketCode()" class="py-2.5 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs flex items-center justify-center gap-1.5 transition-colors">
+            <button onclick="copyTicketCode()" class="py-2 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs flex items-center justify-center gap-1.5">
               <i data-lucide="copy" class="w-3.5 h-3.5"></i>
               <span id="copy-label">Copiar Ticket</span>
             </button>
-            <button onclick="showScreen('photobooth')" class="py-2.5 px-3 rounded-xl bg-blue-50 hover:bg-blue-100 text-ve-blue font-bold text-xs flex items-center justify-center gap-1.5 transition-colors">
+            <button onclick="showScreen('photobooth')" class="py-2 px-3 rounded-xl bg-blue-50 hover:bg-blue-100 text-ve-blue font-bold text-xs flex items-center justify-center gap-1.5">
               <i data-lucide="camera" class="w-3.5 h-3.5"></i>
-              <span>Otro Póster IA</span>
+              <span>Photo Booth</span>
             </button>
           </div>
 
-          <button onclick="resetFullSession()" class="w-full py-2 rounded-xl text-[11px] font-bold text-slate-400 hover:text-ve-red flex items-center justify-center gap-1 transition-colors">
+          <button onclick="resetFullSession()" class="w-full py-1.5 rounded-xl text-[11px] font-bold text-slate-400 hover:text-ve-red flex items-center justify-center gap-1">
             <i data-lucide="rotate-ccw" class="w-3 h-3"></i>
-            <span>Siguiente Jugador (Reiniciar partida)</span>
+            <span>Siguiente Jugador (Reiniciar)</span>
           </button>
         </div>
       </section>
@@ -872,7 +879,7 @@
     <!-- MODAL PASAPORTE DIGITAL DE SELLOS                         -->
     <!-- ========================================================= -->
     <div id="passport-modal" class="hidden absolute inset-0 bg-slate-900/60 backdrop-blur-xs z-50 flex items-end sm:items-center justify-center p-4">
-      <div class="bg-white w-full rounded-3xl p-5 shadow-2xl animate-pop">
+      <div class="bg-white w-full rounded-3xl p-5 shadow-2xl">
         <div class="flex items-center justify-between mb-3">
           <div class="flex items-center gap-2">
             <div class="w-9 h-9 rounded-xl bg-blue-50 text-ve-blue flex items-center justify-center">
@@ -900,7 +907,7 @@
     <!-- MODAL MODO ACTIVACIÓN EN EVENTOS (QR + REINICIO TÓTEM)    -->
     <!-- ========================================================= -->
     <div id="event-modal" class="hidden absolute inset-0 bg-slate-900/70 backdrop-blur-xs z-50 flex items-center justify-center p-4">
-      <div class="bg-white w-full max-w-[360px] rounded-3xl p-5 shadow-2xl text-center animate-pop">
+      <div class="bg-white w-full max-w-[360px] rounded-3xl p-5 shadow-2xl text-center">
         <div class="flex items-center justify-between mb-2">
           <span class="px-2.5 py-1 rounded-full bg-blue-50 text-ve-blue font-bold text-[10px] uppercase tracking-wider">
             Modo Activación Stand
@@ -933,7 +940,8 @@
 
   </main>
 
-  <canvas id="canvas" class="hidden"></canvas>
+  <!-- Canvas fuera de pantalla (no display:none para que drawImage siempre funcione) -->
+  <canvas id="canvas" width="900" height="1200" style="position:fixed; left:-9999px; top:-9999px;"></canvas>
 
   <script>
     // =========================================================================
@@ -948,7 +956,7 @@
     };
 
     // =========================================================================
-    // BASE DE DATOS DE REGIONES Y PREGUNTAS (MARCA PAÍS VENEZUELA)
+    // BASE DE DATOS DE REGIONES Y PREGUNTAS
     // =========================================================================
     const REGIONS_DATA = [
       {
@@ -1167,7 +1175,7 @@
     let qrGenerated = false;
 
     // =========================================================================
-    // MOTOR DE SONIDOS SINTÉTICOS (WEB AUDIO API)
+    // MOTOR DE SONIDOS SINTÉTICOS
     // =========================================================================
     const AudioEngine = {
       ctx: null,
@@ -1197,6 +1205,10 @@
       powerup() {
         this.playTone(440, 'sine', 0.1, 0, 0.12);
         this.playTone(660, 'sine', 0.15, 0.08, 0.12);
+      },
+      shutter() {
+        this.playTone(920, 'triangle', 0.05, 0, 0.14);
+        this.playTone(620, 'sine', 0.08, 0.04, 0.12);
       },
       correct() {
         this.playTone(523.25, 'triangle', 0.15, 0, 0.14);
@@ -1239,7 +1251,6 @@
 
       const target = document.getElementById(`screen-${name}`);
       target.classList.remove('hidden');
-      target.classList.add('animate-pop');
 
       if (name === 'regions') renderRegions();
       if (name === 'home') updateHomeButtons();
@@ -1266,7 +1277,7 @@
       if (state.completedRegions.length > 0) {
         claimBtn.classList.remove('hidden');
         claimBtn.querySelector('span').textContent = state.registration
-          ? 'Ver mi Ticket Pasaporte (Automóvil 0 km)'
+          ? 'Ver mi Pasaporte Vertical (0 km)'
           : 'Ir al Photo Booth IA Final';
       } else {
         claimBtn.classList.add('hidden');
@@ -1280,11 +1291,10 @@
       const grid = document.getElementById('regions-grid');
       grid.innerHTML = '';
 
-      REGIONS_DATA.forEach((region, index) => {
+      REGIONS_DATA.forEach((region) => {
         const isDone = state.completedRegions.includes(region.id);
         const card = document.createElement('button');
         card.onclick = () => startRegionQuiz(region.id);
-        card.style.animationDelay = `${index * 55}ms`;
         card.className = `option-card text-left p-3.5 rounded-3xl border relative overflow-hidden flex flex-col justify-between min-h-[132px] ${
           isDone
             ? 'bg-emerald-50/70 border-emerald-300 shadow-xs'
@@ -1395,11 +1405,6 @@
       updateStreakUI();
       updateFiftyFiftyButton();
 
-      const qCard = document.getElementById('question-card');
-      qCard.classList.remove('animate-pop');
-      void qCard.offsetWidth;
-      qCard.classList.add('animate-pop');
-
       document.getElementById('question-badge').innerHTML = `
         <i data-lucide="sparkles" class="w-3 h-3"></i>
         <span>${qObj.category}</span>
@@ -1415,15 +1420,15 @@
 
       qObj.options.forEach((optText, idx) => {
         const btn = document.createElement('button');
+        btn.type = 'button';
         btn.onclick = (e) => selectAnswer(idx, e.currentTarget);
         btn.id = `opt-btn-${idx}`;
-        btn.style.animationDelay = `${idx * 75}ms`;
-        btn.className = 'option-card w-full p-3.5 rounded-2xl bg-white border-2 border-slate-100 hover:border-ve-blue/40 text-left flex items-center gap-3 shadow-xs';
+        btn.className = 'option-card w-full p-3.5 rounded-2xl bg-white border-2 border-slate-200/80 hover:border-ve-blue text-left flex items-center gap-3 shadow-xs';
         btn.innerHTML = `
-          <span class="w-8 h-8 rounded-xl bg-slate-100 text-ve-navy font-display font-bold text-sm flex items-center justify-center shrink-0 transition-colors">
+          <span class="w-8 h-8 rounded-xl bg-blue-50 text-ve-navy font-display font-bold text-sm flex items-center justify-center shrink-0">
             ${letters[idx]}
           </span>
-          <span class="font-semibold text-sm text-slate-700 leading-snug">${optText}</span>
+          <span class="font-semibold text-sm text-slate-800 leading-snug flex-1">${optText}</span>
         `;
         optionsContainer.appendChild(btn);
       });
@@ -1524,13 +1529,13 @@
         const badge = btn.querySelector('span:first-child');
 
         if (idx === qObj.answer) {
-          btn.className = 'w-full p-3.5 rounded-2xl bg-emerald-50 border-2 border-emerald-500 text-left flex items-center gap-3 scale-[1.01] transition-transform';
+          btn.className = 'option-card w-full p-3.5 rounded-2xl bg-emerald-50 border-2 border-emerald-500 text-left flex items-center gap-3';
           badge.className = 'w-8 h-8 rounded-xl bg-emerald-500 text-white font-display font-bold text-sm flex items-center justify-center shrink-0';
         } else if (idx === selectedIndex && !isCorrect) {
-          btn.className = 'w-full p-3.5 rounded-2xl bg-red-50 border-2 border-red-400 text-left flex items-center gap-3 animate-shake';
+          btn.className = 'option-card w-full p-3.5 rounded-2xl bg-red-50 border-2 border-red-400 text-left flex items-center gap-3 animate-shake';
           badge.className = 'w-8 h-8 rounded-xl bg-red-500 text-white font-display font-bold text-sm flex items-center justify-center shrink-0';
         } else {
-          btn.style.opacity = '0.45';
+          btn.style.opacity = '0.5';
         }
       });
 
@@ -1574,9 +1579,9 @@
         btn.disabled = true;
         btn.style.opacity = '1';
         if (idx === qObj.answer) {
-          btn.className = 'w-full p-3.5 rounded-2xl bg-emerald-50 border-2 border-emerald-500 text-left flex items-center gap-3';
+          btn.className = 'option-card w-full p-3.5 rounded-2xl bg-emerald-50 border-2 border-emerald-500 text-left flex items-center gap-3';
         } else {
-          btn.style.opacity = '0.45';
+          btn.style.opacity = '0.5';
         }
       });
 
@@ -1590,10 +1595,10 @@
       const factEl = document.getElementById('feedback-fact');
       const nextBtn = document.getElementById('next-question-btn');
 
-      drawer.className = `mt-3 p-3.5 rounded-2xl border animate-pop ${
+      drawer.className = `mt-3 p-3.5 rounded-2xl border ${
         isPositive
-          ? 'bg-emerald-50/95 border-emerald-200 text-emerald-950'
-          : 'bg-blue-50/95 border-blue-200 text-slate-800'
+          ? 'bg-emerald-50 border-emerald-200 text-emerald-950'
+          : 'bg-blue-50 border-blue-200 text-slate-800'
       }`;
 
       iconBox.className = `w-7 h-7 rounded-full flex items-center justify-center shrink-0 mt-0.5 text-white ${
@@ -1645,7 +1650,7 @@
     }
 
     // =========================================================================
-    // PHOTO BOOTH IA AL FINAL + VIDEO publi.mp4 (9:16) SOLO AL GENERAR IA
+    // PHOTO BOOTH IA + CAPTURA DE FOTO + VIDEO publi.mp4 (9:16)
     // =========================================================================
     const boothVideo = document.getElementById('booth-video');
     const boothCanvas = document.getElementById('canvas');
@@ -1665,8 +1670,14 @@
     function openPhotoBoothStep() {
       showScreen('photobooth');
       if (state.generatedPosterDataUrl) {
+        boothResultImg.src = state.generatedPosterDataUrl;
+        boothResultImg.classList.remove('hidden');
+        boothPlaceholder.classList.add('hidden');
         setBoothStep('booth-ui-done');
       } else if (state.capturedDataUrl) {
+        boothResultImg.src = state.capturedDataUrl;
+        boothResultImg.classList.remove('hidden');
+        boothPlaceholder.classList.add('hidden');
         setBoothStep('booth-ui-preview');
       } else {
         setBoothStep('booth-ui-start');
@@ -1679,11 +1690,11 @@
       const groupBtn = document.getElementById('mode-group');
 
       if (mode === 'selfie') {
-        selfieBtn.className = 'py-2 px-2 rounded-lg text-xs font-semibold bg-amber-500 text-black transition-all';
-        groupBtn.className = 'py-2 px-2 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition-all';
+        selfieBtn.className = 'py-1.5 px-2 rounded-lg text-xs font-semibold bg-amber-500 text-black transition-all';
+        groupBtn.className = 'py-1.5 px-2 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition-all';
       } else {
-        groupBtn.className = 'py-2 px-2 rounded-lg text-xs font-semibold bg-amber-500 text-black transition-all';
-        selfieBtn.className = 'py-2 px-2 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition-all';
+        groupBtn.className = 'py-1.5 px-2 rounded-lg text-xs font-semibold bg-amber-500 text-black transition-all';
+        selfieBtn.className = 'py-1.5 px-2 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition-all';
       }
       boothFrame.classList.toggle('group-ratio', mode === 'group');
     }
@@ -1694,11 +1705,11 @@
       const saltoBtn = document.getElementById('dest-salto');
 
       if (dest === 'medanos') {
-        medanosBtn.className = 'py-2 px-2 rounded-lg text-xs font-semibold bg-amber-500 text-black transition-all';
-        saltoBtn.className = 'py-2 px-2 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition-all';
+        medanosBtn.className = 'py-1.5 px-2 rounded-lg text-xs font-semibold bg-amber-500 text-black transition-all';
+        saltoBtn.className = 'py-1.5 px-2 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition-all';
       } else {
-        saltoBtn.className = 'py-2 px-2 rounded-lg text-xs font-semibold bg-amber-500 text-black transition-all';
-        medanosBtn.className = 'py-2 px-2 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition-all';
+        saltoBtn.className = 'py-1.5 px-2 rounded-lg text-xs font-semibold bg-amber-500 text-black transition-all';
+        medanosBtn.className = 'py-1.5 px-2 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition-all';
       }
 
       const destName = dest === 'salto' ? 'Salto Ángel' : 'Médanos de Coro';
@@ -1770,8 +1781,8 @@
         {
           video: {
             deviceId: { exact: deviceId },
-            width: { ideal: 1920 },
-            height: { ideal: 1080 },
+            width: { ideal: 1280 },
+            height: { ideal: 720 },
             frameRate: { ideal: 30, max: 30 }
           },
           audio: false
@@ -1815,7 +1826,7 @@
         stopBoothStream();
 
         if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-          showBoothError('El navegador bloqueó la cámara. Abre esta web con HTTPS.');
+          showBoothError('El navegador bloqueó la cámara. Abre esta web con HTTPS o sube una foto de galería.');
           return;
         }
 
@@ -1853,9 +1864,9 @@
         }
       } catch (e) {
         if (e.name === 'NotAllowedError') {
-          showBoothError('Permiso denegado. Habilita la cámara en los ajustes del navegador.');
+          showBoothError('Permiso denegado. Habilita la cámara o sube una foto de galería.');
         } else if (e.name === 'NotReadableError') {
-          showBoothError('Cámara ocupada por otra app. Ciérrala e inténtalo de nuevo.');
+          showBoothError('Cámara ocupada por otra app. Ciérrala o sube una foto de galería.');
         } else {
           showBoothError(`Error (${e.name || 'Cámara'}): ${e.message}`);
         }
@@ -1880,51 +1891,80 @@
     }
 
     function captureBoothFrame() {
-      const targetRatio = state.selectedMode === 'group' ? 4 / 3 : 3 / 4;
-      const vw = boothVideo.videoWidth || 1280;
-      const vh = boothVideo.videoHeight || 720;
-      const videoRatio = vw / vh;
+      try {
+        const targetRatio = state.selectedMode === 'group' ? 4 / 3 : 3 / 4;
+        const vw = boothVideo.videoWidth || 720;
+        const vh = boothVideo.videoHeight || 960;
+        const videoRatio = vw / vh;
 
-      let sx = 0, sy = 0, sw = vw, sh = vh;
-      if (videoRatio > targetRatio) {
-        sw = vh * targetRatio;
-        sx = (vw - sw) / 2;
-      } else {
-        sh = vw / targetRatio;
-        sy = (vh - sh) / 2;
+        let sx = 0, sy = 0, sw = vw, sh = vh;
+        if (videoRatio > targetRatio) {
+          sw = vh * targetRatio;
+          sx = (vw - sw) / 2;
+        } else {
+          sh = vw / targetRatio;
+          sy = (vh - sh) / 2;
+        }
+
+        const outW = state.selectedMode === 'group' ? 1024 : 768;
+        const outH = Math.round(outW / targetRatio);
+        boothCanvas.width = outW;
+        boothCanvas.height = outH;
+
+        const ctx = boothCanvas.getContext('2d');
+        ctx.clearRect(0, 0, outW, outH);
+        ctx.save();
+        if (state.isMirrored) {
+          ctx.translate(outW, 0);
+          ctx.scale(-1, 1);
+        }
+        ctx.drawImage(boothVideo, sx, sy, sw, sh, 0, 0, outW, outH);
+        ctx.restore();
+
+        const dataUrl = boothCanvas.toDataURL('image/jpeg', 0.88);
+        if (!dataUrl || dataUrl.length < 100) {
+          throw new Error('No se pudo capturar el fotograma del video.');
+        }
+
+        state.capturedDataUrl = dataUrl;
+        boothResultImg.src = state.capturedDataUrl;
+        boothVideo.classList.add('hidden');
+        boothResultImg.classList.remove('hidden');
+        AudioEngine.shutter();
+        setBoothStep('booth-ui-preview');
+      } catch (err) {
+        showBoothError('No se pudo tomar la foto: ' + err.message);
       }
+    }
 
-      const maxDim = 1024;
-      if (sw >= sh) {
-        boothCanvas.width = Math.min(maxDim, sw);
-        boothCanvas.height = boothCanvas.width / targetRatio;
-      } else {
-        boothCanvas.height = Math.min(maxDim, sh);
-        boothCanvas.width = boothCanvas.height * targetRatio;
-      }
+    function handleGalleryUpload(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      stopBoothStream();
 
-      const ctx = boothCanvas.getContext('2d');
-      ctx.save();
-      if (state.isMirrored) {
-        ctx.translate(boothCanvas.width, 0);
-        ctx.scale(-1, 1);
-      }
-      ctx.drawImage(boothVideo, sx, sy, sw, sh, 0, 0, boothCanvas.width, boothCanvas.height);
-      ctx.restore();
-
-      state.capturedDataUrl = boothCanvas.toDataURL('image/jpeg', 0.85);
-      boothResultImg.src = state.capturedDataUrl;
-
-      boothVideo.classList.add('hidden');
-      boothResultImg.classList.remove('hidden');
-      setBoothStep('booth-ui-preview');
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        state.capturedDataUrl = e.target.result;
+        boothResultImg.src = state.capturedDataUrl;
+        boothPlaceholder.classList.add('hidden');
+        boothVideo.classList.add('hidden');
+        boothResultImg.classList.remove('hidden');
+        AudioEngine.shutter();
+        setBoothStep('booth-ui-preview');
+      };
+      reader.readAsDataURL(file);
     }
 
     function retakeBoothPhoto() {
       state.generatedPosterDataUrl = null;
       boothResultImg.classList.add('hidden');
-      boothVideo.classList.remove('hidden');
-      setBoothStep('booth-ui-camera');
+      if (currentBoothStream) {
+        boothVideo.classList.remove('hidden');
+        setBoothStep('booth-ui-camera');
+      } else {
+        boothPlaceholder.classList.remove('hidden');
+        setBoothStep('booth-ui-start');
+      }
     }
 
     function loadBoothImage(src) {
@@ -2011,12 +2051,21 @@
       boothLoaderLabel.textContent = labelText;
       boothAiLoader.classList.remove('hidden');
       try {
+        publiVideo.muted = true;
         publiVideo.src = PUBLI_VIDEO_PATH;
         publiVideo.currentTime = 0;
-        publiVideo.muted = !state.soundEnabled;
-        updatePubliSoundIcon();
         publiVideo.load();
-        publiVideo.play().catch(() => {});
+        const playPromise = publiVideo.play();
+        if (playPromise && typeof playPromise.then === 'function') {
+          playPromise.then(() => {
+            if (state.soundEnabled) {
+              publiVideo.muted = false;
+            }
+            updatePubliSoundIcon();
+          }).catch(() => {
+            updatePubliSoundIcon();
+          });
+        }
       } catch (e) {}
     }
 
@@ -2031,6 +2080,9 @@
 
     function togglePubliMute() {
       publiVideo.muted = !publiVideo.muted;
+      if (!publiVideo.muted) {
+        publiVideo.play().catch(() => {});
+      }
       updatePubliSoundIcon();
     }
 
@@ -2043,8 +2095,13 @@
     }
 
     async function processBoothImage() {
+      if (!state.capturedDataUrl) {
+        showBoothError('Primero toma o sube una foto.');
+        return;
+      }
+
       const destName = state.selectedDestination === 'salto' ? 'el Salto Ángel' : 'Los Médanos de Coro';
-      startPubliVideoOverlay(`Integrando ${destName}...`);
+      startPubliVideoOverlay(`Creando póster en ${destName}...`);
       boothErrorBox.classList.add('hidden');
 
       try {
@@ -2080,18 +2137,19 @@
     }
 
     async function savePosterToGallery() {
-      if (!state.generatedPosterDataUrl) return;
-      const filename = `poster-venezuela-${state.selectedDestination}-${state.selectedMode}.jpg`;
+      const imgToSave = state.generatedPosterDataUrl || state.capturedDataUrl;
+      if (!imgToSave) return;
+      const filename = `photobooth-venezuela-${state.selectedDestination}-${state.selectedMode}.jpg`;
 
       try {
-        const response = await fetch(state.generatedPosterDataUrl);
+        const response = await fetch(imgToSave);
         const blob = await response.blob();
         const file = new File([blob], filename, { type: 'image/jpeg' });
 
         if (navigator.canShare && navigator.canShare({ files: [file] })) {
           await navigator.share({
             files: [file],
-            title: 'Venezuela Abierta al Futuro'
+            title: 'Photo Booth Venezuela'
           });
           return;
         }
@@ -2100,7 +2158,7 @@
       }
 
       const a = document.createElement('a');
-      a.href = state.generatedPosterDataUrl;
+      a.href = imgToSave;
       a.download = filename;
       document.body.appendChild(a);
       a.click();
@@ -2111,11 +2169,12 @@
       stopBoothStream();
       stopPubliVideoOverlay();
 
+      const activePhoto = state.generatedPosterDataUrl || state.capturedDataUrl;
       const thumb = document.getElementById('reg-poster-thumb');
       const icon = document.getElementById('reg-poster-icon');
 
-      if (state.generatedPosterDataUrl) {
-        thumb.src = state.generatedPosterDataUrl;
+      if (activePhoto) {
+        thumb.src = activePhoto;
         thumb.classList.remove('hidden');
         icon.classList.add('hidden');
       }
@@ -2142,14 +2201,14 @@
     }
 
     // =========================================================================
-    // REGISTRO Y TICKET OFICIAL DEL AUTOMÓVIL 0 KM
+    // REGISTRO Y PASAPORTE VERTICAL DEL AUTOMÓVIL 0 KM
     // =========================================================================
     async function submitRegistration(e) {
       e.preventDefault();
       const submitBtn = document.getElementById('submit-prize-btn');
       const originalBtnHTML = submitBtn.innerHTML;
       submitBtn.disabled = true;
-      submitBtn.innerHTML = '<span>Generando Ticket Oficial...</span>';
+      submitBtn.innerHTML = '<span>Generando Pasaporte Vertical...</span>';
 
       const name = document.getElementById('inp-name').value.trim();
       const docId = document.getElementById('inp-id').value.trim().toUpperCase();
@@ -2218,38 +2277,43 @@
 
       const stampsContainer = document.getElementById('ticket-stamps-icons');
       stampsContainer.innerHTML = '';
-      REGIONS_DATA.forEach(r => {
-        if (state.completedRegions.includes(r.id)) {
-          const span = document.createElement('span');
-          span.textContent = r.icon;
-          span.title = r.name;
-          stampsContainer.appendChild(span);
-        }
-      });
+      if (state.completedRegions.length > 0) {
+        REGIONS_DATA.forEach(r => {
+          if (state.completedRegions.includes(r.id)) {
+            const span = document.createElement('span');
+            span.textContent = r.icon;
+            span.title = r.name;
+            stampsContainer.appendChild(span);
+          }
+        });
+      } else {
+        stampsContainer.innerHTML = '<span class="text-[10px] text-blue-200">—</span>';
+      }
     }
 
     async function downloadTicketPassportImage() {
       const btn = document.getElementById('download-ticket-btn');
       const originalHTML = btn.innerHTML;
       btn.disabled = true;
-      btn.innerHTML = '<span>Preparando ticket...</span>';
+      btn.innerHTML = '<span>Preparando pasaporte...</span>';
 
       try {
         const card = document.getElementById('passport-export-card');
         const canvas = await html2canvas(card, {
-          scale: 3,
+          scale: 2.5,
           useCORS: true,
-          backgroundColor: null
+          backgroundColor: null,
+          scrollY: -window.scrollY
         });
 
         const link = document.createElement('a');
         const cleanCode = (state.registration?.ticketCode || 'VE-2026').replace('#', '');
-        link.download = `Ticket-Pasaporte-MarcaPais-${cleanCode}.png`;
-        link.href = canvas.toDataURL('image/png');
+        link.download = `Pasaporte-Vertical-MarcaPais-${cleanCode}.jpg`;
+        link.href = canvas.toDataURL('image/jpeg', 0.93);
         link.click();
         AudioEngine.correct();
       } catch (err) {
-        alert('Haz una captura de pantalla de tu Ticket Pasaporte para compartirla en tus Historias.');
+        alert('Haz una captura de pantalla de tu Pasaporte Vertical para compartirla en tus Historias.');
       }
 
       btn.disabled = false;
@@ -2267,21 +2331,20 @@
     }
 
     // =========================================================================
-    // MODAL PASAPORTE DIGITAL Y MODO ACTIVACIÓN EVENTOS (QR + REINICIO)
+    // MODAL PASAPORTE DE SELLOS Y MODO ACTIVACIÓN EVENTOS (QR + REINICIO)
     // =========================================================================
     function openPassport() {
       AudioEngine.click();
       const grid = document.getElementById('passport-grid');
       grid.innerHTML = '';
 
-      REGIONS_DATA.forEach((region, idx) => {
+      REGIONS_DATA.forEach((region) => {
         const unlocked = state.completedRegions.includes(region.id);
         const item = document.createElement('div');
-        item.style.animationDelay = `${idx * 50}ms`;
         item.className = `option-card p-3 rounded-2xl border text-center flex flex-col items-center justify-center ${
           unlocked
             ? 'bg-gradient-to-b from-amber-50 to-white border-amber-300 shadow-xs'
-            : 'bg-slate-50 border-slate-200/80 opacity-55 grayscale'
+            : 'bg-slate-50 border-slate-200/80 opacity-60 grayscale'
         }`;
         item.innerHTML = `
           <div class="text-3xl mb-1">${region.icon}</div>
@@ -2342,6 +2405,8 @@
       state.registration = null;
 
       document.getElementById('prize-form')?.reset();
+      document.getElementById('reg-poster-thumb')?.classList.add('hidden');
+      document.getElementById('reg-poster-icon')?.classList.remove('hidden');
       boothResultImg.classList.add('hidden');
       boothVideo.classList.add('hidden');
       boothPlaceholder.classList.remove('hidden');
@@ -2352,9 +2417,6 @@
       showScreen('home');
     }
 
-    // =========================================================================
-    // CONFETI TRICOLOR DESDE AMBOS CAÑONES LATERALES
-    // =========================================================================
     function launchDualConfetti() {
       if (typeof confetti !== 'function') return;
       const colors = ['#FFCC00', '#0033A0', '#CF142B', '#FFFFFF'];
