@@ -2,7 +2,12 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#061B49" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Ruta Venezuela" />
   <title>Ruta Venezuela | Trivia &amp; Photo Booth Marca País</title>
   <link rel="icon" type="image/png" href="marcapais.png" />
 
@@ -89,23 +94,43 @@
   </script>
 
   <style>
-    body {
-      background: radial-gradient(circle at top left, #0a2563 0%, #051336 55%, #030b21 100%);
+    html, body {
+      background: #061B49;
       min-height: 100dvh;
-      overflow-x: hidden;
+      height: 100dvh;
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
       -webkit-tap-highlight-color: transparent;
+      overscroll-behavior: none;
     }
 
     .app-shell {
       background: #F8FAFC;
-      box-shadow: 0 25px 70px -15px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(255, 255, 255, 0.12);
+      width: 100%;
+      height: 100dvh;
+      max-width: 100%;
+      border-radius: 0;
+      box-shadow: none;
+    }
+
+    @media (min-width: 640px) {
+      body {
+        background: radial-gradient(circle at top left, #0a2563 0%, #051336 55%, #030b21 100%);
+        padding: 12px;
+      }
+      .app-shell {
+        max-width: 440px;
+        height: min(880px, calc(100dvh - 24px));
+        border-radius: 2.5rem;
+        box-shadow: 0 25px 70px -15px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(255, 255, 255, 0.12);
+      }
     }
 
     .tricolor-bar {
       background: linear-gradient(90deg, #FFCC00 0%, #FFCC00 33.3%, #0033A0 33.3%, #0033A0 66.6%, #CF142B 66.6%, #CF142B 100%);
     }
 
-    /* Convierte marcapais.png al azul institucional Venezuela (#0033A0) */
     .logo-azul {
       filter: brightness(0) saturate(100%) invert(14%) sepia(93%) saturate(4280%) hue-rotate(219deg) brightness(86%) contrast(106%);
     }
@@ -138,7 +163,6 @@
       box-shadow: 0 1px 0 0 rgba(0, 0, 0, 0.2) !important;
     }
 
-    /* Opciones SIEMPRE visibles (nunca quedan en opacidad 0) */
     .option-card {
       opacity: 1;
       transition: transform 0.16s ease, background-color 0.2s ease, border-color 0.2s ease, opacity 0.2s ease;
@@ -166,7 +190,6 @@
       100% { transform: translateY(-55px) scale(1); opacity: 0; }
     }
 
-    /* Visor del Photo Booth */
     .booth-frame {
       position: relative;
       width: 100%;
@@ -216,7 +239,6 @@
       border-color: #f59e0b;
     }
 
-    /* Pasaporte Vertical Oficial */
     .vertical-passport {
       width: 100%;
       max-width: 330px;
@@ -233,15 +255,15 @@
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
   </style>
 </head>
-<body class="font-sans text-slate-800 flex items-center justify-center sm:p-4">
+<body class="font-sans text-slate-800 flex items-center justify-center">
 
-  <!-- Contenedor Estilo App Móvil -->
-  <main id="app" class="app-shell w-full sm:max-w-[440px] min-h-[100dvh] sm:min-h-[840px] sm:max-h-[920px] sm:rounded-[2.5rem] flex flex-col relative overflow-hidden">
+  <!-- Contenedor Estilo App -->
+  <main id="app" class="app-shell flex flex-col relative overflow-hidden">
 
     <!-- Barra Tricolor Superior -->
     <div class="tricolor-bar h-1.5 w-full shrink-0"></div>
 
-    <!-- Header Persistente -->
+    <!-- Header Estilo App -->
     <header id="app-header" class="px-4 pt-3 pb-2.5 bg-white/95 backdrop-blur-md border-b border-slate-100 flex items-center justify-between shrink-0 z-20">
       <button onclick="goHome()" class="flex items-center gap-2 text-left group focus:outline-none">
         <div class="h-9 px-2 rounded-xl bg-blue-50/80 border border-blue-100 flex items-center justify-center shadow-xs group-hover:scale-105 transition-transform">
@@ -272,7 +294,7 @@
           <span id="badge-count" class="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-ve-red text-white text-[9px] font-bold flex items-center justify-center">0</span>
         </button>
 
-        <button onclick="openEventModal()" title="Modo Evento / QR" class="w-8 h-8 rounded-full bg-blue-50 hover:bg-blue-100 text-ve-blue flex items-center justify-center transition-transform active:scale-90">
+        <button onclick="openEventModal()" title="Modo Evento / QR / App" class="w-8 h-8 rounded-full bg-blue-50 hover:bg-blue-100 text-ve-blue flex items-center justify-center transition-transform active:scale-90">
           <i data-lucide="qr-code" class="w-4 h-4"></i>
         </button>
 
@@ -416,7 +438,6 @@
           </div>
         </div>
 
-        <!-- Barra de Descuento de Tiempo -->
         <div class="mb-3">
           <div class="h-2.5 w-full bg-slate-200/90 rounded-full overflow-hidden p-0.5 shadow-inner">
             <div
@@ -427,7 +448,6 @@
           </div>
         </div>
 
-        <!-- Tarjeta de Pregunta + Comodín 50:50 -->
         <div id="question-card" class="bg-white rounded-3xl p-4 sm:p-5 shadow-sm border border-slate-100 mb-3.5 relative overflow-hidden">
           <div class="flex items-center justify-between gap-2 mb-2.5">
             <div id="question-badge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-bold bg-blue-50 text-ve-blue">
@@ -452,10 +472,8 @@
           </h3>
         </div>
 
-        <!-- Opciones de Respuesta (Siempre Visibles) -->
         <div id="options-container" class="space-y-2.5 flex-1"></div>
 
-        <!-- Feedback / Dato Curioso -->
         <div id="feedback-drawer" class="hidden mt-3 p-3.5 rounded-2xl border">
           <div class="flex items-start gap-2.5">
             <div id="feedback-icon" class="w-7 h-7 rounded-full flex items-center justify-center shrink-0 mt-0.5"></div>
@@ -519,7 +537,7 @@
       <!-- ========================================================= -->
       <!-- PANTALLA 5: PHOTO BOOTH IA AL FINAL                        -->
       <!-- ========================================================= -->
-      <section id="screen-photobooth" class="hidden flex-1 flex flex-col p-4 bg-[#090b0e] text-[#f8fafc] font-montserrat">
+      <section id="screen-photobooth" class="hidden flex-1 flex flex-col p-4 bg-[#090b0e] text-[#f8fafc] font-montserrat relative">
         <div class="flex items-center justify-between mb-1.5">
           <button onclick="stopBoothStream(); stopPubliVideoOverlay(); showScreen('regions')" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white">
             <i data-lucide="arrow-left" class="w-4 h-4"></i>
@@ -532,7 +550,6 @@
           Elige tu encuadre y destino
         </h2>
 
-        <!-- Selectores de Encuadre y Destino -->
         <div id="booth-selectors" class="flex flex-col gap-1.5 mb-2.5">
           <div class="grid grid-cols-2 gap-1.5 bg-black/40 p-1 rounded-xl border border-white/10">
             <button type="button" class="py-1.5 px-2 rounded-lg text-xs font-semibold bg-amber-500 text-black transition-all" id="mode-selfie" onclick="setBoothMode('selfie')">
@@ -565,41 +582,9 @@
           <video id="booth-video" autoplay playsinline muted class="hidden"></video>
           <img id="booth-result-img" class="hidden" alt="Foto Photo Booth" />
           <div id="booth-countdown" class="hidden absolute inset-0 z-15 bg-black/55 flex items-center justify-center font-extrabold text-7xl text-white">3</div>
-
-          <!-- OVERLAY VIDEO publi.mp4 (9:16) SOLO AL GENERAR CON IA -->
-          <div id="booth-ai-loader" class="hidden absolute inset-0 z-20 bg-[#090b0e]/95 backdrop-blur-md flex flex-col items-center justify-center p-2.5">
-            <div class="relative h-full max-h-[300px] aspect-[9/16] rounded-2xl overflow-hidden border-2 border-amber-400/80 shadow-2xl bg-black flex items-center justify-center">
-              <video
-                id="publi-video"
-                preload="none"
-                playsinline
-                loop
-                class="w-full h-full object-cover"
-              ></video>
-
-              <div class="absolute top-2 left-2 right-2 flex items-center justify-between gap-1.5 z-10">
-                <span class="px-2 py-1 rounded-full bg-black/75 text-[10px] font-bold text-amber-300 flex items-center gap-1">
-                  <span class="w-2 h-2 rounded-full bg-amber-400 animate-ping"></span>
-                  <span id="booth-loader-label">Generando IA...</span>
-                </span>
-
-                <button
-                  type="button"
-                  onclick="togglePubliMute()"
-                  title="Activar/Silenciar audio"
-                  class="w-7 h-7 rounded-full bg-black/75 text-white flex items-center justify-center border border-white/20"
-                >
-                  <i id="publi-sound-icon" data-lucide="volume-2" class="w-3.5 h-3.5"></i>
-                </button>
-              </div>
-            </div>
-            <p class="text-[10px] text-amber-200/90 mt-1.5 text-center font-medium">
-              Creando tu escena con IA mientras ves el video...
-            </p>
-          </div>
         </div>
 
-        <!-- Paso 1 Booth: Cámaras + Subir de Galería -->
+        <!-- Paso 1 Booth -->
         <div id="booth-ui-start" class="flex flex-col gap-2">
           <div class="grid grid-cols-2 gap-2">
             <button type="button" onclick="startBoothWithMode('internal')" class="py-3 px-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-black font-bold text-xs transition-all active:scale-98">
@@ -615,14 +600,14 @@
           </label>
         </div>
 
-        <!-- Paso 2 Booth: Tomar Foto -->
+        <!-- Paso 2 Booth -->
         <div id="booth-ui-camera" class="hidden flex flex-col gap-2">
           <button type="button" onclick="startBoothCountdown()" class="w-full py-3.5 px-4 rounded-xl bg-amber-500 hover:bg-amber-400 text-black font-bold text-sm transition-all active:scale-98">
             Tomar Foto
           </button>
         </div>
 
-        <!-- Paso 3 Booth: Generar Póster IA o Repetir -->
+        <!-- Paso 3 Booth -->
         <div id="booth-ui-preview" class="hidden flex flex-col gap-2">
           <button type="button" id="booth-generate-btn" onclick="processBoothImage()" class="w-full py-3.5 px-4 rounded-xl bg-amber-500 hover:bg-amber-400 text-black font-bold text-sm transition-all active:scale-98">
             Crear Póster en Médanos de Coro
@@ -632,7 +617,7 @@
           </button>
         </div>
 
-        <!-- Paso 4 Booth: Descargar Foto del Photo Booth ANTES de pasar al Pasaporte -->
+        <!-- Paso 4 Booth -->
         <div id="booth-ui-done" class="hidden flex flex-col gap-2">
           <button type="button" onclick="savePosterToGallery()" class="w-full py-3 px-4 rounded-xl bg-amber-500 hover:bg-amber-400 text-black font-bold text-xs sm:text-sm flex items-center justify-center gap-2 transition-all active:scale-98">
             <i data-lucide="download" class="w-4 h-4"></i>
@@ -650,6 +635,47 @@
         </div>
 
         <p id="booth-error-box" class="hidden text-red-400 text-xs mt-2 text-center leading-snug break-words"></p>
+
+        <!-- OVERLAY PANTALLA COMPLETA 16:9 CON publi.mp4 (NO SE CORTA HASTA TERMINAR O SALTAR) -->
+        <div id="booth-ai-loader" class="hidden fixed inset-0 z-50 bg-black flex flex-col items-center justify-center p-3">
+          <div class="w-full max-w-4xl flex items-center justify-between text-white mb-2 px-1">
+            <span id="booth-loader-label" class="px-3 py-1 rounded-full bg-white/15 text-xs font-bold text-amber-300 flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-amber-400 animate-ping"></span>
+              <span>Reproduciendo video mientras se crea tu póster IA...</span>
+            </span>
+
+            <div class="flex items-center gap-2">
+              <button
+                type="button"
+                onclick="togglePubliMute()"
+                title="Audio del video"
+                class="px-3 py-1.5 rounded-full bg-white/15 hover:bg-white/25 text-white text-xs font-bold flex items-center gap-1"
+              >
+                <i id="publi-sound-icon" data-lucide="volume-2" class="w-3.5 h-3.5"></i>
+                <span id="publi-sound-text">Audio</span>
+              </button>
+
+              <button
+                type="button"
+                id="publi-continue-btn"
+                onclick="finishPubliOverlayAndShowResult()"
+                class="px-3 py-1.5 rounded-full bg-amber-500 hover:bg-amber-400 text-black text-xs font-extrabold"
+              >
+                <span id="publi-continue-label">Esperando video...</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="w-full max-w-4xl aspect-video bg-black rounded-2xl overflow-hidden border border-white/15 shadow-2xl flex items-center justify-center">
+            <video
+              id="publi-video"
+              src="publi.mp4"
+              preload="auto"
+              playsinline
+              class="w-full h-full object-contain bg-black"
+            ></video>
+          </div>
+        </div>
       </section>
 
       <!-- ========================================================= -->
@@ -764,12 +790,10 @@
       <!-- PANTALLA 7: PASAPORTE VERTICAL OFICIAL (AUTOMÓVIL 0 KM)  -->
       <!-- ========================================================= -->
       <section id="screen-ticket" class="hidden flex-1 flex flex-col justify-between p-4">
-        <!-- Tarjeta Vertical Exportable -->
         <div id="passport-export-card" class="vertical-passport">
           <div class="tricolor-bar h-2 w-full"></div>
 
           <div class="p-4">
-            <!-- Encabezado Vertical -->
             <div class="flex items-center justify-between gap-2 pb-3 border-b border-white/15">
               <div class="bg-white rounded-xl px-2.5 py-1.5 flex items-center justify-center shrink-0 shadow-xs">
                 <img
@@ -787,7 +811,6 @@
               </div>
             </div>
 
-            <!-- Foto Vertical Centrada -->
             <div class="my-3.5 flex flex-col items-center">
               <div class="w-36 aspect-[3/4] rounded-2xl bg-blue-950/70 border-2 border-ve-yellow overflow-hidden shadow-lg flex items-center justify-center">
                 <img id="ticket-user-photo" alt="Foto Pasaporte" class="hidden w-full h-full object-cover object-top" />
@@ -798,7 +821,6 @@
               </div>
             </div>
 
-            <!-- Datos del Titular -->
             <div class="bg-white/10 rounded-2xl p-3 space-y-2 border border-white/10">
               <div class="flex items-center justify-between gap-2 border-b border-white/10 pb-1.5">
                 <div class="min-w-0">
@@ -828,7 +850,6 @@
             </div>
           </div>
 
-          <!-- Pie con Código de Ticket -->
           <div class="border-t border-dashed border-white/25 py-3 px-4 bg-black/25 flex items-center justify-between">
             <div>
               <span class="block text-[8px] uppercase tracking-widest text-blue-200 font-semibold">Ticket Automóvil 0 km</span>
@@ -838,7 +859,6 @@
           </div>
         </div>
 
-        <!-- Instrucción para Historias -->
         <div class="my-2 p-2.5 rounded-2xl bg-amber-50 border border-amber-200 flex items-center gap-2.5">
           <div class="w-8 h-8 rounded-xl bg-gradient-to-tr from-amber-500 via-pink-500 to-purple-600 text-white flex items-center justify-center shrink-0">
             <i data-lucide="instagram" class="w-4 h-4"></i>
@@ -848,7 +868,6 @@
           </p>
         </div>
 
-        <!-- Botones de Acción -->
         <div class="space-y-2">
           <button id="download-ticket-btn" onclick="downloadTicketPassportImage()" class="btn-3d btn-shine w-full py-3 px-4 rounded-2xl bg-ve-yellow hover:bg-amber-400 text-ve-navy font-display font-bold text-sm shadow-[0_4px_0_0_#d97706] flex items-center justify-center gap-2">
             <i data-lucide="download" class="w-4 h-4"></i>
@@ -876,7 +895,7 @@
     </div>
 
     <!-- ========================================================= -->
-    <!-- MODAL PASAPORTE DIGITAL DE SELLOS                         -->
+    <!-- MODAL PASAPORTE DE SELLOS                                 -->
     <!-- ========================================================= -->
     <div id="passport-modal" class="hidden absolute inset-0 bg-slate-900/60 backdrop-blur-xs z-50 flex items-end sm:items-center justify-center p-4">
       <div class="bg-white w-full rounded-3xl p-5 shadow-2xl">
@@ -904,13 +923,13 @@
     </div>
 
     <!-- ========================================================= -->
-    <!-- MODAL MODO ACTIVACIÓN EN EVENTOS (QR + REINICIO TÓTEM)    -->
+    <!-- MODAL MODO ACTIVACIÓN EN EVENTOS (QR + PANTALLA COMPLETA)  -->
     <!-- ========================================================= -->
     <div id="event-modal" class="hidden absolute inset-0 bg-slate-900/70 backdrop-blur-xs z-50 flex items-center justify-center p-4">
       <div class="bg-white w-full max-w-[360px] rounded-3xl p-5 shadow-2xl text-center">
         <div class="flex items-center justify-between mb-2">
           <span class="px-2.5 py-1 rounded-full bg-blue-50 text-ve-blue font-bold text-[10px] uppercase tracking-wider">
-            Modo Activación Stand
+            Modo App &amp; Evento
           </span>
           <button onclick="closeEventModal()" class="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center text-slate-500">
             <i data-lucide="x" class="w-4 h-4"></i>
@@ -918,20 +937,26 @@
         </div>
 
         <h3 class="font-display font-bold text-xl text-ve-navy">¡Escanea y Juega en tu Teléfono!</h3>
-        <p class="text-xs text-slate-500 mt-1 mb-4">
-          Escanea este código QR para jugar las trivias y crear tu Póster IA por el <strong>Automóvil 0 km</strong>.
+        <p class="text-xs text-slate-500 mt-1 mb-3">
+          Abre en pantalla completa o añade a inicio para una experiencia tipo app.
         </p>
 
-        <div class="mx-auto w-48 h-48 bg-white p-3 rounded-2xl border-2 border-ve-blue/20 shadow-inner flex items-center justify-center mb-4">
+        <div class="mx-auto w-44 h-44 bg-white p-2.5 rounded-2xl border-2 border-ve-blue/20 shadow-inner flex items-center justify-center mb-3">
           <div id="event-qrcode"></div>
         </div>
 
         <div class="space-y-2">
-          <button onclick="resetFullSession(); closeEventModal();" class="btn-3d w-full py-3.5 px-4 rounded-2xl bg-ve-red hover:bg-red-700 text-white font-display font-bold text-sm shadow-[0_4px_0_0_#991b1b] flex items-center justify-center gap-2">
+          <button onclick="toggleAppFullscreen()" class="w-full py-2.5 px-4 rounded-xl bg-ve-blue hover:bg-blue-800 text-white font-bold text-xs flex items-center justify-center gap-2">
+            <i data-lucide="maximize-2" class="w-4 h-4"></i>
+            <span>Pantalla Completa (Modo App)</span>
+          </button>
+
+          <button onclick="resetFullSession(); closeEventModal();" class="btn-3d w-full py-3 px-4 rounded-2xl bg-ve-red hover:bg-red-700 text-white font-display font-bold text-sm shadow-[0_4px_0_0_#991b1b] flex items-center justify-center gap-2">
             <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
             <span>Reiniciar para Siguiente Jugador</span>
           </button>
-          <button onclick="closeEventModal()" class="w-full py-2.5 rounded-xl text-xs font-bold text-slate-500 hover:text-ve-navy">
+
+          <button onclick="closeEventModal()" class="w-full py-2 rounded-xl text-xs font-bold text-slate-500 hover:text-ve-navy">
             Cerrar
           </button>
         </div>
@@ -940,24 +965,16 @@
 
   </main>
 
-  <!-- Canvas fuera de pantalla (no display:none para que drawImage siempre funcione) -->
   <canvas id="canvas" width="900" height="1200" style="position:fixed; left:-9999px; top:-9999px;"></canvas>
 
   <script>
-    // =========================================================================
-    // CONFIGURACIÓN PHOTO BOOTH IA (VENEZUELA ABIERTA AL FUTURO)
-    // =========================================================================
     const WORKER_URL = "https://barbarieentertainment.jesusdavid-chacons.workers.dev";
     const LOGO_PATH = "./marcapais.png";
-    const PUBLI_VIDEO_PATH = "./publi.mp4";
     const FAST_MODEL_CONFIG = {
       model: "gemini-2.5-flash-image",
       resolution: "2K"
     };
 
-    // =========================================================================
-    // BASE DE DATOS DE REGIONES Y PREGUNTAS
-    // =========================================================================
     const REGIONS_DATA = [
       {
         id: 'andes',
@@ -1145,9 +1162,6 @@
       }
     ];
 
-    // =========================================================================
-    // ESTADO GLOBAL
-    // =========================================================================
     const QUESTION_TIME_LIMIT = 15;
 
     const state = {
@@ -1168,15 +1182,15 @@
       isMirrored: false,
       capturedDataUrl: null,
       generatedPosterDataUrl: null,
+      aiJobDone: false,
+      aiJobError: null,
+      publiEnded: false,
       registration: null
     };
 
     let currentBoothStream = null;
     let qrGenerated = false;
 
-    // =========================================================================
-    // MOTOR DE SONIDOS SINTÉTICOS
-    // =========================================================================
     const AudioEngine = {
       ctx: null,
       init() {
@@ -1234,9 +1248,14 @@
       if (state.soundEnabled) AudioEngine.click();
     }
 
-    // =========================================================================
-    // NAVEGACIÓN ENTRE PANTALLAS
-    // =========================================================================
+    function toggleAppFullscreen() {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen?.().catch(() => {});
+      } else {
+        document.exitFullscreen?.().catch(() => {});
+      }
+    }
+
     function showScreen(name) {
       AudioEngine.click();
       clearInterval(state.timerInterval);
@@ -1284,9 +1303,6 @@
       }
     }
 
-    // =========================================================================
-    // RENDERIZADO DE REGIONES
-    // =========================================================================
     function renderRegions() {
       const grid = document.getElementById('regions-grid');
       grid.innerHTML = '';
@@ -1336,9 +1352,6 @@
       lucide.createIcons();
     }
 
-    // =========================================================================
-    // LÓGICA DE TRIVIA, COMODÍN 50:50 (1 POR REGIÓN) Y BARRA DE TIEMPO
-    // =========================================================================
     function startRegionQuiz(regionId) {
       const region = REGIONS_DATA.find(r => r.id === regionId);
       if (!region) return;
@@ -1650,7 +1663,7 @@
     }
 
     // =========================================================================
-    // PHOTO BOOTH IA + CAPTURA DE FOTO + VIDEO publi.mp4 (9:16)
+    // PHOTO BOOTH IA + CAPTURA + VIDEO publi.mp4 (16:9 SIN CORTARSE)
     // =========================================================================
     const boothVideo = document.getElementById('booth-video');
     const boothCanvas = document.getElementById('canvas');
@@ -1658,14 +1671,37 @@
     const boothPlaceholder = document.getElementById('booth-placeholder');
     const boothCountdownEl = document.getElementById('booth-countdown');
     const boothAiLoader = document.getElementById('booth-ai-loader');
-    const boothLoaderLabel = document.getElementById('booth-loader-label');
+    const boothLoaderLabel = document.getElementById('booth-loader-label').querySelector('span:last-child');
     const publiVideo = document.getElementById('publi-video');
+    const publiContinueLabel = document.getElementById('publi-continue-label');
     const boothErrorBox = document.getElementById('booth-error-box');
     const boothHeading = document.getElementById('booth-heading');
     const boothFrame = document.getElementById('booth-frame');
     const boothGenerateBtn = document.getElementById('booth-generate-btn');
     const boothSelectors = document.getElementById('booth-selectors');
     const camSwitcherBar = document.getElementById('cam-switcher-bar');
+
+    publiVideo.addEventListener('ended', () => {
+      state.publiEnded = true;
+      updatePubliContinueButton();
+      if (state.aiJobDone) {
+        finishPubliOverlayAndShowResult();
+      }
+    });
+
+    publiVideo.addEventListener('error', () => {
+      state.publiEnded = true;
+      updatePubliContinueButton();
+    });
+
+    function updatePubliContinueButton() {
+      if (!publiContinueLabel) return;
+      if (state.aiJobDone) {
+        publiContinueLabel.textContent = state.publiEnded ? 'Ver mi Póster →' : 'Listo · Saltar video';
+      } else {
+        publiContinueLabel.textContent = 'Saltar video';
+      }
+    }
 
     function openPhotoBoothStep() {
       showScreen('photobooth');
@@ -2048,22 +2084,26 @@
     }
 
     function startPubliVideoOverlay(labelText) {
-      boothLoaderLabel.textContent = labelText;
+      state.aiJobDone = false;
+      state.aiJobError = null;
+      state.publiEnded = false;
+
+      if (boothLoaderLabel) {
+        boothLoaderLabel.textContent = labelText;
+      }
+      updatePubliContinueButton();
       boothAiLoader.classList.remove('hidden');
+
       try {
-        publiVideo.muted = true;
-        publiVideo.src = PUBLI_VIDEO_PATH;
+        publiVideo.muted = !state.soundEnabled;
+        updatePubliSoundIcon();
         publiVideo.currentTime = 0;
-        publiVideo.load();
-        const playPromise = publiVideo.play();
-        if (playPromise && typeof playPromise.then === 'function') {
-          playPromise.then(() => {
-            if (state.soundEnabled) {
-              publiVideo.muted = false;
-            }
+        const p = publiVideo.play();
+        if (p && typeof p.catch === 'function') {
+          p.catch(() => {
+            publiVideo.muted = true;
             updatePubliSoundIcon();
-          }).catch(() => {
-            updatePubliSoundIcon();
+            publiVideo.play().catch(() => {});
           });
         }
       } catch (e) {}
@@ -2072,8 +2112,7 @@
     function stopPubliVideoOverlay() {
       try {
         publiVideo.pause();
-        publiVideo.removeAttribute('src');
-        publiVideo.load();
+        publiVideo.currentTime = 0;
       } catch (e) {}
       boothAiLoader.classList.add('hidden');
     }
@@ -2091,6 +2130,24 @@
       if (icon) {
         icon.setAttribute('data-lucide', publiVideo.muted ? 'volume-x' : 'volume-2');
         lucide.createIcons();
+      }
+    }
+
+    function finishPubliOverlayAndShowResult() {
+      stopPubliVideoOverlay();
+
+      if (state.aiJobError) {
+        showBoothError('Error: ' + state.aiJobError);
+        return;
+      }
+
+      if (state.generatedPosterDataUrl) {
+        const destName = state.selectedDestination === 'salto' ? 'el Salto Ángel' : 'Los Médanos de Coro';
+        boothResultImg.src = state.generatedPosterDataUrl;
+        boothHeading.textContent = `¡Tu Póster en ${destName}!`;
+        AudioEngine.fanfare();
+        launchDualConfetti();
+        setBoothStep('booth-ui-done');
       }
     }
 
@@ -2124,15 +2181,20 @@
         }
 
         state.generatedPosterDataUrl = await composeMoviePoster(data.image, state.selectedDestination);
-        boothResultImg.src = state.generatedPosterDataUrl;
-        boothHeading.textContent = `¡Tu Póster en ${destName}!`;
-        AudioEngine.fanfare();
-        launchDualConfetti();
-        setBoothStep('booth-ui-done');
+        state.aiJobDone = true;
+        updatePubliContinueButton();
+
+        // Solo cierra automáticamente si el video ya terminó o no está reproduciéndose
+        if (state.publiEnded || publiVideo.paused || publiVideo.ended) {
+          finishPubliOverlayAndShowResult();
+        }
       } catch (err) {
-        showBoothError('Error: ' + err.message);
-      } finally {
-        stopPubliVideoOverlay();
+        state.aiJobDone = true;
+        state.aiJobError = err.message;
+        updatePubliContinueButton();
+        if (state.publiEnded || publiVideo.paused || publiVideo.ended) {
+          finishPubliOverlayAndShowResult();
+        }
       }
     }
 
@@ -2194,15 +2256,15 @@
       stopPubliVideoOverlay();
       state.capturedDataUrl = null;
       state.generatedPosterDataUrl = null;
+      state.aiJobDone = false;
+      state.aiJobError = null;
+      state.publiEnded = false;
       boothHeading.textContent = 'Elige tu encuadre y destino';
       boothResultImg.classList.add('hidden');
       boothPlaceholder.classList.remove('hidden');
       setBoothStep('booth-ui-start');
     }
 
-    // =========================================================================
-    // REGISTRO Y PASAPORTE VERTICAL DEL AUTOMÓVIL 0 KM
-    // =========================================================================
     async function submitRegistration(e) {
       e.preventDefault();
       const submitBtn = document.getElementById('submit-prize-btn');
@@ -2330,9 +2392,6 @@
       setTimeout(() => { label.textContent = 'Copiar Ticket'; }, 2000);
     }
 
-    // =========================================================================
-    // MODAL PASAPORTE DE SELLOS Y MODO ACTIVACIÓN EVENTOS (QR + REINICIO)
-    // =========================================================================
     function openPassport() {
       AudioEngine.click();
       const grid = document.getElementById('passport-grid');
@@ -2370,8 +2429,8 @@
         qrBox.innerHTML = '';
         new QRCode(qrBox, {
           text: window.location.href,
-          width: 164,
-          height: 164,
+          width: 150,
+          height: 150,
           colorDark: '#061B49',
           colorLight: '#ffffff',
           correctLevel: QRCode.CorrectLevel.H
@@ -2402,6 +2461,9 @@
       state.answered = false;
       state.capturedDataUrl = null;
       state.generatedPosterDataUrl = null;
+      state.aiJobDone = false;
+      state.aiJobError = null;
+      state.publiEnded = false;
       state.registration = null;
 
       document.getElementById('prize-form')?.reset();
