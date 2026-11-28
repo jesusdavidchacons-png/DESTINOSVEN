@@ -1,0 +1,1309 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Ruta Venezuela | Trivia Oficial Marca País</title>
+  <link rel="icon" type="image/png" href="marcapais.png" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <!-- Canvas Confetti -->
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['Fredoka', 'sans-serif'],
+            sans: ['Plus Jakarta Sans', 'sans-serif'],
+          },
+          colors: {
+            ve: {
+              yellow: '#FFCC00',
+              gold: '#F59E0B',
+              blue: '#0033A0',
+              navy: '#061B49',
+              red: '#CF142B',
+              emerald: '#10B981',
+            }
+          },
+          animation: {
+            'float': 'float 3.5s ease-in-out infinite',
+            'pop': 'pop 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) forwards',
+            'shake': 'shake 0.45s cubic-bezier(.36,.07,.19,.97) both',
+            'pulse-glow': 'pulseGlow 2s infinite',
+          },
+          keyframes: {
+            float: {
+              '0%, 100%': { transform: 'translateY(0px)' },
+              '50%': { transform: 'translateY(-7px)' },
+            },
+            pop: {
+              '0%': { transform: 'scale(0.85)', opacity: '0' },
+              '100%': { transform: 'scale(1)', opacity: '1' },
+            },
+            shake: {
+              '10%, 90%': { transform: 'translate3d(-2px, 0, 0)' },
+              '20%, 80%': { transform: 'translate3d(4px, 0, 0)' },
+              '30%, 50%, 70%': { transform: 'translate3d(-6px, 0, 0)' },
+              '40%, 60%': { transform: 'translate3d(6px, 0, 0)' },
+            },
+            pulseGlow: {
+              '0%, 100%': { boxShadow: '0 0 0 0 rgba(255, 204, 0, 0.5)' },
+              '50%': { boxShadow: '0 0 0 12px rgba(255, 204, 0, 0)' },
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    body {
+      background: radial-gradient(circle at top left, #0a2563 0%, #051336 55%, #030b21 100%);
+      min-height: 100dvh;
+      overflow-x: hidden;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .app-shell {
+      background: #F8FAFC;
+      box-shadow: 0 25px 70px -15px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(255, 255, 255, 0.12);
+    }
+
+    .tricolor-bar {
+      background: linear-gradient(90deg, #FFCC00 0%, #FFCC00 33.3%, #0033A0 33.3%, #0033A0 66.6%, #CF142B 66.6%, #CF142B 100%);
+    }
+
+    .btn-3d {
+      transition: all 0.15s ease;
+    }
+    .btn-3d:active:not(:disabled) {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 0 rgba(0, 0, 0, 0.2) !important;
+    }
+
+    .option-card {
+      transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.2s ease, border-color 0.2s ease;
+    }
+    .option-card:hover:not(:disabled) {
+      transform: translateY(-2px);
+    }
+    .option-card:active:not(:disabled) {
+      transform: scale(0.98);
+    }
+
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    .ticket-cutout::before,
+    .ticket-cutout::after {
+      content: '';
+      position: absolute;
+      width: 24px;
+      height: 24px;
+      background: #F8FAFC;
+      border-radius: 9999px;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 10;
+    }
+    .ticket-cutout::before { left: -12px; }
+    .ticket-cutout::after { right: -12px; }
+  </style>
+</head>
+<body class="font-sans text-slate-800 flex items-center justify-center sm:p-4">
+
+  <!-- Contenedor Estilo App Móvil -->
+  <main id="app" class="app-shell w-full sm:max-w-[440px] min-h-[100dvh] sm:min-h-[820px] sm:max-h-[880px] sm:rounded-[2.5rem] flex flex-col relative overflow-hidden">
+
+    <!-- Barra Tricolor Superior -->
+    <div class="tricolor-bar h-1.5 w-full shrink-0"></div>
+
+    <!-- Header Persistente -->
+    <header id="app-header" class="px-5 pt-3.5 pb-3 bg-white/95 backdrop-blur-md border-b border-slate-100 flex items-center justify-between shrink-0 z-20">
+      <button onclick="goHome()" class="flex items-center gap-2.5 text-left group focus:outline-none">
+        <div class="h-10 px-2 rounded-xl bg-slate-50 border border-slate-100 flex items-center justify-center shadow-xs group-hover:scale-105 transition-transform">
+          <img
+            src="marcapais.png"
+            alt="Marca País Venezuela"
+            class="h-7 w-auto object-contain"
+            onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+          />
+          <div style="display:none;" class="w-7 h-7 rounded-lg bg-gradient-to-br from-ve-yellow via-ve-blue to-ve-red items-center justify-center text-white font-display font-bold text-xs">
+            VE
+          </div>
+        </div>
+        <div>
+          <span class="block font-display font-bold text-ve-navy text-sm leading-tight">Ruta Venezuela</span>
+          <span class="block text-[10px] font-bold uppercase tracking-wider text-slate-400">Marca País</span>
+        </div>
+      </button>
+
+      <div class="flex items-center gap-2">
+        <!-- Contador de Puntos -->
+        <div class="bg-amber-50 border border-amber-200/80 px-3 py-1.5 rounded-full flex items-center gap-1.5 shadow-xs">
+          <i data-lucide="sparkles" class="w-3.5 h-3.5 text-amber-500 fill-amber-400"></i>
+          <span id="header-score" class="font-display font-bold text-xs text-amber-900">0 pts</span>
+        </div>
+
+        <!-- Pasaporte -->
+        <button onclick="openPassport()" title="Mi Pasaporte" class="relative w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 text-ve-navy flex items-center justify-center transition-colors">
+          <i data-lucide="award" class="w-4 h-4"></i>
+          <span id="badge-count" class="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-ve-red text-white text-[10px] font-bold flex items-center justify-center">0</span>
+        </button>
+
+        <!-- Control de Audio -->
+        <button onclick="toggleSound()" id="sound-btn" title="Sonido" class="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center transition-colors">
+          <i data-lucide="volume-2" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </header>
+
+    <!-- Área Dinámica de Pantallas -->
+    <div id="screen-container" class="flex-1 overflow-y-auto no-scrollbar relative flex flex-col">
+
+      <!-- ========================================================= -->
+      <!-- PANTALLA 1: INICIO / SPLASH INTERACTIVO                   -->
+      <!-- ========================================================= -->
+      <section id="screen-home" class="flex-1 flex flex-col justify-between p-6 bg-gradient-to-b from-white via-slate-50 to-blue-50/40">
+        <div class="mt-1 text-center">
+          <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-50 border border-blue-100 text-ve-blue text-xs font-bold mb-4">
+            <span class="w-2 h-2 rounded-full bg-ve-emerald animate-ping"></span>
+            Edición Especial · Gran Premio Nacional
+          </div>
+
+          <!-- Logo Oficial Marca País -->
+          <div class="relative mx-auto w-56 h-32 mb-4 flex items-center justify-center animate-float">
+            <div class="absolute inset-3 bg-gradient-to-tr from-ve-yellow/25 via-ve-blue/15 to-ve-red/20 rounded-3xl blur-xl"></div>
+            <div class="relative w-full h-full bg-white rounded-3xl shadow-xl shadow-blue-950/10 border border-slate-100 px-6 py-4 flex items-center justify-center">
+              <img
+                src="marcapais.png"
+                alt="Logo Oficial Marca País Venezuela"
+                class="max-h-full max-w-full object-contain drop-shadow-xs"
+                onerror="this.style.display='none'; document.getElementById('logo-fallback-hero').style.display='flex';"
+              />
+              <div id="logo-fallback-hero" style="display:none;" class="flex-col items-center justify-center">
+                <span class="font-display font-bold text-2xl text-ve-navy tracking-tight">VENEZUELA</span>
+                <span class="text-[11px] font-extrabold uppercase tracking-[0.25em] text-ve-blue">Marca País</span>
+              </div>
+            </div>
+          </div>
+
+          <h1 class="font-display font-bold text-3xl text-ve-navy leading-tight mb-2">
+            Descubre lo mejor de <span class="text-transparent bg-clip-text bg-gradient-to-r from-ve-blue via-blue-600 to-ve-red">Venezuela</span>
+          </h1>
+          <p class="text-slate-600 text-sm leading-relaxed max-w-xs mx-auto">
+            Completa las trivias de nuestras regiones, colecciona sellos en tu pasaporte digital y participa por el <strong class="text-ve-navy">Gran Premio Final</strong>.
+          </p>
+        </div>
+
+        <!-- Tarjeta Resumen Gran Premio -->
+        <div class="my-4 bg-gradient-to-br from-ve-navy via-[#0a286b] to-ve-blue rounded-3xl p-4 text-white shadow-lg relative overflow-hidden">
+          <div class="absolute -right-6 -bottom-6 w-28 h-28 rounded-full bg-ve-yellow/15 blur-xl"></div>
+          <div class="flex items-center gap-3.5 relative z-10">
+            <div class="w-12 h-12 rounded-2xl bg-ve-yellow text-ve-navy flex items-center justify-center shrink-0 shadow-md">
+              <i data-lucide="trophy" class="w-6 h-6"></i>
+            </div>
+            <div>
+              <span class="text-[10px] font-extrabold uppercase tracking-widest text-ve-yellow">Gran Premio Final</span>
+              <h3 class="font-display font-bold text-base leading-snug">Experiencia Turística Todo Pago</h3>
+              <p class="text-xs text-blue-100/85 mt-0.5">Completa al menos 1 región para desbloquear tu boleto oficial.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Botones Principales -->
+        <div class="space-y-2.5 pb-1">
+          <button onclick="showScreen('regions')" class="btn-3d w-full py-4 px-6 rounded-2xl bg-ve-yellow hover:bg-amber-400 text-ve-navy font-display font-bold text-lg shadow-[0_5px_0_0_#d97706] flex items-center justify-center gap-2 animate-pulse-glow">
+            <span>¡Comenzar Aventura!</span>
+            <i data-lucide="arrow-right" class="w-5 h-5"></i>
+          </button>
+
+          <button id="home-claim-btn" onclick="openRegistration()" class="hidden w-full py-3 px-4 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-md flex items-center justify-center gap-2 transition-all">
+            <i data-lucide="ticket" class="w-4 h-4"></i>
+            <span>Registrar mis datos para el Gran Premio</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- PANTALLA 2: SELECTOR DE REGIONES DE VENEZUELA             -->
+      <!-- ========================================================= -->
+      <section id="screen-regions" class="hidden flex-1 flex flex-col p-5">
+        <div class="mb-4">
+          <div class="flex items-center justify-between">
+            <h2 class="font-display font-bold text-2xl text-ve-navy">Elige una Región</h2>
+            <span id="regions-progress-pill" class="text-xs font-bold px-2.5 py-1 rounded-full bg-blue-100 text-ve-blue">0 / 6 Sellos</span>
+          </div>
+          <p class="text-xs text-slate-500 mt-1">Cada región suma puntos y desbloquea un sello en tu pasaporte.</p>
+        </div>
+
+        <!-- Grid de 6 Regiones -->
+        <div id="regions-grid" class="grid grid-cols-2 gap-3 pb-4"></div>
+
+        <!-- Banner Desbloqueo Gran Premio -->
+        <div id="unlock-banner" class="mt-auto pt-2">
+          <div id="locked-prize-card" class="p-3.5 rounded-2xl bg-slate-100 border border-slate-200 flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-slate-200 text-slate-500 flex items-center justify-center shrink-0">
+              <i data-lucide="lock" class="w-5 h-5"></i>
+            </div>
+            <div class="text-xs">
+              <p class="font-bold text-slate-700">Registro al Gran Premio bloqueado</p>
+              <p class="text-slate-500">Completa 1 trivia regional para habilitar el formulario.</p>
+            </div>
+          </div>
+
+          <button id="unlocked-prize-btn" onclick="openRegistration()" class="hidden btn-3d w-full p-4 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-600 text-white shadow-[0_4px_0_0_#065f46] flex items-center justify-between">
+            <div class="flex items-center gap-3 text-left">
+              <div class="w-10 h-10 rounded-xl bg-white/20 flex items-center justify-center shrink-0">
+                <i data-lucide="ticket" class="w-5 h-5 text-ve-yellow"></i>
+              </div>
+              <div>
+                <span class="block text-[10px] font-extrabold uppercase tracking-wider text-emerald-100">¡Acceso Desbloqueado!</span>
+                <span class="font-display font-bold text-base">Participar por el Gran Premio</span>
+              </div>
+            </div>
+            <i data-lucide="chevron-right" class="w-5 h-5"></i>
+          </button>
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- PANTALLA 3: TRIVIA ACTIVA                                 -->
+      <!-- ========================================================= -->
+      <section id="screen-quiz" class="hidden flex-1 flex flex-col p-5">
+        <!-- Barra Superior de Progreso y Temporizador -->
+        <div class="flex items-center justify-between gap-3 mb-3">
+          <button onclick="quitQuiz()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-500">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+
+          <div class="flex-1">
+            <div class="flex justify-between text-[11px] font-bold text-slate-500 mb-1">
+              <span id="quiz-region-label">Región</span>
+              <span id="quiz-step-label">1 / 3</span>
+            </div>
+            <div class="h-2.5 w-full bg-slate-200 rounded-full overflow-hidden">
+              <div id="quiz-progress-bar" class="h-full bg-ve-blue rounded-full transition-all duration-300" style="width: 33%"></div>
+            </div>
+          </div>
+
+          <!-- Reloj -->
+          <div id="timer-badge" class="px-2.5 py-1 rounded-xl bg-amber-100 text-amber-800 font-display font-bold text-xs flex items-center gap-1 shrink-0">
+            <i data-lucide="timer" class="w-3.5 h-3.5"></i>
+            <span id="timer-text">18s</span>
+          </div>
+        </div>
+
+        <!-- Tarjeta de Pregunta -->
+        <div id="question-card" class="bg-white rounded-3xl p-5 shadow-sm border border-slate-100 mb-4 relative overflow-hidden">
+          <div id="question-badge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-bold bg-blue-50 text-ve-blue mb-3">
+            <i data-lucide="map-pin" class="w-3 h-3"></i>
+            <span>Cultura y Turismo</span>
+          </div>
+          <h3 id="question-text" class="font-display font-bold text-xl text-ve-navy leading-snug">
+            ¿Pregunta aquí?
+          </h3>
+        </div>
+
+        <!-- Opciones de Respuesta -->
+        <div id="options-container" class="space-y-2.5 flex-1"></div>
+
+        <!-- Dato Curioso Marca País (Feedback Inmediato) -->
+        <div id="feedback-drawer" class="hidden mt-3 p-4 rounded-2xl border animate-pop">
+          <div class="flex items-start gap-2.5">
+            <div id="feedback-icon" class="w-7 h-7 rounded-full flex items-center justify-center shrink-0 mt-0.5"></div>
+            <div class="flex-1">
+              <p id="feedback-title" class="font-display font-bold text-sm"></p>
+              <p id="feedback-fact" class="text-xs mt-1 leading-relaxed opacity-90"></p>
+            </div>
+          </div>
+          <button onclick="nextQuestion()" id="next-question-btn" class="mt-3 w-full py-3 rounded-xl font-display font-bold text-sm text-white bg-ve-navy hover:bg-ve-blue transition-colors flex items-center justify-center gap-1.5">
+            <span>Continuar</span>
+            <i data-lucide="arrow-right" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- PANTALLA 4: RESULTADO DE LA REGIÓN                        -->
+      <!-- ========================================================= -->
+      <section id="screen-result" class="hidden flex-1 flex flex-col justify-between p-6 text-center">
+        <div class="my-auto">
+          <div id="result-stamp" class="mx-auto w-24 h-24 rounded-3xl flex items-center justify-center text-5xl shadow-lg mb-4 animate-pop">
+            🏔️
+          </div>
+
+          <span class="inline-block px-3 py-1 rounded-full bg-amber-100 text-amber-800 font-bold text-xs mb-2">
+            ¡Sello Regional Desbloqueado!
+          </span>
+          <h2 id="result-title" class="font-display font-bold text-2xl text-ve-navy mb-1">¡Excelente recorrido!</h2>
+          <p id="result-subtitle" class="text-xs text-slate-500 max-w-xs mx-auto mb-5">
+            Has completado la trivia de esta región y sumado puntos a tu pasaporte Marca País.
+          </p>
+
+          <!-- Métricas de la partida -->
+          <div class="grid grid-cols-3 gap-2.5 bg-white p-3.5 rounded-2xl border border-slate-100 shadow-xs mb-5">
+            <div>
+              <span class="block text-[10px] font-bold uppercase text-slate-400">Aciertos</span>
+              <span id="res-correct" class="font-display font-bold text-lg text-emerald-600">3/3</span>
+            </div>
+            <div class="border-x border-slate-100">
+              <span class="block text-[10px] font-bold uppercase text-slate-400">Puntos</span>
+              <span id="res-points" class="font-display font-bold text-lg text-ve-blue">+350</span>
+            </div>
+            <div>
+              <span class="block text-[10px] font-bold uppercase text-slate-400">Total</span>
+              <span id="res-total" class="font-display font-bold text-lg text-amber-600">350</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="space-y-2.5">
+          <button onclick="openRegistration()" class="btn-3d w-full py-4 px-5 rounded-2xl bg-ve-yellow hover:bg-amber-400 text-ve-navy font-display font-bold text-base shadow-[0_4px_0_0_#d97706] flex items-center justify-center gap-2">
+            <i data-lucide="trophy" class="w-5 h-5"></i>
+            <span>Ir al Gran Premio Final</span>
+          </button>
+
+          <button onclick="showScreen('regions')" class="w-full py-3 px-5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm transition-colors">
+            Explorar otra región (+ puntos)
+          </button>
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- PANTALLA 5: FORMULARIO GRAN PREMIO FINAL                  -->
+      <!-- ========================================================= -->
+      <section id="screen-register" class="hidden flex-1 flex flex-col p-5">
+        <div class="flex items-center gap-2 mb-3">
+          <button onclick="showScreen('regions')" class="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center text-slate-600">
+            <i data-lucide="arrow-left" class="w-4 h-4"></i>
+          </button>
+          <div>
+            <h2 class="font-display font-bold text-xl text-ve-navy leading-tight">Gran Premio Final</h2>
+            <p class="text-xs text-slate-500">Completa tus datos para generar tu boleto oficial</p>
+          </div>
+        </div>
+
+        <!-- Resumen de Participación -->
+        <div class="bg-gradient-to-r from-ve-navy to-ve-blue text-white p-3.5 rounded-2xl mb-4 flex items-center justify-between">
+          <div>
+            <span class="text-[10px] uppercase tracking-wider text-blue-200 font-bold">Tu Puntuación Acumulada</span>
+            <p id="form-score-summary" class="font-display font-bold text-lg text-ve-yellow">0 pts · 0 Sellos</p>
+          </div>
+          <div class="w-10 h-10 rounded-xl bg-white/15 flex items-center justify-center">
+            <i data-lucide="award" class="w-5 h-5 text-ve-yellow"></i>
+          </div>
+        </div>
+
+        <form id="prize-form" onsubmit="submitRegistration(event)" class="space-y-3 flex-1 flex flex-col">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Nombre y Apellido *</label>
+            <input type="text" id="inp-name" required placeholder="Ej. Camila Rodríguez"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 text-sm focus:outline-none focus:border-ve-blue focus:ring-2 focus:ring-blue-100" />
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Cédula / Pasaporte *</label>
+              <input type="text" id="inp-id" required placeholder="V-20.123.456"
+                class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 text-sm focus:outline-none focus:border-ve-blue focus:ring-2 focus:ring-blue-100" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Teléfono / WhatsApp *</label>
+              <input type="tel" id="inp-phone" required placeholder="0414-0000000"
+                class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 text-sm focus:outline-none focus:border-ve-blue focus:ring-2 focus:ring-blue-100" />
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Correo Electrónico *</label>
+            <input type="email" id="inp-email" required placeholder="tucorreo@ejemplo.com"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 text-sm focus:outline-none focus:border-ve-blue focus:ring-2 focus:ring-blue-100" />
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Estado donde resides *</label>
+              <select id="inp-state" required
+                class="w-full px-3 py-2.5 rounded-xl bg-white border border-slate-200 text-sm focus:outline-none focus:border-ve-blue">
+                <option value="">Seleccionar...</option>
+                <option>Distrito Capital</option>
+                <option>Amazonas</option>
+                <option>Anzoátegui</option>
+                <option>Apure</option>
+                <option>Aragua</option>
+                <option>Barinas</option>
+                <option>Bolívar</option>
+                <option>Carabobo</option>
+                <option>Cojedes</option>
+                <option>Delta Amacuro</option>
+                <option>Falcón</option>
+                <option>Guárico</option>
+                <option>La Guaira</option>
+                <option>Lara</option>
+                <option>Mérida</option>
+                <option>Miranda</option>
+                <option>Monagas</option>
+                <option>Nueva Esparta</option>
+                <option>Portuguesa</option>
+                <option>Sucre</option>
+                <option>Táchira</option>
+                <option>Trujillo</option>
+                <option>Yaracuy</option>
+                <option>Zulia</option>
+                <option>En el exterior</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Instagram (Opcional)</label>
+              <input type="text" id="inp-ig" placeholder="@usuario"
+                class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 text-sm focus:outline-none focus:border-ve-blue focus:ring-2 focus:ring-blue-100" />
+            </div>
+          </div>
+
+          <label class="flex items-start gap-2 pt-1 cursor-pointer">
+            <input type="checkbox" required class="mt-0.5 rounded text-ve-blue focus:ring-ve-blue" />
+            <span class="text-[11px] text-slate-500 leading-tight">
+              Acepto las bases del concurso Marca País Venezuela y autorizo el contacto en caso de resultar ganador.
+            </span>
+          </label>
+
+          <div class="mt-auto pt-2">
+            <button id="submit-prize-btn" type="submit" class="btn-3d w-full py-4 rounded-2xl bg-ve-yellow hover:bg-amber-400 text-ve-navy font-display font-bold text-base shadow-[0_4px_0_0_#d97706] flex items-center justify-center gap-2">
+              <i data-lucide="sparkles" class="w-5 h-5"></i>
+              <span>Generar Boleto Oficial</span>
+            </button>
+          </div>
+        </form>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- PANTALLA 6: TICKET / PASE DORADO DE PARTICIPACIÓN         -->
+      <!-- ========================================================= -->
+      <section id="screen-ticket" class="hidden flex-1 flex flex-col justify-between p-5">
+        <div class="text-center mt-1">
+          <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 font-bold text-xs mb-2">
+            <i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i>
+            <span>¡Registro Confirmado!</span>
+          </div>
+          <h2 class="font-display font-bold text-2xl text-ve-navy">¡Ya estás participando!</h2>
+          <p class="text-xs text-slate-500">Guarda o captura tu boleto oficial del Gran Premio.</p>
+        </div>
+
+        <!-- Boleto Dorado -->
+        <div class="my-3 relative bg-gradient-to-br from-ve-navy via-[#0b2a73] to-ve-blue rounded-3xl text-white shadow-xl overflow-hidden border border-blue-400/20">
+          <div class="tricolor-bar h-1.5 w-full"></div>
+          <div class="p-5">
+            <div class="flex items-center justify-between mb-4">
+              <div class="flex items-center gap-2.5">
+                <div class="bg-white rounded-xl px-2.5 py-1.5 flex items-center justify-center shadow-xs">
+                  <img
+                    src="marcapais.png"
+                    alt="Marca País"
+                    class="h-6 w-auto object-contain"
+                    onerror="this.style.display='none'; this.nextElementSibling.style.display='inline';"
+                  />
+                  <span style="display:none;" class="font-display font-bold text-xs text-ve-navy">MARCA PAÍS</span>
+                </div>
+                <div>
+                  <span class="block text-[10px] font-extrabold uppercase tracking-widest text-ve-yellow">Boleto Oficial</span>
+                  <span class="font-display font-bold text-sm">Gran Premio 2026</span>
+                </div>
+              </div>
+              <span id="ticket-stamps-badge" class="px-2.5 py-1 rounded-full bg-white/15 text-[11px] font-bold">
+                1 Sello
+              </span>
+            </div>
+
+            <div class="space-y-2 text-left bg-white/10 rounded-2xl p-3.5 backdrop-blur-xs">
+              <div>
+                <span class="block text-[10px] uppercase text-blue-200">Participante</span>
+                <p id="ticket-name" class="font-display font-bold text-base truncate">Nombre Participante</p>
+              </div>
+              <div class="grid grid-cols-2 gap-2 pt-1 border-t border-white/10">
+                <div>
+                  <span class="block text-[10px] uppercase text-blue-200">Documento</span>
+                  <p id="ticket-id" class="font-semibold text-xs">V-00.000.000</p>
+                </div>
+                <div>
+                  <span class="block text-[10px] uppercase text-blue-200">Puntaje</span>
+                  <p id="ticket-score" class="font-bold text-xs text-ve-yellow">0 pts</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Línea de corte del ticket -->
+          <div class="ticket-cutout relative border-t-2 border-dashed border-white/25 py-3.5 px-5 flex items-center justify-between bg-black/15">
+            <div>
+              <span class="block text-[9px] uppercase tracking-widest text-blue-200">Código Único de Sorteo</span>
+              <span id="ticket-code" class="font-display font-bold text-lg tracking-wider text-ve-yellow">#VE-2026-8842</span>
+            </div>
+            <button onclick="copyTicketCode()" class="px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-xs font-bold flex items-center gap-1.5 transition-colors">
+              <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+              <span id="copy-label">Copiar</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="space-y-2">
+          <button onclick="showScreen('regions')" class="btn-3d w-full py-3.5 rounded-2xl bg-ve-yellow text-ve-navy font-display font-bold text-sm shadow-[0_4px_0_0_#d97706]">
+            Seguir sumando puntos en otras regiones
+          </button>
+          <button onclick="goHome()" class="w-full py-2.5 rounded-xl text-xs font-bold text-slate-500 hover:text-ve-navy">
+            Volver al inicio
+          </button>
+        </div>
+      </section>
+
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- MODAL PASAPORTE DIGITAL DE SELLOS                         -->
+    <!-- ========================================================= -->
+    <div id="passport-modal" class="hidden absolute inset-0 bg-slate-900/60 backdrop-blur-xs z-50 flex items-end sm:items-center justify-center p-4">
+      <div class="bg-white w-full rounded-3xl p-5 shadow-2xl animate-pop">
+        <div class="flex items-center justify-between mb-3">
+          <div class="flex items-center gap-2">
+            <div class="w-9 h-9 rounded-xl bg-blue-50 text-ve-blue flex items-center justify-center">
+              <i data-lucide="book-open" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <h3 class="font-display font-bold text-lg text-ve-navy leading-none">Pasaporte Venezuela</h3>
+              <span class="text-[11px] text-slate-500">Colecciona los 6 sellos regionales</span>
+            </div>
+          </div>
+          <button onclick="closePassport()" class="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center text-slate-500">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+
+        <div id="passport-grid" class="grid grid-cols-3 gap-2.5 my-4"></div>
+
+        <button onclick="closePassport()" class="w-full py-3 rounded-xl bg-ve-navy text-white font-display font-bold text-sm">
+          ¡Entendido!
+        </button>
+      </div>
+    </div>
+
+  </main>
+
+  <script>
+    // =========================================================================
+    // BASE DE DATOS DE REGIONES Y PREGUNTAS (MARCA PAÍS VENEZUELA)
+    // =========================================================================
+    const REGIONS_DATA = [
+      {
+        id: 'andes',
+        name: 'Los Andes',
+        states: 'Mérida · Táchira · Trujillo',
+        icon: '🏔️',
+        color: 'from-sky-500 to-indigo-600',
+        badgeBg: 'bg-sky-100 text-sky-800',
+        questions: [
+          {
+            category: 'Récord Mundial',
+            q: '¿Cuál es una de las características más famosas del Teleférico Mukumbarí en Mérida?',
+            options: [
+              'Es el teleférico más alto y largo del mundo',
+              'Cruza directamente sobre el Lago de Maracaibo',
+              'Es el primer tren subterráneo de Sudamérica'
+            ],
+            answer: 0,
+            fact: 'El Sistema Teleférico Mukumbarí asciende hasta los 4.765 m s. n. m. en el Pico Espejo, siendo el más alto y largo del planeta.'
+          },
+          {
+            category: 'Gastronomía Andina',
+            q: '¿Qué bebida tradicional caliente se prepara en los páramos andinos con papelón, especias y miche?',
+            options: ['Chicha criolla', 'Calentaíto', 'Papelón con limón'],
+            answer: 1,
+            fact: 'El calentaíto andino combina hierbas aromáticas, especias dulces, panela de papelón y aguardiente tradicional de los Andes.'
+          },
+          {
+            category: 'Naturaleza Única',
+            q: '¿Qué planta emblemática cubre los valles altos de los páramos de Mérida, Táchira y Trujillo?',
+            options: ['El Frailejón', 'La Palma Real', 'El Bucare Ceibo'],
+            answer: 0,
+            fact: 'Los frailejones (Espeletia) absorben agua de la neblina y regulan las cuencas hídricas de alta montaña.'
+          }
+        ]
+      },
+      {
+        id: 'oriente',
+        name: 'Oriente e Insular',
+        states: 'Nva. Esparta · Sucre · Anzoátegui · Monagas',
+        icon: '🏝️',
+        color: 'from-cyan-500 to-teal-600',
+        badgeBg: 'bg-teal-100 text-teal-800',
+        questions: [
+          {
+            category: 'Patrimonio Natural',
+            q: '¿Qué monumento natural en Monagas es famoso por ser hogar del ave nocturna Guácharo?',
+            options: ['Cueva del Guácharo', 'Médanos de Coro', 'Roraima Tepuy'],
+            answer: 0,
+            fact: 'Fue el primer Monumento Natural decretado en Venezuela en 1949 y explorado científicamente por Alexander von Humboldt.'
+          },
+          {
+            category: 'Productos Marca País',
+            q: '¿Qué ají dulce venezolano cuenta con Denominación de Origen Controlada en la Isla de Margarita?',
+            options: ['Ají Margariteño', 'Ají Rocoto', 'Ají Jalapeño'],
+            answer: 0,
+            fact: 'El Ají Margariteño es pilar de la gastronomía oriental por su aroma intenso y dulzor sin picor excesivo.'
+          },
+          {
+            category: 'Paraíso Caribeño',
+            q: '¿Qué parque nacional marino combina cayos, manglares y playas entre Anzoátegui y Sucre?',
+            options: ['Parque Nacional Mochima', 'Parque Nacional Canaima', 'Parque Nacional Henri Pittier'],
+            answer: 0,
+            fact: 'Mochima es reconocido mundialmente por sus aguas cristalinas, bahías tranquilas y avistamiento de delfines.'
+          }
+        ]
+      },
+      {
+        id: 'guayana',
+        name: 'Guayana y Amazonas',
+        states: 'Bolívar · Amazonas · Delta Amacuro',
+        icon: '🌊',
+        color: 'from-emerald-500 to-green-700',
+        badgeBg: 'bg-emerald-100 text-emerald-800',
+        questions: [
+          {
+            category: 'Maravilla Natural',
+            q: '¿Cuál es la altura aproximada del Salto Ángel (Kerepakupai Vená), la cascada más alta del mundo?',
+            options: ['979 metros', '450 metros', '1.420 metros'],
+            answer: 0,
+            fact: 'Ubicado en el Parque Nacional Canaima, el Salto Ángel cae desde la cima del Auyantepuy con 979 metros de altura.'
+          },
+          {
+            category: 'Geología Ancestral',
+            q: '¿Cómo se llaman las mesetas de cumbres planas y paredes verticales típicas de la Gran Sabana?',
+            options: ['Tepuyes', 'Médanos', 'Morros'],
+            answer: 0,
+            fact: 'Los tepuyes pertenecen al Escudo Guayanés, una de las formaciones geológicas más antiguas de la Tierra.'
+          },
+          {
+            category: 'Arterias Fluviales',
+            q: '¿Cuál es el río más largo y caudaloso de Venezuela, vital para toda la región de Guayana?',
+            options: ['Río Orinoco', 'Río Chama', 'Río Tuy'],
+            answer: 0,
+            fact: 'Con más de 2.140 km, el Orinoco es el tercer río más caudaloso del mundo y desemboca en un inmenso delta en el Atlántico.'
+          }
+        ]
+      },
+      {
+        id: 'occidente',
+        name: 'Occidente y Zulia',
+        states: 'Zulia · Falcón · Lara · Yaracuy',
+        icon: '⚡',
+        color: 'from-amber-500 to-orange-600',
+        badgeBg: 'bg-amber-100 text-amber-800',
+        questions: [
+          {
+            category: 'Fenómeno Récord',
+            q: '¿Qué fenómeno meteorológico del sur del Lago de Maracaibo posee un Récord Guinness por su frecuencia de rayos?',
+            options: ['Relámpago del Catatumbo', 'Aurora Boreal', 'Tormenta de Santa Rosa'],
+            answer: 0,
+            fact: 'El Relámpago del Catatumbo produce cientos de descargas eléctricas por hora durante gran parte del año.'
+          },
+          {
+            category: 'Paisaje Costero',
+            q: '¿Qué parque nacional en el estado Falcón destaca por sus dunas de arena dorada junto al mar?',
+            options: ['Médanos de Coro', 'Sierra Nevada', 'El Ávila (Waraira Repano)'],
+            answer: 0,
+            fact: 'Los Médanos de Coro forman un paisaje desértico costero único en el Caribe venezolano.'
+          },
+          {
+            category: 'Capital Musical',
+            q: '¿Qué ciudad del estado Lara es conocida como la Capital Musical de Venezuela y tierra del cuatro y el golpe tocuyano?',
+            options: ['Barquisimeto', 'Punto Fijo', 'Cabimas'],
+            answer: 0,
+            fact: 'Barquisimeto es cuna de grandes luthiers, orquestas y crepusculares atardeceres.'
+          }
+        ]
+      },
+      {
+        id: 'llanos',
+        name: 'Los Llanos',
+        states: 'Apure · Barinas · Guárico · Portuguesa · Cojedes',
+        icon: '🐎',
+        color: 'from-yellow-500 to-amber-600',
+        badgeBg: 'bg-yellow-100 text-yellow-800',
+        questions: [
+          {
+            category: 'Identidad Cultural',
+            q: '¿Cuál es el baile y género musical tradicional por excelencia de los llanos venezolanos?',
+            options: ['El Joropo', 'La Gaita de Furro', 'El Calipso'],
+            answer: 0,
+            fact: 'Al son de arpa, cuatro y maracas, el joropo es Patrimonio Cultural de la Nación y símbolo de nuestra identidad.'
+          },
+          {
+            category: 'Biodiversidad',
+            q: '¿Cuál es el roedor más grande del mundo que habita en los hatos y esteros de los llanos venezolanos?',
+            options: ['El Chigüire', 'La Lapa', 'El Cunaguaro'],
+            answer: 0,
+            fact: 'El chigüire convive en manadas junto a garzas, corocoras rojas y caimanes del Orinoco en los llanos inundables.'
+          },
+          {
+            category: 'Cuna de Aventura',
+            q: '¿Qué estado llanero es famoso internacionalmente por el rafting en los ríos Acequias y Sinigüis?',
+            options: ['Barinas', 'Guárico', 'Cojedes'],
+            answer: 0,
+            fact: 'El piedemonte andino-llanero de Barinas ofrece ríos de aguas rápidas ideales para el ecoturismo de aventura.'
+          }
+        ]
+      },
+      {
+        id: 'central',
+        name: 'Central y Capital',
+        states: 'Caracas · Miranda · Aragua · Carabobo · La Guaira',
+        icon: '🏛️',
+        color: 'from-blue-600 to-ve-navy',
+        badgeBg: 'bg-blue-100 text-blue-800',
+        questions: [
+          {
+            category: 'Cacao de Excelencia',
+            q: '¿Qué localidad costera de Aragua es mundialmente famosa por producir uno de los mejores cacaos finos de aroma?',
+            options: ['Chuao', 'Colonia Tovar', 'El Hatillo'],
+            answer: 0,
+            fact: 'El Cacao de Chuao cuenta con Denominación de Origen Controlada y es codiciado por los maestros chocolateros del mundo.'
+          },
+          {
+            category: 'Pulmón Vegetal',
+            q: '¿Cómo se llama el cerro y parque nacional que separa a Caracas del Mar Caribe?',
+            options: ['Waraira Repano (El Ávila)', 'Pico Bolívar', 'Cerro Autana'],
+            answer: 0,
+            fact: 'El Waraira Repano es el ícono natural de la capital y ofrece vistas panorámicas de la ciudad y el litoral central.'
+          },
+          {
+            category: 'Historia Patria',
+            q: '¿En qué campo del estado Carabobo se selló la Independencia de Venezuela el 24 de junio de 1821?',
+            options: ['Campo de Carabobo', 'Campo de Boyacá', 'Sabana de Mucuchíes'],
+            answer: 0,
+            fact: 'El Monumento de Carabobo conmemora la gesta histórica liderada por el Libertador Simón Bolívar.'
+          }
+        ]
+      }
+    ];
+
+    // =========================================================================
+    // ESTADO DE LA APLICACIÓN
+    // =========================================================================
+    const state = {
+      score: 0,
+      completedRegions: [],
+      currentRegion: null,
+      currentQuestionIndex: 0,
+      sessionCorrect: 0,
+      sessionPoints: 0,
+      timer: 18,
+      timerInterval: null,
+      answered: false,
+      soundEnabled: true,
+      registration: null
+    };
+
+    // =========================================================================
+    // MOTOR DE SONIDOS SINTÉTICOS (WEB AUDIO API - SIN ARCHIVOS EXTERNOS)
+    // =========================================================================
+    const AudioEngine = {
+      ctx: null,
+      init() {
+        if (!this.ctx) {
+          this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+      },
+      playTone(freq, type, duration, delay = 0, vol = 0.12) {
+        if (!state.soundEnabled) return;
+        try {
+          this.init();
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, this.ctx.currentTime + delay);
+          gain.gain.setValueAtTime(vol, this.ctx.currentTime + delay);
+          gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + delay + duration);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(this.ctx.currentTime + delay);
+          osc.stop(this.ctx.currentTime + delay + duration);
+        } catch (e) {}
+      },
+      click() { this.playTone(520, 'sine', 0.08, 0, 0.08); },
+      correct() {
+        this.playTone(523.25, 'triangle', 0.15, 0, 0.14);
+        this.playTone(659.25, 'triangle', 0.15, 0.09, 0.14);
+        this.playTone(783.99, 'triangle', 0.25, 0.18, 0.14);
+      },
+      wrong() {
+        this.playTone(240, 'sawtooth', 0.18, 0, 0.09);
+        this.playTone(190, 'sawtooth', 0.25, 0.14, 0.09);
+      },
+      fanfare() {
+        [523.25, 659.25, 783.99, 1046.5].forEach((n, i) => {
+          this.playTone(n, 'triangle', 0.28, i * 0.1, 0.15);
+        });
+      }
+    };
+
+    function toggleSound() {
+      state.soundEnabled = !state.soundEnabled;
+      const btn = document.getElementById('sound-btn');
+      btn.innerHTML = `<i data-lucide="${state.soundEnabled ? 'volume-2' : 'volume-x'}" class="w-4 h-4"></i>`;
+      lucide.createIcons();
+      if (state.soundEnabled) AudioEngine.click();
+    }
+
+    // =========================================================================
+    // NAVEGACIÓN ENTRE PANTALLAS
+    // =========================================================================
+    function showScreen(name) {
+      AudioEngine.click();
+      clearInterval(state.timerInterval);
+
+      ['home', 'regions', 'quiz', 'result', 'register', 'ticket'].forEach(id => {
+        document.getElementById(`screen-${id}`).classList.add('hidden');
+      });
+
+      const target = document.getElementById(`screen-${name}`);
+      target.classList.remove('hidden');
+      target.classList.add('animate-pop');
+
+      if (name === 'regions') renderRegions();
+      if (name === 'home') updateHomeButtons();
+      lucide.createIcons();
+    }
+
+    function goHome() {
+      showScreen('home');
+    }
+
+    function updateHeaderUI() {
+      document.getElementById('header-score').textContent = `${state.score} pts`;
+      document.getElementById('badge-count').textContent = state.completedRegions.length;
+    }
+
+    function updateHomeButtons() {
+      const claimBtn = document.getElementById('home-claim-btn');
+      if (state.completedRegions.length > 0) {
+        claimBtn.classList.remove('hidden');
+        claimBtn.querySelector('span').textContent = state.registration
+          ? 'Ver mi Boleto Oficial del Gran Premio'
+          : 'Registrar mis datos para el Gran Premio';
+      } else {
+        claimBtn.classList.add('hidden');
+      }
+    }
+
+    // =========================================================================
+    // RENDERIZADO DE REGIONES
+    // =========================================================================
+    function renderRegions() {
+      const grid = document.getElementById('regions-grid');
+      grid.innerHTML = '';
+
+      REGIONS_DATA.forEach(region => {
+        const isDone = state.completedRegions.includes(region.id);
+        const card = document.createElement('button');
+        card.onclick = () => startRegionQuiz(region.id);
+        card.className = `option-card text-left p-3.5 rounded-3xl border relative overflow-hidden flex flex-col justify-between min-h-[132px] ${
+          isDone
+            ? 'bg-emerald-50/70 border-emerald-300 shadow-xs'
+            : 'bg-white border-slate-100 shadow-sm hover:border-blue-200'
+        }`;
+
+        card.innerHTML = `
+          <div class="flex items-start justify-between w-full">
+            <div class="w-11 h-11 rounded-2xl bg-gradient-to-br ${region.color} flex items-center justify-center text-2xl shadow-sm">
+              ${region.icon}
+            </div>
+            ${isDone
+              ? `<span class="px-2 py-0.5 rounded-full bg-emerald-600 text-white text-[10px] font-bold flex items-center gap-1">
+                   <i data-lucide="check" class="w-3 h-3"></i> Sello
+                 </span>`
+              : `<span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-500 text-[10px] font-bold">3 preg.</span>`
+            }
+          </div>
+          <div class="mt-3">
+            <h3 class="font-display font-bold text-sm text-ve-navy leading-tight">${region.name}</h3>
+            <p class="text-[10px] text-slate-400 font-medium line-clamp-1 mt-0.5">${region.states}</p>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+
+      document.getElementById('regions-progress-pill').textContent = `${state.completedRegions.length} / ${REGIONS_DATA.length} Sellos`;
+
+      const lockedCard = document.getElementById('locked-prize-card');
+      const unlockedBtn = document.getElementById('unlocked-prize-btn');
+      if (state.completedRegions.length > 0) {
+        lockedCard.classList.add('hidden');
+        unlockedBtn.classList.remove('hidden');
+      } else {
+        lockedCard.classList.remove('hidden');
+        unlockedBtn.classList.add('hidden');
+      }
+
+      lucide.createIcons();
+    }
+
+    // =========================================================================
+    // LÓGICA DE TRIVIA POR REGIÓN
+    // =========================================================================
+    function startRegionQuiz(regionId) {
+      const region = REGIONS_DATA.find(r => r.id === regionId);
+      if (!region) return;
+
+      state.currentRegion = region;
+      state.currentQuestionIndex = 0;
+      state.sessionCorrect = 0;
+      state.sessionPoints = 0;
+
+      showScreen('quiz');
+      loadQuestion();
+    }
+
+    function quitQuiz() {
+      clearInterval(state.timerInterval);
+      showScreen('regions');
+    }
+
+    function loadQuestion() {
+      state.answered = false;
+      const region = state.currentRegion;
+      const qObj = region.questions[state.currentQuestionIndex];
+      const totalQ = region.questions.length;
+
+      document.getElementById('quiz-region-label').textContent = `${region.icon} ${region.name}`;
+      document.getElementById('quiz-step-label').textContent = `${state.currentQuestionIndex + 1} / ${totalQ}`;
+      document.getElementById('quiz-progress-bar').style.width = `${((state.currentQuestionIndex + 1) / totalQ) * 100}%`;
+
+      document.getElementById('question-badge').innerHTML = `
+        <i data-lucide="sparkles" class="w-3 h-3"></i>
+        <span>${qObj.category}</span>
+      `;
+      document.getElementById('question-text').textContent = qObj.q;
+
+      const drawer = document.getElementById('feedback-drawer');
+      drawer.classList.add('hidden');
+
+      const optionsContainer = document.getElementById('options-container');
+      optionsContainer.innerHTML = '';
+      const letters = ['A', 'B', 'C'];
+
+      qObj.options.forEach((optText, idx) => {
+        const btn = document.createElement('button');
+        btn.onclick = () => selectAnswer(idx);
+        btn.id = `opt-btn-${idx}`;
+        btn.className = 'option-card w-full p-3.5 rounded-2xl bg-white border-2 border-slate-100 hover:border-ve-blue/40 text-left flex items-center gap-3 shadow-xs';
+        btn.innerHTML = `
+          <span class="w-8 h-8 rounded-xl bg-slate-100 text-ve-navy font-display font-bold text-sm flex items-center justify-center shrink-0 transition-colors">
+            ${letters[idx]}
+          </span>
+          <span class="font-semibold text-sm text-slate-700 leading-snug">${optText}</span>
+        `;
+        optionsContainer.appendChild(btn);
+      });
+
+      startTimer();
+      lucide.createIcons();
+    }
+
+    function startTimer() {
+      clearInterval(state.timerInterval);
+      state.timer = 18;
+      updateTimerUI();
+
+      state.timerInterval = setInterval(() => {
+        state.timer--;
+        updateTimerUI();
+        if (state.timer <= 0) {
+          clearInterval(state.timerInterval);
+          handleTimeout();
+        }
+      }, 1000);
+    }
+
+    function updateTimerUI() {
+      const badge = document.getElementById('timer-badge');
+      const text = document.getElementById('timer-text');
+      text.textContent = `${state.timer}s`;
+
+      if (state.timer <= 5) {
+        badge.className = 'px-2.5 py-1 rounded-xl bg-red-100 text-red-700 font-display font-bold text-xs flex items-center gap-1 shrink-0 animate-pulse';
+      } else {
+        badge.className = 'px-2.5 py-1 rounded-xl bg-amber-100 text-amber-800 font-display font-bold text-xs flex items-center gap-1 shrink-0';
+      }
+    }
+
+    function selectAnswer(selectedIndex) {
+      if (state.answered) return;
+      state.answered = true;
+      clearInterval(state.timerInterval);
+
+      const qObj = state.currentRegion.questions[state.currentQuestionIndex];
+      const isCorrect = selectedIndex === qObj.answer;
+
+      document.querySelectorAll('#options-container button').forEach((btn, idx) => {
+        btn.disabled = true;
+        const badge = btn.querySelector('span:first-child');
+
+        if (idx === qObj.answer) {
+          btn.className = 'w-full p-3.5 rounded-2xl bg-emerald-50 border-2 border-emerald-500 text-left flex items-center gap-3';
+          badge.className = 'w-8 h-8 rounded-xl bg-emerald-500 text-white font-display font-bold text-sm flex items-center justify-center shrink-0';
+        } else if (idx === selectedIndex && !isCorrect) {
+          btn.className = 'w-full p-3.5 rounded-2xl bg-red-50 border-2 border-red-400 text-left flex items-center gap-3 animate-shake';
+          badge.className = 'w-8 h-8 rounded-xl bg-red-500 text-white font-display font-bold text-sm flex items-center justify-center shrink-0';
+        } else {
+          btn.classList.add('opacity-50');
+        }
+      });
+
+      if (isCorrect) {
+        AudioEngine.correct();
+        const speedBonus = state.timer * 5;
+        const earned = 100 + speedBonus;
+        state.sessionCorrect++;
+        state.sessionPoints += earned;
+        state.score += earned;
+        updateHeaderUI();
+        showFeedback(true, `¡Correcto! +${earned} pts`, qObj.fact);
+      } else {
+        AudioEngine.wrong();
+        showFeedback(false, '¡Casi! Conoce el dato Marca País:', qObj.fact);
+      }
+    }
+
+    function handleTimeout() {
+      if (state.answered) return;
+      state.answered = true;
+      AudioEngine.wrong();
+
+      const qObj = state.currentRegion.questions[state.currentQuestionIndex];
+      document.querySelectorAll('#options-container button').forEach((btn, idx) => {
+        btn.disabled = true;
+        if (idx === qObj.answer) {
+          btn.className = 'w-full p-3.5 rounded-2xl bg-emerald-50 border-2 border-emerald-500 text-left flex items-center gap-3';
+        } else {
+          btn.classList.add('opacity-50');
+        }
+      });
+
+      showFeedback(false, '¡Se acabó el tiempo!', qObj.fact);
+    }
+
+    function showFeedback(isPositive, title, fact) {
+      const drawer = document.getElementById('feedback-drawer');
+      const iconBox = document.getElementById('feedback-icon');
+      const titleEl = document.getElementById('feedback-title');
+      const factEl = document.getElementById('feedback-fact');
+      const nextBtn = document.getElementById('next-question-btn');
+
+      drawer.className = `mt-3 p-4 rounded-2xl border animate-pop ${
+        isPositive
+          ? 'bg-emerald-50/90 border-emerald-200 text-emerald-950'
+          : 'bg-blue-50/90 border-blue-200 text-slate-800'
+      }`;
+
+      iconBox.className = `w-7 h-7 rounded-full flex items-center justify-center shrink-0 mt-0.5 text-white ${
+        isPositive ? 'bg-emerald-500' : 'bg-ve-blue'
+      }`;
+      iconBox.innerHTML = `<i data-lucide="${isPositive ? 'check' : 'lightbulb'}" class="w-4 h-4"></i>`;
+
+      titleEl.textContent = title;
+      factEl.textContent = fact;
+
+      const isLast = state.currentQuestionIndex >= state.currentRegion.questions.length - 1;
+      nextBtn.querySelector('span').textContent = isLast ? 'Reclamar Sello Regional' : 'Siguiente Pregunta';
+
+      drawer.classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function nextQuestion() {
+      if (state.currentQuestionIndex < state.currentRegion.questions.length - 1) {
+        state.currentQuestionIndex++;
+        loadQuestion();
+      } else {
+        finishRegion();
+      }
+    }
+
+    function finishRegion() {
+      const region = state.currentRegion;
+      if (!state.completedRegions.includes(region.id)) {
+        state.completedRegions.push(region.id);
+        state.score += 150;
+        state.sessionPoints += 150;
+      }
+
+      updateHeaderUI();
+      AudioEngine.fanfare();
+      launchConfetti();
+
+      const stampEl = document.getElementById('result-stamp');
+      stampEl.className = `mx-auto w-24 h-24 rounded-3xl bg-gradient-to-br ${region.color} flex items-center justify-center text-5xl shadow-lg mb-4 animate-pop`;
+      stampEl.textContent = region.icon;
+
+      document.getElementById('result-title').textContent = `¡Sello ${region.name}!`;
+      document.getElementById('res-correct').textContent = `${state.sessionCorrect}/${region.questions.length}`;
+      document.getElementById('res-points').textContent = `+${state.sessionPoints}`;
+      document.getElementById('res-total').textContent = state.score;
+
+      showScreen('result');
+    }
+
+    // =========================================================================
+    // REGISTRO GRAN PREMIO Y BOLETO OFICIAL
+    // =========================================================================
+    function openRegistration() {
+      if (state.registration) {
+        showScreen('ticket');
+        return;
+      }
+      document.getElementById('form-score-summary').textContent =
+        `${state.score} pts · ${state.completedRegions.length} ${state.completedRegions.length === 1 ? 'Sello' : 'Sellos'}`;
+      showScreen('register');
+    }
+
+    async function submitRegistration(e) {
+      e.preventDefault();
+      const submitBtn = document.getElementById('submit-prize-btn');
+      const originalBtnHTML = submitBtn.innerHTML;
+      submitBtn.disabled = true;
+      submitBtn.innerHTML = '<span>Generando boleto oficial...</span>';
+
+      const name = document.getElementById('inp-name').value.trim();
+      const docId = document.getElementById('inp-id').value.trim().toUpperCase();
+      const phone = document.getElementById('inp-phone').value.trim();
+      const email = document.getElementById('inp-email').value.trim();
+      const userState = document.getElementById('inp-state').value;
+      const ig = document.getElementById('inp-ig').value.trim();
+
+      const randomCode = Math.floor(1000 + Math.random() * 9000);
+      const ticketCode = `#VE-2026-${randomCode}`;
+
+      state.registration = {
+        name,
+        docId,
+        phone,
+        email,
+        userState,
+        ig,
+        ticketCode
+      };
+
+      // Envío silencioso al endpoint de captura (Formspree)
+      try {
+        await fetch('https://formspree.io/f/xzezlwbg', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+          body: JSON.stringify({
+            campana: 'Trivia Marca País Venezuela 2026',
+            boleto: ticketCode,
+            nombre: name,
+            documento: docId,
+            telefono: phone,
+            correo: email,
+            estado: userState,
+            instagram: ig || 'N/A',
+            puntaje: state.score,
+            regiones_completadas: state.completedRegions.join(', ')
+          })
+        });
+      } catch (err) {
+        // Continúa mostrando el boleto incluso sin conexión externa
+      }
+
+      submitBtn.disabled = false;
+      submitBtn.innerHTML = originalBtnHTML;
+
+      document.getElementById('ticket-name').textContent = name;
+      document.getElementById('ticket-id').textContent = docId;
+      document.getElementById('ticket-score').textContent = `${state.score} pts`;
+      document.getElementById('ticket-code').textContent = ticketCode;
+      document.getElementById('ticket-stamps-badge').textContent =
+        `${state.completedRegions.length} ${state.completedRegions.length === 1 ? 'Sello' : 'Sellos'}`;
+
+      AudioEngine.fanfare();
+      launchConfetti();
+      showScreen('ticket');
+    }
+
+    function copyTicketCode() {
+      if (!state.registration) return;
+      navigator.clipboard?.writeText(state.registration.ticketCode);
+      const label = document.getElementById('copy-label');
+      label.textContent = '¡Copiado!';
+      AudioEngine.click();
+      setTimeout(() => { label.textContent = 'Copiar'; }, 2000);
+    }
+
+    // =========================================================================
+    // MODAL PASAPORTE DIGITAL
+    // =========================================================================
+    function openPassport() {
+      AudioEngine.click();
+      const grid = document.getElementById('passport-grid');
+      grid.innerHTML = '';
+
+      REGIONS_DATA.forEach(region => {
+        const unlocked = state.completedRegions.includes(region.id);
+        const item = document.createElement('div');
+        item.className = `p-3 rounded-2xl border text-center flex flex-col items-center justify-center ${
+          unlocked
+            ? 'bg-gradient-to-b from-amber-50 to-white border-amber-300 shadow-xs'
+            : 'bg-slate-50 border-slate-200/80 opacity-55 grayscale'
+        }`;
+        item.innerHTML = `
+          <div class="text-3xl mb-1">${region.icon}</div>
+          <span class="font-display font-bold text-[11px] text-ve-navy leading-tight">${region.name}</span>
+          <span class="text-[9px] font-bold mt-0.5 ${unlocked ? 'text-emerald-600' : 'text-slate-400'}">
+            ${unlocked ? 'SELLADO ✓' : 'PENDIENTE'}
+          </span>
+        `;
+        grid.appendChild(item);
+      });
+
+      document.getElementById('passport-modal').classList.remove('hidden');
+    }
+
+    function closePassport() {
+      document.getElementById('passport-modal').classList.add('hidden');
+    }
+
+    // =========================================================================
+    // CONFETI TRICOLOR VENEZOLANO
+    // =========================================================================
+    function launchConfetti() {
+      if (typeof confetti !== 'function') return;
+      confetti({
+        particleCount: 70,
+        spread: 65,
+        origin: { y: 0.6 },
+        colors: ['#FFCC00', '#0033A0', '#CF142B', '#FFFFFF']
+      });
+    }
+
+    // Inicializar iconos
+    lucide.createIcons();
+  </script>
+</body>
+</html>
