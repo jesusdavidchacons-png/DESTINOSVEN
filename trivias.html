@@ -86,6 +86,11 @@
       background: linear-gradient(90deg, #FFCC00 0%, #FFCC00 33.3%, #0033A0 33.3%, #0033A0 66.6%, #CF142B 66.6%, #CF142B 100%);
     }
 
+    /* Convierte marcapais.png al azul institucional Venezuela (#0033A0) */
+    .logo-azul {
+      filter: brightness(0) saturate(100%) invert(14%) sepia(93%) saturate(4280%) hue-rotate(219deg) brightness(86%) contrast(106%);
+    }
+
     .btn-3d {
       transition: all 0.15s ease;
     }
@@ -139,20 +144,20 @@
     <!-- Header Persistente -->
     <header id="app-header" class="px-5 pt-3.5 pb-3 bg-white/95 backdrop-blur-md border-b border-slate-100 flex items-center justify-between shrink-0 z-20">
       <button onclick="goHome()" class="flex items-center gap-2.5 text-left group focus:outline-none">
-        <div class="h-10 px-2 rounded-xl bg-slate-50 border border-slate-100 flex items-center justify-center shadow-xs group-hover:scale-105 transition-transform">
+        <div class="h-10 px-2.5 rounded-xl bg-blue-50/80 border border-blue-100 flex items-center justify-center shadow-xs group-hover:scale-105 transition-transform">
           <img
             src="marcapais.png"
             alt="Marca País Venezuela"
-            class="h-7 w-auto object-contain"
+            class="h-7 w-auto object-contain logo-azul"
             onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
           />
-          <div style="display:none;" class="w-7 h-7 rounded-lg bg-gradient-to-br from-ve-yellow via-ve-blue to-ve-red items-center justify-center text-white font-display font-bold text-xs">
+          <div style="display:none;" class="w-7 h-7 rounded-lg bg-ve-blue items-center justify-center text-white font-display font-bold text-xs">
             VE
           </div>
         </div>
         <div>
           <span class="block font-display font-bold text-ve-navy text-sm leading-tight">Ruta Venezuela</span>
-          <span class="block text-[10px] font-bold uppercase tracking-wider text-slate-400">Marca País</span>
+          <span class="block text-[10px] font-bold uppercase tracking-wider text-ve-blue">Marca País</span>
         </div>
       </button>
 
@@ -189,19 +194,19 @@
             Edición Especial · Gran Premio Nacional
           </div>
 
-          <!-- Logo Oficial Marca País -->
-          <div class="relative mx-auto w-56 h-32 mb-4 flex items-center justify-center animate-float">
-            <div class="absolute inset-3 bg-gradient-to-tr from-ve-yellow/25 via-ve-blue/15 to-ve-red/20 rounded-3xl blur-xl"></div>
-            <div class="relative w-full h-full bg-white rounded-3xl shadow-xl shadow-blue-950/10 border border-slate-100 px-6 py-4 flex items-center justify-center">
+          <!-- Logo Oficial Marca País en Azul -->
+          <div class="relative mx-auto w-60 h-36 mb-4 flex items-center justify-center animate-float">
+            <div class="absolute inset-3 bg-gradient-to-tr from-ve-blue/25 via-blue-400/20 to-ve-yellow/20 rounded-3xl blur-xl"></div>
+            <div class="relative w-full h-full bg-white rounded-3xl shadow-xl shadow-blue-950/10 border border-blue-100/80 px-6 py-4 flex items-center justify-center">
               <img
                 src="marcapais.png"
                 alt="Logo Oficial Marca País Venezuela"
-                class="max-h-full max-w-full object-contain drop-shadow-xs"
+                class="max-h-full max-w-full object-contain logo-azul drop-shadow-xs"
                 onerror="this.style.display='none'; document.getElementById('logo-fallback-hero').style.display='flex';"
               />
               <div id="logo-fallback-hero" style="display:none;" class="flex-col items-center justify-center">
-                <span class="font-display font-bold text-2xl text-ve-navy tracking-tight">VENEZUELA</span>
-                <span class="text-[11px] font-extrabold uppercase tracking-[0.25em] text-ve-blue">Marca País</span>
+                <span class="font-display font-bold text-2xl text-ve-blue tracking-tight">VENEZUELA</span>
+                <span class="text-[11px] font-extrabold uppercase tracking-[0.25em] text-ve-navy">Marca País</span>
               </div>
             </div>
           </div>
@@ -518,10 +523,10 @@
                   <img
                     src="marcapais.png"
                     alt="Marca País"
-                    class="h-6 w-auto object-contain"
+                    class="h-6 w-auto object-contain logo-azul"
                     onerror="this.style.display='none'; this.nextElementSibling.style.display='inline';"
                   />
-                  <span style="display:none;" class="font-display font-bold text-xs text-ve-navy">MARCA PAÍS</span>
+                  <span style="display:none;" class="font-display font-bold text-xs text-ve-blue">MARCA PAÍS</span>
                 </div>
                 <div>
                   <span class="block text-[10px] font-extrabold uppercase tracking-widest text-ve-yellow">Boleto Oficial</span>
@@ -1210,7 +1215,6 @@
         ticketCode
       };
 
-      // Envío silencioso al endpoint de captura (Formspree)
       try {
         await fetch('https://formspree.io/f/xzezlwbg', {
           method: 'POST',
@@ -1228,9 +1232,7 @@
             regiones_completadas: state.completedRegions.join(', ')
           })
         });
-      } catch (err) {
-        // Continúa mostrando el boleto incluso sin conexión externa
-      }
+      } catch (err) {}
 
       submitBtn.disabled = false;
       submitBtn.innerHTML = originalBtnHTML;
@@ -1302,7 +1304,6 @@
       });
     }
 
-    // Inicializar iconos
     lucide.createIcons();
   </script>
 </body>
