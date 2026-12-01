@@ -8,39 +8,26 @@
   <style>
     :root {
       --bg-base: #070b14;
-      --bg-card: #121b2e;
-      --bg-card-hover: #192640;
       --accent: #38bdf8;
       --accent-gold: #f5b942;
-      --accent-yt: #ff4e45;
       --ok: #4ade80;
       --pending: #fbbf24;
       --text-main: #f8fafc;
-      --text-muted: #94a3b8;
+      --text-muted: #cbd5e1;
     }
 
     * { box-sizing: border-box; }
 
     body {
       margin: 0;
-      background: var(--bg-base);
+      background: transparent;
       color: var(--text-main);
       font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
       overflow: hidden;
       min-height: 100vh;
     }
 
-    #backdrop-stage {
-      position: fixed;
-      inset: 0;
-      z-index: 1;
-      background:
-        radial-gradient(circle at 20% 20%, rgba(56, 189, 248, 0.14), transparent 45%),
-        radial-gradient(circle at 80% 75%, rgba(245, 185, 66, 0.12), transparent 50%),
-        linear-gradient(160deg, #060913 0%, #0d1629 100%);
-      transition: filter 0.35s ease;
-    }
-
+    /* Oscurecimiento del 50% al reproducir video 2D */
     #dimmer-50 {
       position: fixed;
       inset: 0;
@@ -53,7 +40,7 @@
       background: rgba(0, 0, 0, 0.5);
     }
 
-    /* Reproductor 2D */
+    /* Reproductor 2D sobre fondo oscurecido al 50% */
     #player-2d-layer {
       position: fixed;
       inset: 0;
@@ -62,142 +49,100 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 28px;
-      pointer-events: auto;
+      padding: 24px;
+      pointer-events: none;
     }
     body.mode-2d-playing #player-2d-layer {
       display: flex;
     }
 
-    .player-2d-shell {
+    .player-2d-box {
       width: 100%;
-      max-width: 1120px;
-      background: rgba(8, 13, 24, 0.86);
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      border-radius: 20px;
-      overflow: hidden;
-      box-shadow: 0 28px 80px rgba(0, 0, 0, 0.75);
-      backdrop-filter: blur(12px);
+      max-width: 1080px;
+      pointer-events: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
     }
 
-    .player-2d-header {
+    .player-2d-top {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 12px;
-      padding: 14px 20px;
-      background: rgba(15, 23, 42, 0.85);
-      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
     }
 
     .player-2d-title {
+      font-size: 1.35rem;
       font-weight: 800;
-      letter-spacing: 0.04em;
-      text-transform: uppercase;
-      font-size: 1rem;
-      color: var(--accent);
-    }
-
-    .player-2d-badge {
-      font-size: 0.75rem;
-      padding: 4px 10px;
-      border-radius: 999px;
-      background: rgba(245, 185, 66, 0.16);
-      color: var(--accent-gold);
-      border: 1px solid rgba(245, 185, 66, 0.35);
-      font-weight: 700;
+      color: #fff;
+      text-shadow: 0 2px 12px rgba(0, 0, 0, 0.8);
     }
 
     #video-2d {
       width: 100%;
-      max-height: 72vh;
-      display: block;
+      max-height: 74vh;
       background: #000;
+      border-radius: 12px;
     }
 
-    .player-2d-controls {
+    .controls-bar {
       display: flex;
       flex-wrap: wrap;
+      gap: 10px;
       align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      padding: 14px 20px;
-      background: rgba(10, 15, 28, 0.92);
     }
 
-    .ctrl-group {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
-
-    .btn-ctrl {
-      padding: 10px 16px;
-      border-radius: 10px;
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      background: rgba(30, 41, 59, 0.9);
+    .btn-ghost {
+      background: rgba(15, 23, 42, 0.72);
       color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 999px;
+      padding: 10px 18px;
+      font-size: 0.9rem;
       font-weight: 700;
-      font-size: 0.85rem;
       cursor: pointer;
     }
-    .btn-ctrl:hover { background: rgba(51, 65, 85, 0.95); }
-    .btn-ctrl.close {
-      background: rgba(225, 29, 72, 0.22);
-      border-color: rgba(244, 63, 94, 0.45);
-      color: #fda4af;
+    .btn-ghost:hover {
+      background: rgba(30, 41, 59, 0.9);
+    }
+    .btn-ghost.exit {
+      border-color: rgba(248, 113, 113, 0.55);
+      color: #fecaca;
     }
 
-    /* Contenedor YouTube 360° con salida rápida */
-    #yt-360-layer {
+    /* Overlay YouTube 360° con salida rápida */
+    #yt-layer {
       position: fixed;
       inset: 0;
-      z-index: 45;
+      z-index: 40;
       display: none;
       flex-direction: column;
-      background: rgba(4, 7, 14, 0.96);
+      background: rgba(5, 8, 16, 0.92);
       padding: 18px;
+      gap: 12px;
     }
-    body.yt-active #yt-360-layer {
+    body.yt-playing #yt-layer {
       display: flex;
     }
 
-    .yt-topbar {
+    .yt-bar {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 12px;
-      padding: 12px 18px;
-      background: rgba(15, 23, 42, 0.95);
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      border-radius: 14px 14px 0 0;
     }
 
-    .yt-title {
-      font-weight: 800;
-      font-size: 0.95rem;
-      color: #fff;
-    }
-
-    .yt-frame-wrap {
+    #yt-frame {
       flex: 1;
       width: 100%;
-      background: #000;
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      border-top: none;
-      border-radius: 0 0 14px 14px;
-      overflow: hidden;
-    }
-
-    #yt-iframe {
-      width: 100%;
-      height: 100%;
       border: 0;
-      display: block;
+      border-radius: 12px;
+      background: #000;
     }
 
-    /* Menú principal */
-    #hub-menu {
+    /* Hub abierto sin aislar el entorno */
+    #hub-overlay {
       position: fixed;
       inset: 0;
       z-index: 10;
@@ -205,103 +150,59 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 28px;
+      padding: 24px;
+      pointer-events: none;
       text-align: center;
-      overflow-y: auto;
     }
-    body.hub-visible #hub-menu {
+    body.hub-visible #hub-overlay {
       display: flex;
     }
 
-    .hub-heading {
-      margin: 0 0 6px;
-      font-size: 1.85rem;
+    .hub-title {
+      margin: 0 0 18px;
+      font-size: 1.6rem;
       font-weight: 800;
-      letter-spacing: 0.02em;
-    }
-
-    .hub-sub {
-      margin: 0 0 24px;
-      color: var(--text-muted);
-      font-size: 0.95rem;
-    }
-
-    .destinos-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-      gap: 16px;
-      max-width: 1120px;
-      width: 100%;
-    }
-
-    .destino-card {
-      background: rgba(18, 27, 46, 0.88);
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      border-radius: 16px;
-      padding: 20px;
-      text-align: left;
-      cursor: pointer;
-      transition: transform 0.18s ease, border-color 0.18s ease, background 0.18s ease;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 12px;
       color: #fff;
+      text-shadow: 0 2px 16px rgba(0, 0, 0, 0.85);
     }
-    .destino-card:hover {
-      transform: translateY(-3px);
+
+    .hub-list {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 12px;
+      max-width: 820px;
+      pointer-events: none;
+    }
+
+    .destino-pill {
+      pointer-events: auto;
+      background: rgba(15, 23, 42, 0.68);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      border-radius: 999px;
+      padding: 13px 22px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      backdrop-filter: blur(6px);
+      transition: background 0.16s ease, transform 0.16s ease, border-color 0.16s ease;
+    }
+    .destino-pill:hover {
+      background: rgba(30, 41, 59, 0.92);
       border-color: var(--accent);
-      background: var(--bg-card-hover);
+      transform: translateY(-2px);
     }
-    .destino-card.is-360 {
-      border-color: rgba(245, 185, 66, 0.45);
-      background: linear-gradient(155deg, rgba(25, 38, 64, 0.95), rgba(36, 26, 12, 0.85));
+    .destino-pill.p360 {
+      border-color: rgba(245, 185, 66, 0.55);
+      color: #fde68a;
     }
-    .destino-card.is-360:hover {
-      border-color: var(--accent-gold);
-    }
-    .destino-card.is-yt {
-      border-color: rgba(255, 78, 69, 0.5);
-      background: linear-gradient(155deg, rgba(35, 20, 28, 0.95), rgba(20, 14, 24, 0.9));
-    }
-    .destino-card.is-yt:hover {
-      border-color: var(--accent-yt);
+    .destino-pill.pyt {
+      border-color: rgba(248, 113, 113, 0.55);
+      color: #fecaca;
     }
 
-    .tag-tipo {
-      display: inline-block;
-      font-size: 0.7rem;
-      font-weight: 800;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      padding: 4px 8px;
-      border-radius: 6px;
-      background: rgba(56, 189, 248, 0.15);
-      color: var(--accent);
-      width: fit-content;
-    }
-    .destino-card.is-360 .tag-tipo {
-      background: rgba(245, 185, 66, 0.2);
-      color: var(--accent-gold);
-    }
-    .destino-card.is-yt .tag-tipo {
-      background: rgba(255, 78, 69, 0.22);
-      color: #fca5a5;
-    }
-
-    .destino-nombre {
-      font-size: 1.2rem;
-      font-weight: 800;
-      margin: 2px 0;
-    }
-
-    .destino-desc {
-      font-size: 0.82rem;
-      color: var(--text-muted);
-      line-height: 1.35;
-    }
-
-    /* Panel inicial */
+    /* Panel inicial de carga offline en Meta Quest */
     #setup-panel {
       position: fixed;
       inset: 0;
@@ -320,7 +221,7 @@
       background: #1e293b;
       padding: 20px 24px;
       border-radius: 16px;
-      max-width: 580px;
+      max-width: 560px;
       width: 100%;
       margin: 12px 0;
       border: 1px solid rgba(255, 255, 255, 0.08);
@@ -369,12 +270,12 @@
       top: 10px;
       left: 10px;
       z-index: 10000;
-      background: rgba(0, 0, 0, 0.82);
+      background: rgba(0, 0, 0, 0.75);
       padding: 8px 14px;
       border-radius: 8px;
       font-size: 0.82rem;
       color: #38bdf8;
-      border: 1px solid rgba(255, 255, 255, 0.1);
+      pointer-events: none;
     }
 
     #btn-reabrir-config {
@@ -382,11 +283,11 @@
       top: 10px;
       right: 10px;
       z-index: 9500;
-      background: rgba(15, 23, 42, 0.85);
+      background: rgba(15, 23, 42, 0.72);
       color: #e2e8f0;
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      border-radius: 8px;
-      padding: 8px 12px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 999px;
+      padding: 8px 14px;
       font-size: 0.78rem;
       font-weight: 700;
       cursor: pointer;
@@ -399,101 +300,53 @@
 </head>
 <body class="hub-visible">
 
-  <div id="backdrop-stage"></div>
   <div id="dimmer-50"></div>
 
   <div id="debug-bar">Estado: Esperando inicio...</div>
-  <button id="btn-reabrir-config" onclick="mostrarConfiguracion()">⚙ Cargar / Cambiar Videos</button>
+  <button id="btn-reabrir-config" onclick="mostrarConfiguracion()">⚙ Videos</button>
 
-  <!-- MENÚ PRINCIPAL -->
-  <div id="hub-menu">
-    <h2 class="hub-heading">Selecciona un Destino</h2>
-    <p class="hub-sub">Videos 2D con fondo oscurecido al 50%, vuelo 360° local y YouTube 360° con salida rápida</p>
-
-    <div class="destinos-grid">
-      <button class="destino-card" onclick="reproducirDestino('tachira')">
-        <span class="tag-tipo">Video 2D · Fondo 50%</span>
-        <div>
-          <div class="destino-nombre">Táchira</div>
-          <div class="destino-desc">Reproducción 2D envolvente con atenuación de entorno al 50%.</div>
-        </div>
-      </button>
-
-      <button class="destino-card" onclick="reproducirDestino('lara')">
-        <span class="tag-tipo">Video 2D · Fondo 50%</span>
-        <div>
-          <div class="destino-nombre">Lara</div>
-          <div class="destino-desc">Reproducción 2D envolvente con atenuación de entorno al 50%.</div>
-        </div>
-      </button>
-
-      <button class="destino-card" onclick="reproducirDestino('aragua')">
-        <span class="tag-tipo">Video 2D · Fondo 50%</span>
-        <div>
-          <div class="destino-nombre">Aragua</div>
-          <div class="destino-desc">Reproducción 2D envolvente con atenuación de entorno al 50%.</div>
-        </div>
-      </button>
-
-      <button class="destino-card is-360" onclick="reproducirDestino('coloniatovar')">
-        <span class="tag-tipo">Vuelo 360° · Local</span>
-        <div>
-          <div class="destino-nombre">Colonia Tovar 360°</div>
-          <div class="destino-desc">Vuelo 360° por la Colonia Tovar en capa equirectangular continua.</div>
-        </div>
-      </button>
-
-      <button class="destino-card is-yt" onclick="abrirYouTube360()">
-        <span class="tag-tipo">YouTube 360° · Streaming</span>
-        <div>
-          <div class="destino-nombre">Salto Ángel 360°</div>
-          <div class="destino-desc">AirPano VR en YouTube (8K/360°). Botón de salida inmediata al menú.</div>
-        </div>
-      </button>
+  <!-- HUB ABIERTO DE DESTINOS -->
+  <div id="hub-overlay">
+    <h2 class="hub-title">Destinos</h2>
+    <div class="hub-list">
+      <button class="destino-pill" onclick="reproducirDesdeDB('tachira')">Táchira</button>
+      <button class="destino-pill" onclick="reproducirDesdeDB('lara')">Lara</button>
+      <button class="destino-pill" onclick="reproducirDesdeDB('aragua')">Aragua</button>
+      <button class="destino-pill p360" onclick="reproducirDesdeDB('coloniatovar')">Colonia Tovar 360°</button>
+      <button class="destino-pill p360" onclick="reproducirDesdeDB('bahíadecata')">Bahía de Cata 360°</button>
+      <button class="destino-pill pyt" onclick="abrirYouTube360()">Salto Ángel 360° (YouTube)</button>
     </div>
   </div>
 
   <!-- REPRODUCTOR 2D -->
   <div id="player-2d-layer">
-    <div class="player-2d-shell">
-      <div class="player-2d-header">
-        <div class="player-2d-title" id="titulo-2d-activo">Destino 2D</div>
-        <span class="player-2d-badge">Fondo 50% Oscurecido</span>
+    <div class="player-2d-box">
+      <div class="player-2d-top">
+        <div class="player-2d-title" id="titulo-2d-activo">Destino</div>
+        <button class="btn-ghost exit" onclick="volverAlMenu()">✕ Menú</button>
       </div>
-
       <video id="video-2d" playsinline webkit-playsinline controls></video>
-
-      <div class="player-2d-controls">
-        <div class="ctrl-group">
-          <button class="btn-ctrl" onclick="alternarPausaActual()">⏯ Pausa / Reproducir</button>
-          <button class="btn-ctrl" onclick="reiniciarVideoActual()">↺ Reiniciar</button>
-        </div>
-        <div class="ctrl-group">
-          <button class="btn-ctrl close" onclick="volverAlMenu()">✕ Volver al Menú</button>
-        </div>
+      <div class="controls-bar">
+        <button class="btn-ghost" onclick="alternarPausaActual()">⏯ Pausa / Reproducir</button>
+        <button class="btn-ghost" onclick="reiniciarVideoActual()">↺ Reiniciar</button>
       </div>
     </div>
   </div>
 
-  <!-- VISOR YOUTUBE 360° CON SALIDA RÁPIDA -->
-  <div id="yt-360-layer">
-    <div class="yt-topbar">
-      <div class="yt-title">YouTube 360° — Angel Falls, Venezuela (AirPano VR)</div>
-      <div class="ctrl-group">
-        <a class="btn-ctrl" href="https://www.youtube.com/watch?v=L_tqK4eqelA" target="_blank" rel="noopener noreferrer" style="text-decoration:none;">↗ Abrir en YouTube</a>
-        <button class="btn-ctrl close" onclick="cerrarYouTube360()">✕ Salir al Menú</button>
-      </div>
+  <!-- YOUTUBE 360° CON SALIDA RÁPIDA -->
+  <div id="yt-layer">
+    <div class="yt-bar">
+      <span style="font-weight:800;">Salto Ángel 360° — YouTube</span>
+      <button class="btn-ghost exit" onclick="cerrarYouTube360()">✕ Salir al Menú</button>
     </div>
-    <div class="yt-frame-wrap">
-      <iframe
-        id="yt-iframe"
-        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; xr-spatial-tracking"
-        allowfullscreen
-      ></iframe>
-    </div>
+    <iframe
+      id="yt-frame"
+      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; xr-spatial-tracking"
+      allowfullscreen
+    ></iframe>
   </div>
 
-  <!-- PANEL INICIAL -->
+  <!-- PANEL INICIAL DE CARGA OFFLINE -->
   <div id="setup-panel">
     <h1 style="margin:0;">Configuración del Tótem VR</h1>
     <p style="color:#94a3b8; margin-top:6px; max-width:540px;">
@@ -546,28 +399,27 @@
     <button class="start" onclick="iniciarExperienciaVR()">INICIAR MODO VR EN TÓTEM</button>
   </div>
 
-  <!-- Video 360° local -->
-  <video id="video-360" loop playsinline webkit-playsinline preload="auto" style="display:none;"></video>
+  <!-- Video dedicado para esfera 360° -->
+  <video id="video-360" loop playsinline webkit-playsinline crossorigin="anonymous" style="display:none;"></video>
 
   <script>
     const VISOR_ID = 'barbarie-totem-quest3-01';
     const DB_NAME = 'TotemVR_Videos';
-    const YT_VIDEO_ID = 'L_tqK4eqelA';
+    const YT_ID = 'L_tqK4eqelA';
 
     const DESTINOS_CONFIG = {
       tachira: { label: 'Táchira', modo: '2d', loop: false },
       lara: { label: 'Lara', modo: '2d', loop: false },
       aragua: { label: 'Aragua', modo: '2d', loop: false },
       coloniatovar: { label: 'Vuelo 360° · Colonia Tovar', modo: '360', loop: true },
-      'bahíadecata': { label: 'Bahía de Cata 360°', modo: '360', loop: true },
-      youtube360: { label: 'Salto Ángel 360° (YouTube)', modo: 'youtube', loop: false }
+      'bahíadecata': { label: 'Bahía de Cata 360°', modo: '360', loop: true }
     };
 
-    const KEYS_LOCALES = ['tachira', 'lara', 'aragua', 'coloniatovar', 'bahíadecata'];
+    const KEYS_GUARDADOS = Object.keys(DESTINOS_CONFIG);
 
     const video360El = document.getElementById('video-360');
     const video2dEl = document.getElementById('video-2d');
-    const ytIframeEl = document.getElementById('yt-iframe');
+    const ytFrameEl = document.getElementById('yt-frame');
     const debugBar = document.getElementById('debug-bar');
     const titulo2dEl = document.getElementById('titulo-2d-activo');
 
@@ -580,7 +432,6 @@
     let xrRefSpace = null;
     let mediaBinding = null;
     let equirectLayer = null;
-    let xrRafId = null;
 
     const req = indexedDB.open(DB_NAME, 1);
     req.onupgradeneeded = e => {
@@ -607,7 +458,7 @@
     }
 
     function verificarVideosGuardados() {
-      KEYS_LOCALES.forEach(key => {
+      KEYS_GUARDADOS.forEach(key => {
         const tx = db.transaction('videos', 'readonly');
         const getReq = tx.objectStore('videos').get(key);
         getReq.onsuccess = () => {
@@ -624,30 +475,27 @@
       document.getElementById('setup-panel').style.display = 'flex';
     }
 
-    function detenerReproduccionActiva() {
+    function volverAlMenu() {
       video2dEl.pause();
       video360El.pause();
-      ytIframeEl.src = '';
-      document.body.classList.remove('yt-active', 'dim-2d-active', 'mode-2d-playing');
-    }
-
-    function volverAlMenu() {
-      detenerReproduccionActiva();
+      ytFrameEl.src = '';
       videoActual = null;
       modoActual = null;
+      document.body.classList.remove('dim-2d-active', 'mode-2d-playing', 'yt-playing');
       document.body.classList.add('hub-visible');
-      debugBar.textContent = 'Estado: Menú de destinos listo';
+      debugBar.textContent = 'Estado: Menú listo';
       debugBar.style.color = '#38bdf8';
     }
 
     function abrirYouTube360() {
-      detenerReproduccionActiva();
+      video2dEl.pause();
+      video360El.pause();
       modoActual = 'youtube';
-      videoActual = 'youtube360';
-      document.body.classList.remove('hub-visible');
-      document.body.classList.add('yt-active');
-      ytIframeEl.src = `https://www.youtube.com/embed/${YT_VIDEO_ID}?autoplay=1&rel=0&modestbranding=1`;
-      debugBar.textContent = 'YOUTUBE 360°: Salto Ángel (AirPano VR)';
+      videoActual = 'youtube';
+      document.body.classList.remove('dim-2d-active', 'mode-2d-playing', 'hub-visible');
+      document.body.classList.add('yt-playing');
+      ytFrameEl.src = `https://www.youtube.com/embed/${YT_ID}?autoplay=1&rel=0`;
+      debugBar.textContent = 'YouTube 360° activo';
       debugBar.style.color = '#fca5a5';
     }
 
@@ -674,15 +522,7 @@
       target.play().catch(() => {});
     }
 
-    function crearOrientacionInicial() {
-      const halfAngle = (-90 * Math.PI / 180) / 2;
-      return new XRRigidTransform(
-        { x: 0, y: 0, z: 0 },
-        { x: 0, y: Math.sin(halfAngle), z: 0, w: Math.cos(halfAngle) }
-      );
-    }
-
-    // Evita recrear la capa y generar saltos si ya existe una equirectLayer activa
+    // Reutiliza la capa equirectangular para evitar el salto entre videos 360°
     function asegurarCapaNativa360() {
       if (!xrSession || !mediaBinding || !xrRefSpace || video360El.readyState < 1) return;
 
@@ -696,14 +536,19 @@
             upperVerticalAngle: Math.PI / 2,
             lowerVerticalAngle: -Math.PI / 2
           });
-          equirectLayer.transform = crearOrientacionInicial();
+
+          const halfAngle = (-90 * Math.PI / 180) / 2;
+          equirectLayer.transform = new XRRigidTransform(
+            { x: 0, y: 0, z: 0 },
+            { x: 0, y: Math.sin(halfAngle), z: 0, w: Math.cos(halfAngle) }
+          );
         }
 
         xrSession.updateRenderState({
           layers: [equirectLayer]
         });
 
-        debugBar.textContent = 'ACTIVO 360° ESTABLE: ' + video360El.videoWidth + 'x' + video360El.videoHeight;
+        debugBar.textContent = 'ACTIVO 360°: ' + video360El.videoWidth + 'x' + video360El.videoHeight;
         debugBar.style.color = '#4ade80';
       } catch (err) {
         debugBar.textContent = 'ERROR Capa 360°: ' + err.message;
@@ -712,14 +557,16 @@
     }
 
     function reproducirVideo2D(key, blob, cfg) {
-      detenerReproduccionActiva();
+      video360El.pause();
+      ytFrameEl.src = '';
       modoActual = '2d';
       videoActual = key;
 
-      document.body.classList.remove('hub-visible');
+      document.body.classList.remove('hub-visible', 'yt-playing');
       document.body.classList.add('dim-2d-active', 'mode-2d-playing');
       titulo2dEl.textContent = cfg.label;
 
+      video2dEl.pause();
       if (blobUrl2d) URL.revokeObjectURL(blobUrl2d);
       blobUrl2d = URL.createObjectURL(blob);
 
@@ -728,26 +575,27 @@
       video2dEl.load();
 
       video2dEl.play().then(() => {
-        debugBar.textContent = 'REPRODUCIENDO 2D (Fondo 50%): ' + cfg.label;
+        debugBar.textContent = 'REPRODUCIENDO 2D: ' + cfg.label;
         debugBar.style.color = '#4ade80';
       }).catch(() => {
         video2dEl.muted = true;
         video2dEl.play().then(() => {
           video2dEl.muted = false;
-          debugBar.textContent = 'REPRODUCIENDO 2D (Fondo 50%): ' + cfg.label;
+          debugBar.textContent = 'REPRODUCIENDO 2D: ' + cfg.label;
           debugBar.style.color = '#4ade80';
         });
       });
     }
 
     function reproducirVideo360(key, blob, cfg) {
-      detenerReproduccionActiva();
+      video2dEl.pause();
+      ytFrameEl.src = '';
       modoActual = '360';
       videoActual = key;
 
-      document.body.classList.remove('hub-visible');
+      document.body.classList.remove('dim-2d-active', 'mode-2d-playing', 'hub-visible', 'yt-playing');
 
-      video360El.onloadedmetadata = null;
+      video360El.pause();
       if (blobUrl360) URL.revokeObjectURL(blobUrl360);
       blobUrl360 = URL.createObjectURL(blob);
 
@@ -755,17 +603,16 @@
       video360El.src = blobUrl360;
       video360El.load();
 
-      const activarCuandoListo = () => {
-        if (xrSession && video360El.readyState >= 1) {
+      video360El.onloadedmetadata = () => {
+        if (xrSession) {
           asegurarCapaNativa360();
         }
       };
 
-      video360El.addEventListener('loadedmetadata', activarCuandoListo, { once: true });
-
       video360El.play().then(() => {
-        activarCuandoListo();
-        if (!xrSession) {
+        if (xrSession && video360El.readyState >= 1) {
+          asegurarCapaNativa360();
+        } else {
           debugBar.textContent = 'REPRODUCIENDO 360°: ' + cfg.label;
           debugBar.style.color = '#f5b942';
         }
@@ -773,13 +620,15 @@
         video360El.muted = true;
         video360El.play().then(() => {
           video360El.muted = false;
-          activarCuandoListo();
+          if (xrSession && video360El.readyState >= 1) {
+            asegurarCapaNativa360();
+          }
         });
       });
     }
 
     function reproducirDesdeDB(key) {
-      if (key === 'youtube360' || key === 'youtube') {
+      if (key === 'youtube' || key === 'youtube360') {
         abrirYouTube360();
         return;
       }
@@ -806,17 +655,12 @@
       };
     }
 
-    function reproducirDestino(key) {
-      reproducirDesdeDB(key);
-    }
-
     const peer = new Peer(VISOR_ID);
     peer.on('open', () => {
-      document.getElementById('peer-status').textContent = 'Visor listo para recibir órdenes remotas';
+      document.getElementById('peer-status').textContent = 'Visor listo para recibir órdenes de la tablet';
     });
     peer.on('connection', conn => {
       conn.on('data', data => {
-        if (!data || !data.action) return;
         if (data.action === 'PLAY' && data.videoId) {
           reproducirDesdeDB(String(data.videoId).toLowerCase());
         } else if (data.action === 'YOUTUBE_360') {
@@ -854,21 +698,14 @@
           asegurarCapaNativa360();
         }
 
-        const onXRFrame = () => {
-          if (xrSession) {
-            xrRafId = xrSession.requestAnimationFrame(onXRFrame);
-          }
+        const onXRFrame = (time, frame) => {
+          if (xrSession) xrSession.requestAnimationFrame(onXRFrame);
         };
-        xrRafId = xrSession.requestAnimationFrame(onXRFrame);
+        xrSession.requestAnimationFrame(onXRFrame);
 
         xrSession.addEventListener('end', () => {
-          if (xrRafId !== null && xrSession) {
-            xrSession.cancelAnimationFrame(xrRafId);
-          }
-          xrRafId = null;
           xrSession = null;
           equirectLayer = null;
-          mediaBinding = null;
           volverAlMenu();
           document.getElementById('setup-panel').style.display = 'flex';
         });
