@@ -15,7 +15,6 @@
       overflow: hidden;
     }
 
-    /* PANTALLA INICIAL (LOBBY) */
     #landing {
       position: fixed;
       inset: 0;
@@ -295,7 +294,6 @@
       border: 1px solid rgba(255, 190, 11, 0.5);
     }
 
-    /* HUD FLOTANTE INFERIOR */
     #xr-overlay {
       display: none;
       position: fixed;
@@ -492,7 +490,6 @@
     document.getElementById('visor-badge').textContent = `Portal Espacial · Meta Quest 3 · Visor 0${visorNum}`;
 
     const DESTINOS = [
-      // Fila 1 (superior): 2D cine envolvente
       {
         id: 'tachira',
         nombre: 'TÁCHIRA',
@@ -523,8 +520,6 @@
         es360: false,
         pos: new THREE.Vector3(0.68, 1.56, -1.28)
       },
-
-      // Fila 2 (inferior): 5 experiencias 360°
       {
         id: 'saltoangel360',
         nombre: 'SALTO ÁNGEL 360°',
@@ -579,14 +574,16 @@
 
     let camera, scene, renderer;
     let holoRoot, previewGrid, dimDomeMesh, blackoutSphere360, sphere360Mesh, sphere360Mat;
-    let mode = 'HUB'; // 'HUB' | 'DETAIL'
+    let welcomePassportGroup = null;
+    let welcomePassportMesh = null;
+    let welcomeStartBtnMesh = null;
+    let mode = 'HUB'; // 'HUB' | 'DETAIL' | 'WELCOME'
     let isDesktopPreview = false;
     let selectedCard = null;
     let lastInteractionTime = 0;
     let mouseNorm = { x: 0, y: 0 };
     let targetDimOpacity = 0;
 
-    // WebXR Capa Nativa 360° sin saltos (XRMediaBinding)
     let xrSession = null;
     let baseProjectionLayer = null;
     let mediaBinding = null;
@@ -621,7 +618,6 @@
       previewGrid.visible = false;
       scene.add(previewGrid);
 
-      // Cúpula para oscurecer el entorno al 78% durante videos 2D
       dimDomeMesh = new THREE.Mesh(
         new THREE.SphereGeometry(9.0, 32, 24),
         new THREE.MeshBasicMaterial({
@@ -637,7 +633,6 @@
       dimDomeMesh.visible = false;
       scene.add(dimDomeMesh);
 
-      // Sello opaco para respaldo 360° cuando no se usa XRMediaBinding
       blackoutSphere360 = new THREE.Mesh(
         new THREE.SphereGeometry(22, 32, 24),
         new THREE.MeshBasicMaterial({
@@ -653,7 +648,6 @@
       blackoutSphere360.visible = false;
       scene.add(blackoutSphere360);
 
-      // Esfera 360° de respaldo (para vista previa PC o si el navegador no expone XRMediaBinding)
       sphere360Mat = new THREE.MeshBasicMaterial({
         color: 0xffffff,
         transparent: false,
@@ -683,6 +677,7 @@
         bindInstantLocalLoader(destino.id, card);
       });
 
+      createWelcomePassportPanel();
       createDetailControls();
       createCompletionBannerAndReset();
       setupHands();
@@ -706,6 +701,7 @@
         dimDomeMesh.visible = false;
         blackoutSphere360.visible = false;
         sphere360Mesh.visible = false;
+        welcomePassportGroup.visible = false;
 
         renderer.setAnimationLoop(null);
         document.getElementById('landing').classList.remove('hidden-layer');
@@ -719,6 +715,223 @@
         camera.updateProjectionMatrix();
         renderer.setSize(window.innerWidth, window.innerHeight);
       });
+    }
+
+    function createWelcomePassportPanel() {
+      welcomePassportGroup = new THREE.Group();
+      welcomePassportGroup.visible = false;
+
+      welcomePassportMesh = new THREE.Mesh(
+        new THREE.PlaneGeometry(1.12, 0.72),
+        new THREE.MeshBasicMaterial({
+          transparent: true,
+          depthTest: false,
+          side: THREE.DoubleSide
+        })
+      );
+      welcomePassportMesh.position.set(0, 1.44, -1.16);
+      welcomePassportMesh.renderOrder = 25;
+
+      welcomeStartBtnMesh = new THREE.Mesh(
+        new THREE.PlaneGeometry(0.54, 0.115),
+        new THREE.MeshBasicMaterial({
+          map: buildButtonTexture('▶ INICIAR EXPERIENCIA', '#00ff9d', 'rgba(4, 28, 22, 0.95)'),
+          transparent: true,
+          depthTest: false,
+          side: THREE.DoubleSide
+        })
+      );
+      welcomeStartBtnMesh.position.set(0, 0.96, -1.12);
+      welcomeStartBtnMesh.renderOrder = 26;
+
+      welcomePassportGroup.add(welcomePassportMesh, welcomeStartBtnMesh);
+      holoRoot.add(welcomePassportGroup);
+    }
+
+    function loadCorsImage(url) {
+      return new Promise((resolve, reject) => {
+        if (!url) return reject(new Error('Sin URL'));
+        const img = new Image();
+        img.crossOrigin = 'anonymous';
+        img.onload = () => resolve(img);
+        img.onerror = (e) => reject(e);
+        img.src = url;
+      });
+    }
+
+    async function buildWelcomePassportTexture(passport) {
+      const canvas = document.createElement('canvas');
+      canvas.width = 1120;
+      canvas.height = 720;
+      const ctx = canvas.getContext('2d');
+
+      const bgGrad = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
+      bgGrad.addColorStop(0, '#071b16');
+      bgGrad.addColorStop(0.55, '#0b2922');
+      bgGrad.addColorStop(1, '#1e1610');
+      ctx.fillStyle = bgGrad;
+      ctx.beginPath();
+      ctx.roundRect(16, 16, canvas.width - 32, canvas.height - 32, 34);
+      ctx.fill();
+
+      ctx.strokeStyle = '#00ff9d';
+      ctx.lineWidth = 5;
+      ctx.stroke();
+
+      ctx.fillStyle = 'rgba(0, 255, 157, 0.14)';
+      ctx.fillRect(36, 36, canvas.width - 72, 54);
+      ctx.fillStyle = '#00ff9d';
+      ctx.font = '800 22px monospace';
+      ctx.textAlign = 'left';
+      ctx.fillText('PASAPORTE OFICIAL · RUTA VENEZUELA FITVEN 2026', 58, 70);
+
+      ctx.textAlign = 'right';
+      ctx.fillStyle = '#ffbe0b';
+      ctx.fillText(`TICKET: ${passport.ticketCode || 'MP-0418'}`, canvas.width - 58, 70);
+      ctx.textAlign = 'left';
+
+      const photoX = 64;
+      const photoY = 122;
+      const photoW = 330;
+      const photoH = 440;
+
+      ctx.fillStyle = '#030a0f';
+      ctx.beginPath();
+      ctx.roundRect(photoX, photoY, photoW, photoH, 22);
+      ctx.fill();
+
+      try {
+        if (passport.photo) {
+          const img = await loadCorsImage(passport.photo);
+          ctx.save();
+          ctx.beginPath();
+          ctx.roundRect(photoX, photoY, photoW, photoH, 22);
+          ctx.clip();
+
+          const ratio = img.width / img.height;
+          const targetRatio = photoW / photoH;
+          let sx = 0, sy = 0, sw = img.width, sh = img.height;
+          if (ratio > targetRatio) {
+            sw = img.height * targetRatio;
+            sx = (img.width - sw) / 2;
+          } else {
+            sh = img.width / targetRatio;
+          }
+          ctx.drawImage(img, sx, sy, sw, sh, photoX, photoY, photoW, photoH);
+          ctx.restore();
+        } else {
+          throw new Error('Sin foto');
+        }
+      } catch (e) {
+        ctx.fillStyle = '#52B788';
+        ctx.font = 'bold 24px system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('VIAJERO VENEZUELA', photoX + photoW / 2, photoY + photoH / 2);
+        ctx.textAlign = 'left';
+      }
+
+      ctx.strokeStyle = '#00f0ff';
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.roundRect(photoX, photoY, photoW, photoH, 22);
+      ctx.stroke();
+
+      const infoX = 435;
+      ctx.fillStyle = '#7dd3fc';
+      ctx.font = '800 24px monospace';
+      ctx.fillText('¡BIENVENIDO/A A LA EXPERIENCIA VR!', infoX, 165);
+
+      ctx.fillStyle = '#ffffff';
+      const displayName = (passport.name || 'Visitante FITVEN').toUpperCase();
+      ctx.font = displayName.length > 22 ? '900 40px system-ui, sans-serif' : '900 48px system-ui, sans-serif';
+      ctx.fillText(displayName.slice(0, 26), infoX, 228);
+
+      ctx.fillStyle = '#00ff9d';
+      ctx.font = '700 26px monospace';
+      ctx.fillText(`CÉDULA: ${passport.docId || '—'}`, infoX, 282);
+
+      if (passport.ig) {
+        ctx.fillStyle = '#ffbe0b';
+        ctx.font = '700 24px monospace';
+        ctx.fillText(`RED SOCIAL: ${passport.ig}`, infoX, 326);
+      }
+
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.38)';
+      ctx.beginPath();
+      ctx.roundRect(infoX, 362, 620, 120, 20);
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(0, 240, 255, 0.35)';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      ctx.fillStyle = '#93b4c8';
+      ctx.font = 'bold 19px monospace';
+      ctx.fillText('PROGRESO EN TRIVIA Y PHOTO BOOTH', infoX + 24, 402);
+
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '900 32px system-ui, sans-serif';
+      ctx.fillText(
+        `${passport.score || 0} PUNTOS  ·  ${passport.stampsCount || 0} SELLOS REGIONALES`,
+        infoX + 24,
+        452
+      );
+
+      ctx.fillStyle = '#d8f3dc';
+      ctx.font = '600 21px system-ui, sans-serif';
+      ctx.fillText('Acomoda tus lentes Meta Quest 3. En breve iniciamos el recorrido.', infoX, 536);
+
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.45)';
+      ctx.fillRect(36, canvas.height - 96, canvas.width - 72, 58);
+      ctx.fillStyle = '#00f0ff';
+      ctx.font = 'bold 20px monospace';
+      ctx.fillText(`ESTADO: ${(passport.userState || 'VENEZUELA').toUpperCase()}`, 58, canvas.height - 60);
+
+      ctx.textAlign = 'right';
+      ctx.fillStyle = '#00ff9d';
+      ctx.fillText('MARCA PAÍS VENEZUELA · #FITVEN2026', canvas.width - 58, canvas.height - 60);
+      ctx.textAlign = 'left';
+
+      const tex = new THREE.CanvasTexture(canvas);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      return tex;
+    }
+
+    async function showWelcomePassport(passport) {
+      if (!passport) return;
+      mode = 'WELCOME';
+      selectedCard = null;
+      restaurarCapaProyeccionBase();
+      pausarTodosLosVideos();
+
+      targetDimOpacity = 0.72;
+      dimDomeMesh.visible = true;
+      blackoutSphere360.visible = false;
+      sphere360Mesh.visible = false;
+      completionBanner.visible = false;
+      reset3dBtn.visible = false;
+      detailButtons.forEach(btn => { btn.visible = false; });
+
+      cards.forEach(c => {
+        c.userData.targetScale = 0.001;
+      });
+
+      const tex = await buildWelcomePassportTexture(passport);
+      if (welcomePassportMesh.material.map) {
+        welcomePassportMesh.material.map.dispose();
+      }
+      welcomePassportMesh.material.map = tex;
+      welcomePassportMesh.material.needsUpdate = true;
+      welcomePassportGroup.visible = true;
+
+      playSciFiTone('success');
+      document.getElementById('status-pill').textContent =
+        `Bienvenido/a ${passport.name || ''} (${passport.docId || ''}) · Listo para iniciar`;
+      publishVisorState();
+    }
+
+    function startMainHubFromWelcome() {
+      welcomePassportGroup.visible = false;
+      returnToHub();
     }
 
     function getSnapshotState() {
@@ -750,9 +963,6 @@
       } catch (e) {}
     }
 
-    // =========================================================================
-    // ENLACE INALÁMBRICO CON OPERADOR VÍA MQTT WEBSOCKETS (FUNCIONA EN XR)
-    // =========================================================================
     function initOperatorMqttBridge() {
       const statusBadge = document.getElementById('peer-status-text');
       if (typeof mqtt === 'undefined') {
@@ -786,7 +996,18 @@
         try { msg = JSON.parse(payload.toString()); } catch (e) { return; }
         if (!msg || !msg.action) return;
 
-        if (msg.action === 'OPEN_DESTINO' && msg.destinoId) {
+        if (msg.action === 'SHOW_WELCOME_PASSPORT' && msg.passport) {
+          if (!xrSession && document.getElementById('xr-overlay').style.display !== 'flex') {
+            startDesktopPreview();
+          }
+          showWelcomePassport(msg.passport);
+        } else if (msg.action === 'START_MAIN_HUB') {
+          if (!xrSession && document.getElementById('xr-overlay').style.display !== 'flex') {
+            startDesktopPreview();
+          }
+          startMainHubFromWelcome();
+        } else if (msg.action === 'OPEN_DESTINO' && msg.destinoId) {
+          welcomePassportGroup.visible = false;
           const targetCard = cards.find(c => c.userData.destino.id === msg.destinoId);
           if (targetCard) {
             if (!xrSession && document.getElementById('xr-overlay').style.display !== 'flex') {
@@ -801,10 +1022,11 @@
         } else if (msg.action === 'PAUSE_VIDEO') {
           setPlayStateActual(false);
         } else if (msg.action === 'RETURN_HUB') {
+          welcomePassportGroup.visible = false;
           if (!xrSession && document.getElementById('xr-overlay').style.display !== 'flex') {
             startDesktopPreview();
           }
-          if (mode === 'DETAIL') returnToHub();
+          returnToHub();
         } else if (msg.action === 'CHECKIN_CURRENT') {
           if (mode === 'DETAIL' && selectedCard) {
             handleDetailButton('CHECKIN');
@@ -852,9 +1074,6 @@
       setTimeout(publishVisorState, 80);
     }
 
-    // =========================================================================
-    // CAPA NATIVA EQUIRECTANGULAR WEBXR (EVITA SALTOS EN VIDEO 360°)
-    // =========================================================================
     function restaurarCapaProyeccionBase() {
       usingNativeEquirect = false;
       activeNativeEquirectLayer = null;
@@ -881,14 +1100,12 @@
           lowerVerticalAngle: -Math.PI / 2
         });
 
-        // Centra el frente del 360° frente al espectador
         const halfAngle = (-90 * Math.PI / 180) / 2;
         layer.transform = new XRRigidTransform(
           { x: 0, y: 0, z: 0 },
           { x: 0, y: Math.sin(halfAngle), z: 0, w: Math.cos(halfAngle) }
         );
 
-        // La capa equirectangular va detrás y los botones 3D quedan encima
         xrSession.updateRenderState({
           layers: [layer, baseProjectionLayer]
         });
@@ -902,9 +1119,6 @@
       }
     }
 
-    // =========================================================================
-    // 1. CARGA NATIVA SIN AUTO-REPRODUCCIÓN AL CARGAR
-    // =========================================================================
     function configureVideoTexture(videoEl) {
       const tex = new THREE.VideoTexture(videoEl);
       tex.colorSpace = THREE.SRGBColorSpace;
@@ -971,9 +1185,6 @@
       });
     }
 
-    // =========================================================================
-    // 2. TEXTURAS DE INTERFAZ Y PLACEHOLDER HOLOGRÁFICO
-    // =========================================================================
     function buildPlaceholderTexture(destino) {
       const canvas = document.createElement('canvas');
       canvas.width = 640;
@@ -1096,9 +1307,6 @@
       return tex;
     }
 
-    // =========================================================================
-    // 3. CONSTRUCCIÓN DE PORTALES 3D Y BANNER DE CIERRE + RESET 3D
-    // =========================================================================
     function createHologramPortal(destino, index, videoEl) {
       const group = new THREE.Group();
 
@@ -1275,14 +1483,12 @@
       holoRoot.add(reset3dBtn);
     }
 
-    // =========================================================================
-    // 4. REINICIO COMPLETO DE PASAPORTE (CONSERVANDO LOS VIDEOS PAUSADOS)
-    // =========================================================================
     function resetPassport() {
       playSciFiTone('close');
       restaurarCapaProyeccionBase();
       mode = 'HUB';
       selectedCard = null;
+      welcomePassportGroup.visible = false;
       targetDimOpacity = 0;
       dimDomeMesh.visible = false;
       blackoutSphere360.visible = false;
@@ -1313,9 +1519,6 @@
       publishVisorState();
     }
 
-    // =========================================================================
-    // 5. RASTREO DE MANOS Y CONTROLES DE ESCRITORIO
-    // =========================================================================
     function setupHands() {
       for (let i = 0; i < 2; i++) {
         const controller = renderer.xr.getController(i);
@@ -1359,6 +1562,17 @@
     }
 
     function processRayHits(raycaster, now) {
+      if (mode === 'WELCOME') {
+        if (welcomePassportGroup.visible) {
+          const startHits = raycaster.intersectObject(welcomeStartBtnMesh);
+          if (startHits.length > 0) {
+            lastInteractionTime = now;
+            startMainHubFromWelcome();
+          }
+        }
+        return;
+      }
+
       if (mode === 'HUB') {
         if (reset3dBtn.visible) {
           const resetHits = raycaster.intersectObject(reset3dBtn);
@@ -1394,7 +1608,15 @@
 
           if (now - lastInteractionTime < 750) continue;
 
-          if (mode === 'HUB') {
+          if (mode === 'WELCOME' && welcomePassportGroup.visible) {
+            const btnWorldPos = new THREE.Vector3();
+            welcomeStartBtnMesh.getWorldPosition(btnWorldPos);
+            if (indexJoint.position.distanceTo(btnWorldPos) < 0.16) {
+              lastInteractionTime = now;
+              startMainHubFromWelcome();
+              return;
+            }
+          } else if (mode === 'HUB') {
             if (reset3dBtn.visible) {
               const resetPos = new THREE.Vector3();
               reset3dBtn.getWorldPosition(resetPos);
@@ -1469,13 +1691,9 @@
       publishVisorState();
     }
 
-    // =========================================================================
-    // 6. NAVEGACIÓN ENTRE HUB Y DESTINO (CAPA NATIVA 360° SIN SALTOS)
-    // =========================================================================
     function activarEscena360(card) {
       const videoEl = card.userData.video;
 
-      // 1. Intenta capa equirectangular nativa WebXR (cero saltos de textura en Quest 3)
       if (card.userData.hasVideo && xrSession) {
         const okNativo = activarCapaNativa360EnXR(videoEl);
         if (okNativo) {
@@ -1485,7 +1703,6 @@
         }
       }
 
-      // 2. Respaldo en esfera Three.js (para Vista Previa en PC o si no hay XRMediaBinding)
       restaurarCapaProyeccionBase();
       if (card.userData.hasVideo) {
         if (!card.userData.videoTexture) {
@@ -1506,13 +1723,13 @@
     function enterDestination(card) {
       mode = 'DETAIL';
       selectedCard = card;
+      welcomePassportGroup.visible = false;
       completionBanner.visible = false;
       reset3dBtn.visible = false;
       playSciFiTone('open');
 
       const es360 = Boolean(card.userData.destino.es360);
 
-      // Pausa primero los otros videos para liberar decodificación de hardware
       cards.forEach(c => {
         if (c !== card) {
           c.userData.targetScale = 0.001;
@@ -1580,6 +1797,7 @@
     function returnToHub() {
       mode = 'HUB';
       restaurarCapaProyeccionBase();
+      welcomePassportGroup.visible = false;
       targetDimOpacity = 0;
       blackoutSphere360.visible = false;
       sphere360Mesh.visible = false;
@@ -1696,7 +1914,6 @@
       renderer.xr.setReferenceSpaceType('local-floor');
       await renderer.xr.setSession(session);
 
-      // Guarda la capa base de Three.js y crea el binding de capas nativas WebXR para 360° sin saltos
       baseProjectionLayer = session.renderState.baseLayer || (session.renderState.layers && session.renderState.layers[0]) || null;
       if (typeof XRMediaBinding !== 'undefined') {
         try {
