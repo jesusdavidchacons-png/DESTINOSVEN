@@ -161,6 +161,22 @@
       }
     }
 
+    :fullscreen .app-viewport,
+    :-webkit-full-screen .app-viewport {
+      padding: 0;
+      width: 100vw;
+      height: 100dvh;
+    }
+
+    :fullscreen .app-shell,
+    :-webkit-full-screen .app-shell {
+      width: 100%;
+      max-width: 100%;
+      height: 100dvh;
+      max-height: 100dvh;
+      border-radius: 0;
+    }
+
     .earth-top-bar {
       background: linear-gradient(90deg, #1B4332 0%, #2D6A4F 35%, #A47148 70%, #5C4033 100%);
     }
@@ -279,7 +295,7 @@
 
       <div class="earth-top-bar h-1.5 w-full shrink-0"></div>
 
-      <header id="app-header" class="px-3.5 pt-3 pb-2.5 bg-[#F5F0E6]/95 backdrop-blur-md border-b border-tierra-clay/25 flex items-center justify-between shrink-0 z-20">
+      <header id="app-header" class="px-3 pt-3 pb-2.5 bg-[#F5F0E6]/95 backdrop-blur-md border-b border-tierra-clay/25 flex items-center justify-between shrink-0 z-20">
         <button onclick="goHome()" class="flex items-center gap-2 text-left group focus:outline-none">
           <img
             src="marcapais.png"
@@ -294,27 +310,31 @@
           </div>
         </button>
 
-        <div class="flex items-center gap-1.5">
+        <div class="flex items-center gap-1">
           <div id="score-pill" class="bg-verde-mint border border-verde-leaf/35 px-2 py-1 rounded-full flex items-center gap-1 shadow-xs transition-transform">
             <i data-lucide="sparkles" class="w-3 h-3 text-verde-forest fill-verde-leaf"></i>
             <span id="header-score" class="font-display font-bold text-[11px] text-verde-deep">0 pts</span>
           </div>
 
-          <button onclick="openPassport()" title="Mi Pasaporte" class="relative w-8 h-8 rounded-full bg-tierra-linen hover:bg-tierra-clay/30 text-tierra-cacao flex items-center justify-center transition-transform active:scale-90">
-            <i data-lucide="award" class="w-4 h-4"></i>
+          <button onclick="openPassport()" title="Mi Pasaporte" class="relative w-7 h-7 rounded-full bg-tierra-linen hover:bg-tierra-clay/30 text-tierra-cacao flex items-center justify-center transition-transform active:scale-90">
+            <i data-lucide="award" class="w-3.5 h-3.5"></i>
             <span id="badge-count" class="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-tierra-cacao text-white text-[9px] font-bold flex items-center justify-center">0</span>
           </button>
 
-          <button onclick="showScreen('raffle')" title="Plataforma Interna de Sorteo" class="w-8 h-8 rounded-full bg-tierra-cacao hover:bg-tierra-dark text-white flex items-center justify-center transition-transform active:scale-90">
-            <i data-lucide="dices" class="w-4 h-4"></i>
+          <button onclick="showScreen('raffle')" title="Plataforma Interna de Sorteo" class="w-7 h-7 rounded-full bg-tierra-cacao hover:bg-tierra-dark text-white flex items-center justify-center transition-transform active:scale-90">
+            <i data-lucide="dices" class="w-3.5 h-3.5"></i>
           </button>
 
-          <button onclick="openPhoneHandoff()" title="QR Grande para Continuar en Teléfono" class="w-8 h-8 rounded-full bg-verde-mint hover:bg-verde-moss/30 text-verde-deep flex items-center justify-center transition-transform active:scale-90">
-            <i data-lucide="qr-code" class="w-4 h-4"></i>
+          <button onclick="openPhoneHandoff()" title="QR Grande para Continuar en Teléfono" class="w-7 h-7 rounded-full bg-verde-mint hover:bg-verde-moss/30 text-verde-deep flex items-center justify-center transition-transform active:scale-90">
+            <i data-lucide="qr-code" class="w-3.5 h-3.5"></i>
           </button>
 
-          <button onclick="toggleSound()" id="sound-btn" title="Sonido" class="w-8 h-8 rounded-full bg-tierra-linen hover:bg-tierra-clay/30 text-tierra-cacao flex items-center justify-center transition-transform active:scale-90">
-            <i data-lucide="volume-2" class="w-4 h-4"></i>
+          <button onclick="toggleAppFullscreen()" id="fullscreen-btn" title="Pantalla Completa (Ocultar Navegador)" class="w-7 h-7 rounded-full bg-verde-forest hover:bg-verde-deep text-white flex items-center justify-center transition-transform active:scale-90">
+            <i id="fullscreen-icon" data-lucide="maximize-2" class="w-3.5 h-3.5"></i>
+          </button>
+
+          <button onclick="toggleSound()" id="sound-btn" title="Sonido" class="w-7 h-7 rounded-full bg-tierra-linen hover:bg-tierra-clay/30 text-tierra-cacao flex items-center justify-center transition-transform active:scale-90">
+            <i data-lucide="volume-2" class="w-3.5 h-3.5"></i>
           </button>
         </div>
       </header>
@@ -1049,6 +1069,21 @@
 
       </div>
 
+      <!-- AVISO PANTALLA COMPLETA EN IOS / NAVEGADORES RESTRINGIDOS -->
+      <div id="fullscreen-tip-toast" class="hidden absolute bottom-4 left-4 right-4 z-50 bg-verde-deep text-white p-3.5 rounded-2xl shadow-2xl border border-verde-mint/30 text-xs">
+        <div class="flex items-start justify-between gap-2">
+          <div>
+            <p class="font-display font-bold text-sm text-verde-mint mb-0.5">Modo sin barra del navegador</p>
+            <p class="text-[11px] leading-snug text-white/95">
+              En iPhone/Safari, toca el botón <strong>Compartir</strong> y elige <strong>"Agregar a pantalla de inicio"</strong> para abrirla sin barra de búsqueda. En Android/PC, ya se solicitó pantalla completa.
+            </p>
+          </div>
+          <button type="button" onclick="document.getElementById('fullscreen-tip-toast').classList.add('hidden')" class="w-7 h-7 rounded-full bg-white/15 flex items-center justify-center shrink-0">
+            <i data-lucide="x" class="w-3.5 h-3.5"></i>
+          </button>
+        </div>
+      </div>
+
       <!-- MODAL PASAPORTE DE SELLOS -->
       <div id="passport-modal" class="hidden absolute inset-0 bg-black/60 backdrop-blur-xs z-50 flex items-end sm:items-center justify-center p-4">
         <div class="bg-[#F5F0E6] w-full rounded-3xl p-5 shadow-2xl border border-tierra-clay/30">
@@ -1341,6 +1376,56 @@
 
     let currentBoothStream = null;
 
+    function isInFullscreenMode() {
+      return Boolean(
+        document.fullscreenElement ||
+        document.webkitFullscreenElement ||
+        window.navigator.standalone === true ||
+        window.matchMedia('(display-mode: fullscreen)').matches ||
+        window.matchMedia('(display-mode: standalone)').matches
+      );
+    }
+
+    function updateFullscreenIcon() {
+      const icon = document.getElementById('fullscreen-icon');
+      if (!icon) return;
+      icon.setAttribute('data-lucide', isInFullscreenMode() ? 'minimize-2' : 'maximize-2');
+      lucide.createIcons();
+    }
+
+    async function toggleAppFullscreen() {
+      AudioEngine.click();
+      const docEl = document.documentElement;
+      const reqFs = docEl.requestFullscreen || docEl.webkitRequestFullscreen || docEl.msRequestFullscreen;
+      const exitFs = document.exitFullscreen || document.webkitExitFullscreen || document.msExitFullscreen;
+
+      if (document.fullscreenElement || document.webkitFullscreenElement) {
+        try {
+          await exitFs.call(document);
+        } catch (e) {}
+        updateFullscreenIcon();
+        return;
+      }
+
+      if (reqFs) {
+        try {
+          await reqFs.call(docEl);
+          updateFullscreenIcon();
+          return;
+        } catch (e) {}
+      }
+
+      const toast = document.getElementById('fullscreen-tip-toast');
+      if (toast) {
+        toast.classList.remove('hidden');
+        lucide.createIcons();
+        setTimeout(() => toast.classList.add('hidden'), 6500);
+      }
+    }
+
+    document.addEventListener('fullscreenchange', updateFullscreenIcon);
+    document.addEventListener('webkitfullscreenchange', updateFullscreenIcon);
+
     function getTodayKey() {
       const d = new Date();
       return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -1458,7 +1543,6 @@
         if (data.mode) state.selectedMode = data.mode;
 
         if (data.photoUrl) {
-          // Fuerza ruta /poster/:id del Worker con CORS habilitado incluso en sesiones previas
           const safePhotoUrl = `${WORKER_URL}/poster/${encodeURIComponent(sessionId)}`;
           state.generatedPosterDataUrl = safePhotoUrl;
           state.capturedDataUrl = safePhotoUrl;
@@ -1526,7 +1610,7 @@
     function toggleSound() {
       state.soundEnabled = !state.soundEnabled;
       const btn = document.getElementById('sound-btn');
-      btn.innerHTML = `<i data-lucide="${state.soundEnabled ? 'volume-2' : 'volume-x'}" class="w-4 h-4"></i>`;
+      btn.innerHTML = `<i data-lucide="${state.soundEnabled ? 'volume-2' : 'volume-x'}" class="w-3.5 h-3.5"></i>`;
       lucide.createIcons();
       if (state.soundEnabled) AudioEngine.click();
     }
@@ -3011,6 +3095,27 @@
       document.getElementById('passport-modal').classList.add('hidden');
     }
 
+    function resetBoothExperience() {
+      stopBoothStream();
+      stopPubliVideoOverlay();
+
+      state.capturedDataUrl = null;
+      state.generatedPosterDataUrl = null;
+      state.aiJobDone = false;
+      state.aiJobError = null;
+      state.publiEnded = false;
+
+      const fileInput = document.querySelector('#screen-photobooth input[type="file"]');
+      if (fileInput) fileInput.value = '';
+
+      boothResultImg.removeAttribute('src');
+      boothResultImg.classList.add('hidden');
+      boothVideo.classList.add('hidden');
+      boothPlaceholder.classList.remove('hidden');
+      boothHeading.textContent = 'Elige tu encuadre y destino';
+      setBoothStep('booth-ui-start');
+    }
+
     function resetFullSession() {
       clearInterval(state.timerInterval);
       stopBoothStream();
@@ -3040,6 +3145,7 @@
       document.getElementById('prize-form')?.reset();
       document.getElementById('reg-duplicate-error')?.classList.add('hidden');
       document.getElementById('phone-photo-card')?.classList.add('hidden');
+      boothResultImg.removeAttribute('src');
       boothResultImg.classList.add('hidden');
       boothVideo.classList.add('hidden');
       boothPlaceholder.classList.remove('hidden');
@@ -3061,6 +3167,7 @@
     updateHomeButtons();
     renderRafflePoolSummary();
     restoreSessionFromQuery();
+    updateFullscreenIcon();
     lucide.createIcons();
   </script>
 </body>
