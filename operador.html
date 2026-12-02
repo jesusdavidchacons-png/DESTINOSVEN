@@ -24,6 +24,14 @@
     }
     h1 { margin: 0 0 6px; font-size: 1.3rem; color: #00f0ff; }
     .sub { margin: 0 0 14px; color: #93b4c8; font-size: 0.85rem; }
+    .top-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
     .status {
       display: inline-block;
       padding: 6px 12px;
@@ -32,7 +40,6 @@
       font-weight: 800;
       background: rgba(255, 190, 11, 0.16);
       color: #ffbe0b;
-      margin-bottom: 16px;
     }
     .status.ok {
       background: rgba(0, 255, 157, 0.16);
@@ -55,7 +62,7 @@
       cursor: pointer;
     }
     button:hover { background: rgba(0, 240, 255, 0.18); }
-    button.yt { border-color: rgba(255, 78, 69, 0.5); color: #ffb4b0; }
+    button.yt { border-color: rgba(56, 189, 248, 0.5); color: #bae6fd; }
     button.warn { border-color: rgba(255, 190, 11, 0.5); color: #ffbe0b; }
     #log {
       font-size: 0.8rem;
@@ -70,16 +77,20 @@
 <body>
   <div class="box">
     <h1>Asistencia Remota — Destinos Ven</h1>
-    <p class="sub">Visor: <strong>barbarie-destinos-ven-quest3-01</strong></p>
-    <div id="status" class="status">Conectando con el visor...</div>
+    <p class="sub">Visor objetivo: <strong>barbarie-destinos-ven-quest3-01</strong></p>
+
+    <div class="top-row">
+      <div id="status" class="status">Iniciando PeerJS...</div>
+      <button type="button" onclick="forceReconnect()">↻ Reconectar ahora</button>
+    </div>
 
     <div class="grid">
       <button onclick="send({ action: 'OPEN_DESTINO', destinoId: 'tachira' })">Abrir Táchira</button>
       <button onclick="send({ action: 'OPEN_DESTINO', destinoId: 'aragua' })">Abrir Aragua</button>
       <button onclick="send({ action: 'OPEN_DESTINO', destinoId: 'lara' })">Abrir Lara</button>
       <button onclick="send({ action: 'OPEN_DESTINO', destinoId: 'coloniatovar' })">Colonia Tovar 360°</button>
-      <button class="yt" onclick="send({ action: 'OPEN_YOUTUBE' })">Salto Ángel 360° (YT)</button>
-      <button class="yt" onclick="send({ action: 'CLOSE_YOUTUBE' })">✕ Salir de YouTube</button>
+      <button class="yt" onclick="send({ action: 'OPEN_YOUTUBE' })">Hub Salto Ángel 360°</button>
+      <button class="yt" onclick="send({ action: 'CLOSE_YOUTUBE' })">✕ Salir de Salto Ángel</button>
     </div>
 
     <div class="grid">
@@ -89,41 +100,111 @@
       <button class="warn" onclick="send({ action: 'RESET_PASSPORT' })">↻ Reiniciar Pasaporte</button>
     </div>
 
-    <div id="log">Esperando conexión...</div>
+    <div id="log">Esperando inicialización de PeerJS...</div>
   </div>
 
   <script>
     const TARGET_ID = 'barbarie-destinos-ven-quest3-01';
     const statusEl = document.getElementById('status');
     const logEl = document.getElementById('log');
-    const peer = new Peer();
-    let conn = null;
 
-    function connectVisor() {
-      conn = peer.connect(TARGET_ID, { reliable: true });
-      conn.on('open', () => {
-        statusEl.textContent = 'Conectado al visor';
-        statusEl.className = 'status ok';
-        logEl.textContent = 'Enlazado con ' + TARGET_ID;
+    let peer = null;
+    let conn = null;
+    let retryTimer = null;
+
+    function createPeerInstance() {
+      if (typeof Peer === 'undefined') {
+        statusEl.textContent = 'Error: PeerJS no cargó';
+        logEl.textContent = 'Revisa la conexión a internet para cargar peerjs.min.js';
+        return;
+      }
+
+      if (peer && !peer.destroyed) {
+        try { peer.destroy(); } catch (e) {}
+      }
+
+      statusEl.textContent = 'Registrando operador...';
+      peer = new Peer({ debug: 0 });
+
+      peer.on('open', (myId) => {
+        logEl.textContent = `Operador listo (${myId.slice(0, 8)}...). Enlazando con ${TARGET_ID}...`;
+        connectVisor();
       });
-      conn.on('close', () => {
-        statusEl.textContent = 'Reconectando...';
+
+      peer.on('error', (err) => {
+        statusEl.textContent = 'Sin enlace con visor';
         statusEl.className = 'status';
-        setTimeout(connectVisor, 2000);
+        logEl.textContent = `Aviso PeerJS (${err.type || 'error'}): asegúrate de que el visor esté abierto.`;
+        scheduleRetry();
       });
     }
 
-    peer.on('open', connectVisor);
+    function connectVisor() {
+      if (!peer || peer.destroyed || peer.disconnected) return;
+      clearTimeout(retryTimer);
+
+      try {
+        if (conn) {
+          conn.close();
+          conn = null;
+        }
+        conn = peer.connect(TARGET_ID, { reliable: true });
+
+        conn.on('open', () => {
+          clearTimeout(retryTimer);
+          statusEl.textContent = 'Conectado al visor';
+          statusEl.className = 'status ok';
+          logEl.textContent = 'Enlace activo con ' + TARGET_ID;
+        });
+
+        conn.on('data', (d) => {
+          if (d && d.type === 'HELLO') {
+            statusEl.textContent = 'Conectado al visor';
+            statusEl.className = 'status ok';
+          }
+        });
+
+        conn.on('close', () => {
+          statusEl.textContent = 'Reconectando...';
+          statusEl.className = 'status';
+          scheduleRetry();
+        });
+
+        conn.on('error', () => {
+          statusEl.textContent = 'Reintentando enlace...';
+          statusEl.className = 'status';
+          scheduleRetry();
+        });
+      } catch (e) {
+        scheduleRetry();
+      }
+    }
+
+    function scheduleRetry() {
+      clearTimeout(retryTimer);
+      retryTimer = setTimeout(() => {
+        if (!conn || !conn.open) {
+          connectVisor();
+        }
+      }, 2500);
+    }
+
+    function forceReconnect() {
+      logEl.textContent = 'Forzando reconexión con ' + TARGET_ID + '...';
+      createPeerInstance();
+    }
 
     function send(payload) {
       if (!conn || !conn.open) {
-        logEl.textContent = 'Sin conexión aún. Reintentando...';
+        logEl.textContent = 'Aún no hay conexión abierta con el visor. Reintentando...';
         connectVisor();
         return;
       }
       conn.send(payload);
       logEl.textContent = 'Enviado: ' + JSON.stringify(payload);
     }
+
+    createPeerInstance();
   </script>
 </body>
 </html>
