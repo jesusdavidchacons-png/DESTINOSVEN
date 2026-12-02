@@ -22,11 +22,11 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      justify-content: center;
+      justify-content: flex-start;
       text-align: center;
       padding: 20px;
       background:
-        radial-gradient(circle at 50% 30%, rgba(0, 240, 255, 0.14) 0%, rgba(3, 7, 12, 0.97) 68%),
+        radial-gradient(circle at 50% 25%, rgba(0, 240, 255, 0.14) 0%, rgba(3, 7, 12, 0.97) 68%),
         linear-gradient(180deg, #040b14 0%, #020509 100%);
       z-index: 10;
       overflow-y: auto;
@@ -41,7 +41,7 @@
 
     #landing::before {
       content: "";
-      position: absolute;
+      position: fixed;
       inset: 0;
       background-image:
         linear-gradient(rgba(0, 240, 255, 0.04) 1px, transparent 1px),
@@ -59,55 +59,63 @@
       border: 1px solid rgba(0, 240, 255, 0.4);
       padding: 6px 14px;
       border-radius: 999px;
-      margin-bottom: 10px;
+      margin: 8px 0 10px;
       background: rgba(0, 240, 255, 0.08);
+      z-index: 2;
     }
 
     h1 {
       margin: 0 0 6px;
-      font-size: clamp(28px, 5vw, 46px);
+      font-size: clamp(26px, 4.5vw, 42px);
       letter-spacing: 3px;
       font-weight: 900;
       background: linear-gradient(90deg, #ffffff 0%, #00f0ff 50%, #00ff9d 100%);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
+      z-index: 2;
     }
 
     p.subtitle {
-      max-width: 680px;
+      max-width: 760px;
       color: #93b4c8;
       font-size: 13px;
       line-height: 1.45;
-      margin: 0 0 18px;
+      margin: 0 0 16px;
+      z-index: 2;
+    }
+
+    .section-tag {
+      width: 100%;
+      max-width: 1180px;
+      text-align: left;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: #7dd3fc;
+      margin: 6px 0 8px;
+      z-index: 2;
     }
 
     .upload-grid {
       display: grid;
-      grid-template-columns: repeat(5, minmax(170px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
       gap: 12px;
       max-width: 1180px;
       width: 100%;
-      margin-bottom: 18px;
+      margin-bottom: 16px;
       z-index: 2;
-    }
-
-    @media (max-width: 1020px) {
-      .upload-grid { grid-template-columns: repeat(2, minmax(200px, 1fr)); max-width: 680px; }
-    }
-
-    @media (max-width: 540px) {
-      .upload-grid { grid-template-columns: 1fr; max-width: 380px; }
     }
 
     .upload-card {
       background: rgba(7, 19, 32, 0.88);
       border: 1px solid rgba(255, 255, 255, 0.14);
       border-radius: 16px;
-      padding: 14px;
+      padding: 12px;
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 8px;
+      gap: 7px;
       backdrop-filter: blur(10px);
       transition: border-color 0.2s ease, box-shadow 0.2s ease;
     }
@@ -117,26 +125,21 @@
       background: linear-gradient(160deg, rgba(16, 14, 38, 0.92), rgba(7, 19, 32, 0.92));
     }
 
-    .upload-card.is-yt-card {
-      border-color: rgba(56, 189, 248, 0.5);
-      background: linear-gradient(160deg, rgba(8, 28, 44, 0.92), rgba(7, 19, 32, 0.92));
-    }
-
     .upload-card.ready {
       border-color: rgba(0, 255, 157, 0.65);
-      box-shadow: 0 0 22px rgba(0, 255, 157, 0.14);
+      box-shadow: 0 0 20px rgba(0, 255, 157, 0.14);
     }
 
     .state-name {
-      font-size: 14px;
+      font-size: 13px;
       font-weight: 800;
-      letter-spacing: 1.2px;
+      letter-spacing: 1px;
     }
 
     .mode-pill {
       font-size: 10px;
       font-family: monospace;
-      letter-spacing: 1px;
+      letter-spacing: 0.8px;
       padding: 2px 8px;
       border-radius: 999px;
       background: rgba(0, 240, 255, 0.12);
@@ -196,10 +199,10 @@
     .btn-upload-label {
       display: block;
       width: 100%;
-      padding: 10px 12px;
+      padding: 9px 10px;
       font-size: 11px;
       font-weight: 800;
-      letter-spacing: 1px;
+      letter-spacing: 0.8px;
       text-transform: uppercase;
       border-radius: 999px;
       background: rgba(255, 255, 255, 0.12);
@@ -216,7 +219,7 @@
     }
 
     .file-status {
-      font-size: 11px;
+      font-size: 10.5px;
       font-family: monospace;
       color: #8ba8bc;
       background: rgba(0, 0, 0, 0.4);
@@ -237,17 +240,22 @@
       flex-wrap: wrap;
       justify-content: center;
       z-index: 2;
-      margin-bottom: 10px;
+      margin: 8px 0;
     }
 
     .peer-badge {
-      font-size: 11px;
+      font-size: 11.5px;
       font-family: monospace;
       color: #7dd3fc;
+      background: rgba(7, 19, 32, 0.85);
+      border: 1px solid rgba(0, 240, 255, 0.25);
+      padding: 6px 14px;
+      border-radius: 999px;
       z-index: 2;
+      margin-bottom: 12px;
     }
 
-    button, a.btn-link {
+    button {
       border: none;
       padding: 13px 22px;
       font-size: 12px;
@@ -257,13 +265,12 @@
       border-radius: 999px;
       cursor: pointer;
       transition: transform 0.15s ease;
-      text-decoration: none;
       display: inline-flex;
       align-items: center;
       justify-content: center;
     }
 
-    button:active, a.btn-link:active { transform: scale(0.96); }
+    button:active { transform: scale(0.96); }
 
     .btn-primary {
       background: linear-gradient(135deg, #00f0ff 0%, #00ff9d 100%);
@@ -275,12 +282,6 @@
       background: rgba(0, 240, 255, 0.12);
       color: #00f0ff;
       border: 1px solid rgba(0, 240, 255, 0.4);
-    }
-
-    .btn-yt {
-      background: rgba(56, 189, 248, 0.16);
-      color: #bae6fd;
-      border: 1px solid rgba(56, 189, 248, 0.5);
     }
 
     .btn-reset {
@@ -316,54 +317,9 @@
       margin-right: 4px;
     }
 
-    #recenter-btn, #reset-hud-btn, #yt-hud-btn, #exit-preview-btn {
+    #recenter-btn, #reset-hud-btn, #exit-preview-btn {
       padding: 8px 12px;
       font-size: 11px;
-    }
-
-    /* HUB SALTO ÁNGEL 360° CON ACCESO DIRECTO Y SALIDA RÁPIDA */
-    #salto-angel-hub {
-      display: none;
-      position: fixed;
-      inset: 0;
-      z-index: 60;
-      background:
-        radial-gradient(circle at 50% 25%, rgba(56, 189, 248, 0.18), rgba(2, 6, 12, 0.97) 70%);
-      flex-direction: column;
-      padding: 16px;
-      gap: 12px;
-    }
-    #salto-angel-hub.open {
-      display: flex;
-    }
-    .sa-header {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      background: rgba(10, 22, 36, 0.95);
-      border: 1px solid rgba(56, 189, 248, 0.35);
-      border-radius: 14px;
-      padding: 10px 16px;
-    }
-    .sa-title {
-      font-size: 13px;
-      font-weight: 800;
-      color: #e6f7ff;
-    }
-    .sa-actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      align-items: center;
-    }
-    #yt-player-frame {
-      flex: 1;
-      width: 100%;
-      border: 0;
-      border-radius: 14px;
-      background: #000;
     }
   </style>
 
@@ -379,22 +335,23 @@
 
   <!-- PANTALLA DE INICIO -->
   <div id="landing">
-    <div class="badge">Portal Espacial · Meta Quest 3</div>
+    <div id="visor-badge" class="badge">Portal Espacial · Meta Quest 3 · Visor 01</div>
     <h1>DESTINOS VEN</h1>
     <p class="subtitle">
-      Los videos cargados permanecen en pausa hasta que elijas un destino o lo abra el operador.
+      Carga los videos en este visor (2D cine con fondo 78% oscurecido y experiencias 360° inmersivas). El operador puede lanzar cualquier destino al instante sin que el usuario tenga que buscar clics.
     </p>
 
+    <div class="section-tag">Videos 2D · Cine Envolvente (Fondo 78% Oscurecido)</div>
     <div class="upload-grid">
       <div class="upload-card" id="card-box-tachira">
         <div class="state-name" style="color: #00ff9d;">TÁCHIRA</div>
-        <span class="mode-pill">CINE 2D ENVOLVENTE</span>
+        <span class="mode-pill">CINE 2D</span>
         <div class="preview-box">
           <video id="video-tachira" muted loop playsinline preload="metadata"></video>
           <div class="preview-placeholder" id="ph-tachira">SIN SEÑAL</div>
         </div>
         <label class="btn-upload-label" for="input-tachira">
-          Cargar Video Táchira
+          Cargar Táchira
           <input type="file" id="input-tachira" class="native-file-input" />
         </label>
         <div class="file-status" id="status-tachira">Listo para cargar</div>
@@ -402,13 +359,13 @@
 
       <div class="upload-card" id="card-box-aragua">
         <div class="state-name" style="color: #00f0ff;">ARAGUA</div>
-        <span class="mode-pill">CINE 2D ENVOLVENTE</span>
+        <span class="mode-pill">CINE 2D</span>
         <div class="preview-box">
           <video id="video-aragua" muted loop playsinline preload="metadata"></video>
           <div class="preview-placeholder" id="ph-aragua">SIN SEÑAL</div>
         </div>
         <label class="btn-upload-label" for="input-aragua">
-          Cargar Video Aragua
+          Cargar Aragua
           <input type="file" id="input-aragua" class="native-file-input" />
         </label>
         <div class="file-status" id="status-aragua">Listo para cargar</div>
@@ -416,50 +373,95 @@
 
       <div class="upload-card" id="card-box-lara">
         <div class="state-name" style="color: #ffbe0b;">LARA</div>
-        <span class="mode-pill">CINE 2D ENVOLVENTE</span>
+        <span class="mode-pill">CINE 2D</span>
         <div class="preview-box">
           <video id="video-lara" muted loop playsinline preload="metadata"></video>
           <div class="preview-placeholder" id="ph-lara">SIN SEÑAL</div>
         </div>
         <label class="btn-upload-label" for="input-lara">
-          Cargar Video Lara
+          Cargar Lara
           <input type="file" id="input-lara" class="native-file-input" />
         </label>
         <div class="file-status" id="status-lara">Listo para cargar</div>
       </div>
+    </div>
+
+    <div class="section-tag">Experiencias 360° · Inmersión Total Sin Passthrough</div>
+    <div class="upload-grid">
+      <div class="upload-card is-360-card" id="card-box-saltoangel360">
+        <div class="state-name" style="color: #38bdf8;">SALTO ÁNGEL 360°</div>
+        <span class="mode-pill pill-360">360° AÉREO</span>
+        <div class="preview-box">
+          <video id="video-saltoangel360" muted loop playsinline preload="metadata"></video>
+          <div class="preview-placeholder" id="ph-saltoangel360">SIN SEÑAL 360°</div>
+        </div>
+        <label class="btn-upload-label" for="input-saltoangel360">
+          Cargar Salto Ángel 360°
+          <input type="file" id="input-saltoangel360" class="native-file-input" />
+        </label>
+        <div class="file-status" id="status-saltoangel360">Listo para cargar</div>
+      </div>
+
+      <div class="upload-card is-360-card" id="card-box-barquisimeto360">
+        <div class="state-name" style="color: #f472b6;">MONUMENTOS BARQUISIMETO 360°</div>
+        <span class="mode-pill pill-360">360° CULTURAL</span>
+        <div class="preview-box">
+          <video id="video-barquisimeto360" muted loop playsinline preload="metadata"></video>
+          <div class="preview-placeholder" id="ph-barquisimeto360">SIN SEÑAL 360°</div>
+        </div>
+        <label class="btn-upload-label" for="input-barquisimeto360">
+          Cargar Barquisimeto 360°
+          <input type="file" id="input-barquisimeto360" class="native-file-input" />
+        </label>
+        <div class="file-status" id="status-barquisimeto360">Listo para cargar</div>
+      </div>
+
+      <div class="upload-card is-360-card" id="card-box-morros360">
+        <div class="state-name" style="color: #fbbf24;">SAN JUAN DE LOS MORROS 360°</div>
+        <span class="mode-pill pill-360">360° GEOLÓGICO</span>
+        <div class="preview-box">
+          <video id="video-morros360" muted loop playsinline preload="metadata"></video>
+          <div class="preview-placeholder" id="ph-morros360">SIN SEÑAL 360°</div>
+        </div>
+        <label class="btn-upload-label" for="input-morros360">
+          Cargar San Juan 360°
+          <input type="file" id="input-morros360" class="native-file-input" />
+        </label>
+        <div class="file-status" id="status-morros360">Listo para cargar</div>
+      </div>
 
       <div class="upload-card is-360-card" id="card-box-coloniatovar">
-        <div class="state-name" style="color: #e879f9;">COLONIA TOVAR</div>
+        <div class="state-name" style="color: #e879f9;">COLONIA TOVAR 360°</div>
         <span class="mode-pill pill-360">VUELO 360°</span>
         <div class="preview-box">
           <video id="video-coloniatovar" muted loop playsinline preload="metadata"></video>
           <div class="preview-placeholder" id="ph-coloniatovar">SIN SEÑAL 360°</div>
         </div>
         <label class="btn-upload-label" for="input-coloniatovar">
-          Cargar Vuelo 360°
+          Cargar Colonia Tovar 360°
           <input type="file" id="input-coloniatovar" class="native-file-input" />
         </label>
         <div class="file-status" id="status-coloniatovar">Listo para cargar</div>
       </div>
 
-      <!-- 5TA TARJETA EN HUB: SALTO ÁNGEL 360° -->
-      <div class="upload-card is-yt-card ready" id="card-box-saltoangel">
-        <div class="state-name" style="color: #38bdf8;">SALTO ÁNGEL</div>
-        <span class="mode-pill">HUB · 360° AÉREO</span>
+      <div class="upload-card is-360-card" id="card-box-chichiriviche360">
+        <div class="state-name" style="color: #2dd4bf;">BUCEO 360° CHICHIRIVICHE</div>
+        <span class="mode-pill pill-360">BUCEO 360°</span>
         <div class="preview-box">
-          <div class="preview-placeholder" style="color:#7dd3fc;">AIRPANO 360°<br/>HUB ACTIVO</div>
+          <video id="video-chichiriviche360" muted loop playsinline preload="metadata"></video>
+          <div class="preview-placeholder" id="ph-chichiriviche360">SIN SEÑAL 360°</div>
         </div>
-        <button type="button" class="btn-upload-label" onclick="window.openSaltoAngelHub()">
-          Abrir Hub Salto Ángel
-        </button>
-        <div class="file-status ok">✓ Enlace YouTube 360° listo</div>
+        <label class="btn-upload-label" for="input-chichiriviche360">
+          Cargar Buceo Chichiriviche 360°
+          <input type="file" id="input-chichiriviche360" class="native-file-input" />
+        </label>
+        <div class="file-status" id="status-chichiriviche360">Listo para cargar</div>
       </div>
     </div>
 
     <div class="actions-row">
       <button id="enter-xr" class="btn-primary">Iniciar Hologramas (Quest 3)</button>
       <button id="preview-3d" class="btn-secondary">Vista Previa en Pantalla</button>
-      <button id="open-yt-lobby" class="btn-yt">Hub Salto Ángel 360°</button>
     </div>
     <div id="peer-status-text" class="peer-badge">Enlace remoto: iniciando...</div>
   </div>
@@ -467,41 +469,23 @@
   <!-- BARRA FLOTANTE INFERIOR -->
   <div id="xr-overlay">
     <span id="status-pill">Toca con tu dedo o haz pellizco sobre un destino</span>
-    <button id="yt-hud-btn" class="btn-yt">Hub Salto Ángel</button>
     <button id="reset-hud-btn" class="btn-reset">Reiniciar Pasaporte</button>
     <button id="recenter-btn" class="btn-primary">Re-centrar</button>
     <button id="exit-preview-btn" class="btn-secondary" style="display: none;">Salir</button>
   </div>
 
-  <!-- HUB SALTO ÁNGEL 360° -->
-  <div id="salto-angel-hub">
-    <div class="sa-header">
-      <span class="sa-title">Hub Salto Ángel 360° — Angel Falls, Venezuela (AirPano VR)</span>
-      <div class="sa-actions">
-        <a
-          class="btn-link btn-yt"
-          style="padding: 8px 14px; font-size: 11px;"
-          href="https://www.youtube.com/watch?v=L_tqK4eqelA"
-          target="_blank"
-          rel="noopener noreferrer"
-        >↗ Ver en YouTube 360°</a>
-        <button id="close-yt-btn" class="btn-reset" style="padding: 8px 14px; font-size: 11px;">✕ Salir al Hub</button>
-      </div>
-    </div>
-    <iframe
-      id="yt-player-frame"
-      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; xr-spatial-tracking"
-      allowfullscreen
-    ></iframe>
-  </div>
-
   <script type="module">
     import * as THREE from 'three';
 
-    const VISOR_PEER_ID = 'barbarie-destinos-ven-quest3-01';
-    const YT_ANGEL_FALLS_ID = 'L_tqK4eqelA';
+    const params = new URLSearchParams(window.location.search);
+    const visorNum = (params.get('visor') === '2') ? '2' : '1';
+    const VISOR_PEER_ID = `barbarie-destinos-ven-quest3-0${visorNum}`;
+
+    document.title = `Destinos Ven — Visor 0${visorNum}`;
+    document.getElementById('visor-badge').textContent = `Portal Espacial · Meta Quest 3 · Visor 0${visorNum}`;
 
     const DESTINOS = [
+      // Fila 1 (superior): 2D cine envolvente
       {
         id: 'tachira',
         nombre: 'TÁCHIRA',
@@ -510,7 +494,7 @@
         color: '#00ff9d',
         hex: 0x00ff9d,
         es360: false,
-        anguloArco: -0.78
+        pos: new THREE.Vector3(-0.68, 1.56, -1.28)
       },
       {
         id: 'aragua',
@@ -520,7 +504,7 @@
         color: '#00f0ff',
         hex: 0x00f0ff,
         es360: false,
-        anguloArco: -0.26
+        pos: new THREE.Vector3(0.0, 1.56, -1.32)
       },
       {
         id: 'lara',
@@ -530,7 +514,39 @@
         color: '#ffbe0b',
         hex: 0xffbe0b,
         es360: false,
-        anguloArco: 0.26
+        pos: new THREE.Vector3(0.68, 1.56, -1.28)
+      },
+
+      // Fila 2 (inferior): 5 experiencias 360°
+      {
+        id: 'saltoangel360',
+        nombre: 'SALTO ÁNGEL 360°',
+        subtitulo: 'AÉREO 360° · TEPUI · CAÍDA LIBRE',
+        coords: "05°58'N  62°32'W",
+        color: '#38bdf8',
+        hex: 0x38bdf8,
+        es360: true,
+        pos: new THREE.Vector3(-0.96, 1.06, -1.24)
+      },
+      {
+        id: 'barquisimeto360',
+        nombre: 'MONUMENTOS BARQUISIMETO 360°',
+        subtitulo: '360° CULTURAL · LARA · ARQUITECTURA',
+        coords: "10°04'N  69°20'W",
+        color: '#f472b6',
+        hex: 0xf472b6,
+        es360: true,
+        pos: new THREE.Vector3(-0.48, 1.06, -1.28)
+      },
+      {
+        id: 'morros360',
+        nombre: 'SAN JUAN DE LOS MORROS 360°',
+        subtitulo: '360° GEOLÓGICO · GUÁRICO · FORMACIONES',
+        coords: "09°54'N  67°21'W",
+        color: '#fbbf24',
+        hex: 0xfbbf24,
+        es360: true,
+        pos: new THREE.Vector3(0.0, 1.06, -1.30)
       },
       {
         id: 'coloniatovar',
@@ -540,13 +556,22 @@
         color: '#e879f9',
         hex: 0xe879f9,
         es360: true,
-        anguloArco: 0.78
+        pos: new THREE.Vector3(0.48, 1.06, -1.28)
+      },
+      {
+        id: 'chichiriviche360',
+        nombre: 'BUCEO 360° CHICHIRIVICHE',
+        subtitulo: 'BUCEO 360° · INMERSIÓN · ARRECIFE',
+        coords: "10°56'N  68°16'W",
+        color: '#2dd4bf',
+        hex: 0x2dd4bf,
+        es360: true,
+        pos: new THREE.Vector3(0.96, 1.06, -1.24)
       }
     ];
 
     let camera, scene, renderer;
     let holoRoot, previewGrid, dimDomeMesh, blackoutSphere360, sphere360Mesh, sphere360Mat;
-    let saltoAngelHubBtn = null;
     let mode = 'HUB'; // 'HUB' | 'DETAIL'
     let isDesktopPreview = false;
     let selectedCard = null;
@@ -557,15 +582,10 @@
     const cards = [];
     const detailButtons = [];
     const fingerTips = [];
+    const operatorConns = new Set();
     let completionBanner = null;
     let reset3dBtn = null;
     let audioCtx = null;
-
-    const saHubModal = document.getElementById('salto-angel-hub');
-    const ytFrame = document.getElementById('yt-player-frame');
-
-    window.openSaltoAngelHub = openSaltoAngelHub;
-    window.closeSaltoAngelHub = closeSaltoAngelHub;
 
     init();
     initPeerOperatorBridge();
@@ -645,7 +665,6 @@
         bindInstantLocalLoader(destino.id, card);
       });
 
-      createSaltoAngelHubButton();
       createDetailControls();
       createCompletionBannerAndReset();
       setupHands();
@@ -653,9 +672,6 @@
 
       document.getElementById('enter-xr').addEventListener('click', startXR);
       document.getElementById('preview-3d').addEventListener('click', startDesktopPreview);
-      document.getElementById('open-yt-lobby').addEventListener('click', openSaltoAngelHub);
-      document.getElementById('yt-hud-btn').addEventListener('click', openSaltoAngelHub);
-      document.getElementById('close-yt-btn').addEventListener('click', closeSaltoAngelHub);
       document.getElementById('reset-hud-btn').addEventListener('click', resetPassport);
 
       document.getElementById('recenter-btn').addEventListener('click', () => {
@@ -664,7 +680,6 @@
       });
 
       document.getElementById('exit-preview-btn').addEventListener('click', () => {
-        closeSaltoAngelHub();
         pausarTodosLosVideos();
         isDesktopPreview = false;
         previewGrid.visible = false;
@@ -678,12 +693,41 @@
         document.getElementById('landing').classList.remove('hidden-layer');
         document.getElementById('xr-overlay').style.display = 'none';
         document.getElementById('exit-preview-btn').style.display = 'none';
+        notifyOperatorsState();
       });
 
       window.addEventListener('resize', () => {
         camera.aspect = window.innerWidth / window.innerHeight;
         camera.updateProjectionMatrix();
         renderer.setSize(window.innerWidth, window.innerHeight);
+      });
+    }
+
+    function getSnapshotState() {
+      const loadedIds = cards.filter(c => c.userData.hasVideo).map(c => c.userData.destino.id);
+      const visitedIds = cards.filter(c => c.userData.visited).map(c => c.userData.destino.id);
+      const activeDestinoId = (mode === 'DETAIL' && selectedCard) ? selectedCard.userData.destino.id : null;
+      const isPlaying = Boolean(mode === 'DETAIL' && selectedCard && selectedCard.userData.hasVideo && !selectedCard.userData.video.paused);
+
+      return {
+        type: 'STATE_SYNC',
+        visorNum,
+        visorId: VISOR_PEER_ID,
+        mode,
+        activeDestinoId,
+        isPlaying,
+        loadedIds,
+        visitedIds,
+        totalCount: cards.length
+      };
+    }
+
+    function notifyOperatorsState() {
+      const snap = getSnapshotState();
+      operatorConns.forEach(c => {
+        try {
+          if (c && c.open) c.send(snap);
+        } catch (e) {}
       });
     }
 
@@ -705,6 +749,7 @@
       } else {
         vid.pause();
       }
+      setTimeout(notifyOperatorsState, 80);
     }
 
     function setPlayStateActual(shouldPlay) {
@@ -716,22 +761,7 @@
       } else {
         vid.pause();
       }
-    }
-
-    // =========================================================================
-    // HUB SALTO ÁNGEL 360° CON SALIDA RÁPIDA
-    // =========================================================================
-    function openSaltoAngelHub() {
-      playSciFiTone('open');
-      pausarTodosLosVideos();
-      ytFrame.src = `https://www.youtube.com/embed/${YT_ANGEL_FALLS_ID}?autoplay=1&rel=0`;
-      saHubModal.classList.add('open');
-    }
-
-    function closeSaltoAngelHub() {
-      playSciFiTone('close');
-      ytFrame.src = '';
-      saHubModal.classList.remove('open');
+      setTimeout(notifyOperatorsState, 80);
     }
 
     // =========================================================================
@@ -740,37 +770,47 @@
     function initPeerOperatorBridge() {
       const peerStatusEl = document.getElementById('peer-status-text');
       if (typeof Peer === 'undefined') {
-        peerStatusEl.textContent = 'Enlace remoto: PeerJS no cargó';
+        peerStatusEl.textContent = `Visor 0${visorNum} · PeerJS no disponible`;
         return;
       }
 
       const peer = new Peer(VISOR_PEER_ID, { debug: 0 });
 
       peer.on('open', (id) => {
-        peerStatusEl.textContent = `Remoto listo · ID: ${id}`;
+        peerStatusEl.textContent = `Visor 0${visorNum} listo · ID: ${id}`;
       });
 
       peer.on('disconnected', () => {
-        peerStatusEl.textContent = 'Remoto desconectado · reconectando...';
+        peerStatusEl.textContent = `Visor 0${visorNum} reconectando...`;
         try { peer.reconnect(); } catch (e) {}
       });
 
       peer.on('error', (err) => {
-        peerStatusEl.textContent = `Remoto (${err.type || 'aviso'}): reintentando...`;
+        peerStatusEl.textContent = `Visor 0${visorNum} (${err.type || 'aviso'}) · reintentando...`;
       });
 
       peer.on('connection', (conn) => {
-        peerStatusEl.textContent = `Operador conectado (${conn.peer.slice(0, 8)}...)`;
+        operatorConns.add(conn);
+        peerStatusEl.textContent = `Visor 0${visorNum} · Operador conectado`;
 
         conn.on('open', () => {
-          conn.send({ type: 'HELLO', visorId: VISOR_PEER_ID, mode });
+          conn.send({ type: 'HELLO', visorNum, visorId: VISOR_PEER_ID });
+          conn.send(getSnapshotState());
+        });
+
+        conn.on('close', () => {
+          operatorConns.delete(conn);
+          peerStatusEl.textContent = `Visor 0${visorNum} listo · ID: ${VISOR_PEER_ID}`;
+        });
+
+        conn.on('error', () => {
+          operatorConns.delete(conn);
         });
 
         conn.on('data', (msg) => {
           if (!msg || !msg.action) return;
 
           if (msg.action === 'OPEN_DESTINO' && msg.destinoId) {
-            closeSaltoAngelHub();
             const targetCard = cards.find(c => c.userData.destino.id === msg.destinoId);
             if (targetCard) {
               if (document.getElementById('xr-overlay').style.display !== 'flex') {
@@ -784,29 +824,21 @@
             setPlayStateActual(true);
           } else if (msg.action === 'PAUSE_VIDEO') {
             setPlayStateActual(false);
-          } else if (msg.action === 'OPEN_SALTO_ANGEL_HUB') {
-            if (document.getElementById('xr-overlay').style.display !== 'flex') {
-              startDesktopPreview();
-            }
-            openSaltoAngelHub();
-          } else if (msg.action === 'CLOSE_SALTO_ANGEL_HUB') {
-            closeSaltoAngelHub();
           } else if (msg.action === 'RETURN_HUB') {
-            closeSaltoAngelHub();
             if (document.getElementById('xr-overlay').style.display !== 'flex') {
               startDesktopPreview();
             }
             if (mode === 'DETAIL') returnToHub();
           } else if (msg.action === 'CHECKIN_CURRENT') {
-            closeSaltoAngelHub();
             if (mode === 'DETAIL' && selectedCard) {
               handleDetailButton('CHECKIN');
             }
           } else if (msg.action === 'RESET_PASSPORT') {
-            closeSaltoAngelHub();
             resetPassport();
           } else if (msg.action === 'RECENTER') {
             if (!isDesktopPreview) alignHologramsToUser();
+          } else if (msg.action === 'SYNC_REQUEST') {
+            notifyOperatorsState();
           }
         });
       });
@@ -861,9 +893,9 @@
           card.userData.videoMesh.material.needsUpdate = true;
           card.userData.hasVideo = true;
 
-          // Queda cargado y pausado en el inicio hasta que el usuario o el operador lo elija
           video.pause();
           video.currentTime = 0;
+          notifyOperatorsState();
         };
 
         video.onerror = () => {
@@ -905,17 +937,17 @@
       ctx.strokeStyle = destino.color;
       ctx.lineWidth = 2;
       ctx.beginPath();
-      ctx.arc(320, 155, 44, 0, Math.PI * 2);
+      ctx.arc(320, 150, 40, 0, Math.PI * 2);
       ctx.stroke();
 
       ctx.fillStyle = destino.color;
-      ctx.font = 'bold 18px monospace';
+      ctx.font = 'bold 17px monospace';
       ctx.textAlign = 'center';
-      ctx.fillText(destino.es360 ? 'VUELO 360° EN ESPERA' : `PORTAL ${destino.nombre} EN ESPERA`, 320, 232);
+      ctx.fillText(destino.es360 ? '360° EN ESPERA' : `PORTAL ${destino.nombre}`, 320, 224);
 
       ctx.fillStyle = '#9db7c9';
-      ctx.font = '14px monospace';
-      ctx.fillText('CARGA EL VIDEO EN EL MENÚ INICIAL', 320, 258);
+      ctx.font = '13px monospace';
+      ctx.fillText('CARGA VIDEO EN EL INICIO', 320, 250);
 
       const tex = new THREE.CanvasTexture(canvas);
       tex.colorSpace = THREE.SRGBColorSpace;
@@ -942,41 +974,38 @@
 
       ctx.globalAlpha = 1.0;
       ctx.lineWidth = 8;
-      const b = 52;
+      const b = 50;
       const p = 18;
       ctx.beginPath(); ctx.moveTo(p, p + b); ctx.lineTo(p, p); ctx.lineTo(p + b, p); ctx.stroke();
       ctx.beginPath(); ctx.moveTo(canvas.width - p - b, p); ctx.lineTo(canvas.width - p, p); ctx.lineTo(canvas.width - p, p + b); ctx.stroke();
       ctx.beginPath(); ctx.moveTo(p, canvas.height - p - b); ctx.lineTo(p, canvas.height - p); ctx.lineTo(p + b, canvas.height - p); ctx.stroke();
       ctx.beginPath(); ctx.moveTo(canvas.width - p - b, canvas.height - p); ctx.lineTo(canvas.width - p, canvas.height - p); ctx.lineTo(canvas.width - p, canvas.height - p - b); ctx.stroke();
 
-      ctx.fillStyle = 'rgba(3, 12, 22, 0.82)';
-      ctx.fillRect(38, 36, canvas.width - 76, 46);
+      ctx.fillStyle = 'rgba(3, 12, 22, 0.84)';
+      ctx.fillRect(38, 36, canvas.width - 76, 44);
       ctx.fillStyle = destino.color;
-      ctx.font = 'bold 20px monospace';
-      ctx.fillText(
-        destino.es360 ? `360° // ${destino.coords}` : `DESTINOS VEN // ${destino.coords}`,
-        58,
-        66
-      );
+      ctx.font = 'bold 19px monospace';
+      ctx.fillText(destino.es360 ? `360° // ${destino.coords}` : `2D // ${destino.coords}`, 56, 64);
 
       ctx.textAlign = 'right';
-      ctx.fillText(visited ? '✓ SELLADO' : '● TOCAR PARA ENTRAR', canvas.width - 58, 66);
+      ctx.fillText(visited ? '✓ SELLADO' : '● ENTRAR', canvas.width - 56, 64);
       ctx.textAlign = 'left';
 
       const grad = ctx.createLinearGradient(0, canvas.height - 175, 0, canvas.height - 28);
       grad.addColorStop(0, 'rgba(3, 10, 18, 0.0)');
-      grad.addColorStop(0.35, 'rgba(3, 10, 18, 0.9)');
+      grad.addColorStop(0.35, 'rgba(3, 10, 18, 0.92)');
       grad.addColorStop(1, 'rgba(3, 10, 18, 0.98)');
       ctx.fillStyle = grad;
       ctx.fillRect(28, canvas.height - 175, canvas.width - 56, 147);
 
       ctx.fillStyle = '#ffffff';
-      ctx.font = destino.es360 ? '900 50px system-ui, sans-serif' : '900 62px system-ui, sans-serif';
-      ctx.fillText(destino.nombre, 58, canvas.height - 82);
+      const titleFontSize = destino.nombre.length > 22 ? 42 : (destino.nombre.length > 15 ? 48 : 60);
+      ctx.font = `900 ${titleFontSize}px system-ui, sans-serif`;
+      ctx.fillText(destino.nombre, 54, canvas.height - 82);
 
       ctx.fillStyle = destino.color;
-      ctx.font = 'bold 21px monospace';
-      ctx.fillText(destino.subtitulo, 60, canvas.height - 46);
+      ctx.font = 'bold 19px monospace';
+      ctx.fillText(destino.subtitulo, 56, canvas.height - 46);
 
       const tex = new THREE.CanvasTexture(canvas);
       tex.colorSpace = THREE.SRGBColorSpace;
@@ -1015,16 +1044,19 @@
     function createHologramPortal(destino, index, videoEl) {
       const group = new THREE.Group();
 
+      const w = destino.es360 ? 0.44 : 0.62;
+      const h = destino.es360 ? 0.2475 : 0.34875;
+
       const placeholderTex = buildPlaceholderTexture(destino);
 
       const videoMesh = new THREE.Mesh(
-        new THREE.PlaneGeometry(0.64, 0.36),
+        new THREE.PlaneGeometry(w, h),
         new THREE.MeshBasicMaterial({ map: placeholderTex, side: THREE.DoubleSide })
       );
       videoMesh.renderOrder = 10;
 
       const cinemaFrame = new THREE.Mesh(
-        new THREE.PlaneGeometry(0.656, 0.376),
+        new THREE.PlaneGeometry(w + 0.016, h + 0.016),
         new THREE.MeshBasicMaterial({
           color: 0x050911,
           transparent: true,
@@ -1038,7 +1070,7 @@
 
       const hudTex = buildHudTexture(destino, false);
       const hudMesh = new THREE.Mesh(
-        new THREE.PlaneGeometry(0.68, 0.39),
+        new THREE.PlaneGeometry(w + 0.036, h + 0.024),
         new THREE.MeshBasicMaterial({
           map: hudTex,
           transparent: true,
@@ -1049,8 +1081,10 @@
       hudMesh.position.z = 0.014;
       hudMesh.renderOrder = 11;
 
+      const ringInner = destino.es360 ? 0.245 : 0.345;
+      const ringOuter = destino.es360 ? 0.255 : 0.358;
       const orbitalRing = new THREE.Mesh(
-        new THREE.RingGeometry(0.355, 0.368, 64, 1, 0, Math.PI * 1.35),
+        new THREE.RingGeometry(ringInner, ringOuter, 64, 1, 0, Math.PI * 1.35),
         new THREE.MeshBasicMaterial({
           color: destino.hex,
           transparent: true,
@@ -1061,19 +1095,14 @@
       orbitalRing.position.z = -0.025;
 
       const beamMesh = new THREE.Mesh(
-        new THREE.PlaneGeometry(0.42, 0.006),
+        new THREE.PlaneGeometry(destino.es360 ? 0.28 : 0.42, 0.006),
         new THREE.MeshBasicMaterial({ color: destino.hex, transparent: true, opacity: 0.7 })
       );
-      beamMesh.position.y = -0.235;
+      beamMesh.position.y = -(h * 0.5 + 0.022);
 
       group.add(cinemaFrame, videoMesh, hudMesh, orbitalRing, beamMesh);
 
-      const radius = 1.32;
-      const hubPos = new THREE.Vector3(
-        Math.sin(destino.anguloArco) * radius,
-        1.36,
-        -Math.cos(destino.anguloArco) * radius
-      );
+      const hubPos = destino.pos.clone();
       group.position.copy(hubPos);
       group.lookAt(0, 1.36, 0);
 
@@ -1162,7 +1191,7 @@
 
       ctx.fillStyle = '#ffffff';
       ctx.font = '600 23px monospace';
-      ctx.fillText('4/4 DESTINOS SELLADOS · RECLAMA TU INSIGNIA EN EL STAND', 512, 120);
+      ctx.fillText(`${DESTINOS.length}/${DESTINOS.length} DESTINOS SELLADOS · RECLAMA TU INSIGNIA`, 512, 120);
 
       const tex = new THREE.CanvasTexture(canvas);
       tex.colorSpace = THREE.SRGBColorSpace;
@@ -1171,7 +1200,7 @@
         new THREE.PlaneGeometry(1.15, 0.19),
         new THREE.MeshBasicMaterial({ map: tex, transparent: true, side: THREE.DoubleSide })
       );
-      completionBanner.position.set(0, 1.82, -1.18);
+      completionBanner.position.set(0, 1.86, -1.18);
       completionBanner.visible = false;
       holoRoot.add(completionBanner);
 
@@ -1183,7 +1212,7 @@
           side: THREE.DoubleSide
         })
       );
-      reset3dBtn.position.set(0, 0.94, -1.12);
+      reset3dBtn.position.set(0, 0.72, -1.12);
       reset3dBtn.visible = false;
       holoRoot.add(reset3dBtn);
     }
@@ -1199,7 +1228,6 @@
       dimDomeMesh.visible = false;
       blackoutSphere360.visible = false;
       sphere360Mesh.visible = false;
-      saltoAngelHubBtn.visible = true;
       completionBanner.visible = false;
       reset3dBtn.visible = false;
       detailButtons.forEach(btn => { btn.visible = false; });
@@ -1223,6 +1251,7 @@
 
       document.getElementById('status-pill').textContent =
         `Pasaporte reiniciado (0/${cards.length}) · Elige un destino`;
+      notifyOperatorsState();
     }
 
     // =========================================================================
@@ -1272,15 +1301,6 @@
 
     function processRayHits(raycaster, now) {
       if (mode === 'HUB') {
-        if (saltoAngelHubBtn && saltoAngelHubBtn.visible) {
-          const ytHits = raycaster.intersectObject(saltoAngelHubBtn);
-          if (ytHits.length > 0) {
-            lastInteractionTime = now;
-            openSaltoAngelHub();
-            return;
-          }
-        }
-
         if (reset3dBtn.visible) {
           const resetHits = raycaster.intersectObject(reset3dBtn);
           if (resetHits.length > 0) {
@@ -1316,16 +1336,6 @@
           if (now - lastInteractionTime < 750) continue;
 
           if (mode === 'HUB') {
-            if (saltoAngelHubBtn && saltoAngelHubBtn.visible) {
-              const ytPos = new THREE.Vector3();
-              saltoAngelHubBtn.getWorldPosition(ytPos);
-              if (indexJoint.position.distanceTo(ytPos) < 0.15) {
-                lastInteractionTime = now;
-                openSaltoAngelHub();
-                return;
-              }
-            }
-
             if (reset3dBtn.visible) {
               const resetPos = new THREE.Vector3();
               reset3dBtn.getWorldPosition(resetPos);
@@ -1387,7 +1397,6 @@
       previewGrid.visible = true;
       holoRoot.position.set(0, 0, 0);
       holoRoot.rotation.set(0, 0, 0);
-      saltoAngelHubBtn.visible = true;
       pausarTodosLosVideos();
 
       document.getElementById('landing').classList.add('hidden-layer');
@@ -1395,9 +1404,10 @@
       document.getElementById('recenter-btn').style.display = 'none';
       document.getElementById('exit-preview-btn').style.display = 'inline-block';
       document.getElementById('status-pill').textContent =
-        'Vista Previa 3D: Elige un destino para iniciar su video';
+        `Visor 0${visorNum} · Elige un destino o espera al operador`;
 
       renderer.setAnimationLoop(animateScene);
+      notifyOperatorsState();
     }
 
     // =========================================================================
@@ -1423,7 +1433,6 @@
     function enterDestination(card) {
       mode = 'DETAIL';
       selectedCard = card;
-      saltoAngelHubBtn.visible = false;
       completionBanner.visible = false;
       reset3dBtn.visible = false;
       playSciFiTone('open');
@@ -1464,8 +1473,10 @@
 
       detailButtons.forEach(btn => { btn.visible = true; });
       document.getElementById('status-pill').textContent = es360
-        ? `Vuelo 360° · ${card.userData.destino.nombre} · Reproduciendo`
+        ? `360° · ${card.userData.destino.nombre} · Reproduciendo`
         : `${card.userData.destino.nombre} · Reproduciendo`;
+
+      notifyOperatorsState();
     }
 
     function returnToHub() {
@@ -1473,7 +1484,6 @@
       targetDimOpacity = 0;
       blackoutSphere360.visible = false;
       sphere360Mesh.visible = false;
-      saltoAngelHubBtn.visible = true;
       pausarTodosLosVideos();
       playSciFiTone('close');
 
@@ -1491,13 +1501,15 @@
         completionBanner.visible = true;
         reset3dBtn.visible = true;
         document.getElementById('status-pill').textContent =
-          `¡Pasaporte completado (${visitedCount}/${cards.length})! Toca REINICIAR PASAPORTE`;
+          `¡Pasaporte completado (${visitedCount}/${cards.length})!`;
       } else {
         completionBanner.visible = false;
         reset3dBtn.visible = false;
         document.getElementById('status-pill').textContent =
-          `Destinos sellados: ${visitedCount}/${cards.length} · Elige un destino para reproducir`;
+          `Sellados: ${visitedCount}/${cards.length} · Elige un destino`;
       }
+
+      notifyOperatorsState();
     }
 
     function handleDetailButton(action) {
@@ -1593,13 +1605,14 @@
       setTimeout(alignHologramsToUser, 300);
 
       session.addEventListener('end', () => {
-        closeSaltoAngelHub();
         pausarTodosLosVideos();
         document.getElementById('landing').classList.remove('hidden-layer');
         overlay.style.display = 'none';
+        notifyOperatorsState();
       });
 
       renderer.setAnimationLoop(animateScene);
+      notifyOperatorsState();
     }
 
     function animateScene(time) {
