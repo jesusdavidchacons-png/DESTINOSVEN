@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Cámara Web</title>
+  <title>Prueba Photobooth UVC Bridge</title>
   <style>
     * {
       box-sizing: border-box;
@@ -28,28 +28,25 @@
       max-width: 820px;
       display: flex;
       flex-direction: column;
-      gap: 16px;
+      gap: 14px;
     }
 
-    .header {
+    .url-bar {
       display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
+      gap: 8px;
       flex-wrap: wrap;
     }
 
-    select {
-      background: #1c1c1c;
-      color: #fff;
+    input[type="text"] {
+      flex: 1;
+      min-width: 240px;
+      background: #1a1a1a;
       border: 1px solid #333;
+      color: #fff;
       padding: 10px 14px;
       border-radius: 8px;
       font-size: 14px;
       outline: none;
-      cursor: pointer;
-      flex: 1;
-      min-width: 240px;
     }
 
     .viewport {
@@ -65,19 +62,18 @@
       justify-content: center;
     }
 
-    video, img {
+    #uvcStream, #photoPreview {
       width: 100%;
       height: 100%;
       object-fit: cover;
       display: block;
     }
 
-    /* Efecto espejo solo en la vista previa en vivo */
-    video.mirror {
+    #uvcStream.mirror {
       transform: scaleX(-1);
     }
 
-    #previewImg {
+    #photoPreview {
       display: none;
     }
 
@@ -87,27 +83,32 @@
       background: #fff;
       opacity: 0;
       pointer-events: none;
-      transition: opacity 0.25s ease-out;
+      transition: opacity 0.2s ease-out;
     }
 
     .controls {
       display: flex;
       justify-content: center;
       gap: 12px;
+      flex-wrap: wrap;
     }
 
     button {
-      padding: 12px 24px;
+      padding: 12px 22px;
       border-radius: 8px;
       border: none;
       font-size: 15px;
       font-weight: 600;
       cursor: pointer;
-      transition: transform 0.1s, opacity 0.2s;
     }
 
     button:active {
-      transform: scale(0.97);
+      transform: scale(0.98);
+    }
+
+    #btnConnect {
+      background: #2563eb;
+      color: #fff;
     }
 
     #btnCapture {
@@ -116,7 +117,7 @@
     }
 
     #btnDownload {
-      background: #2563eb;
+      background: #16a34a;
       color: #ffffff;
       display: none;
     }
@@ -138,21 +139,24 @@
     .status {
       text-align: center;
       font-size: 13px;
-      color: #888;
+      color: #9ca3af;
+      line-height: 1.4;
     }
   </style>
 </head>
 <body>
 
   <div class="container">
-    <div class="header">
-      <select id="cameraSelect" title="Seleccionar cámara física"></select>
+    <div class="url-bar">
+      <input type="text" id="streamUrl" value="http://127.0.0.1:8080/video" placeholder="Ej: http://127.0.0.1:8080/video">
+      <button id="btnConnect" type="button">Conectar Stream</button>
       <button id="btnMirror" type="button">Espejo: ON</button>
     </div>
 
     <div class="viewport">
-      <video id="video" class="mirror" autoplay playsinline></video>
-      <img id="previewImg" alt="Foto capturada">
+      <!-- Sin crossorigin inicialmente para evitar que el servidor local bloquee la carga si no envía cabeceras CORS -->
+      <img id="uvcStream" class="mirror" alt="Esperando stream UVC...">
+      <img id="photoPreview" alt="Foto capturada">
       <div class="flash" id="flash"></div>
     </div>
 
@@ -162,16 +166,20 @@
       <button id="btnRetake" type="button">Nueva Foto</button>
     </div>
 
-    <div class="status" id="status">Iniciando cámara...</div>
+    <div class="status" id="status">
+      1. Inicia el servidor local en la app UVC.<br>
+      2. Verifica la URL arriba (ej. /video o /shot.jpg) y pulsa "Conectar Stream".
+    </div>
   </div>
 
   <canvas id="canvas" style="display:none;"></canvas>
 
   <script>
-    const video = document.getElementById('video');
+    const streamUrlInput = document.getElementById('streamUrl');
+    const uvcStream = document.getElementById('uvcStream');
+    const photoPreview = document.getElementById('photoPreview');
     const canvas = document.getElementById('canvas');
-    const previewImg = document.getElementById('previewImg');
-    const cameraSelect = document.getElementById('cameraSelect');
+    const btnConnect = document.getElementById('btnConnect');
     const btnCapture = document.getElementById('btnCapture');
     const btnDownload = document.getElementById('btnDownload');
     const btnRetake = document.getElementById('btnRetake');
@@ -179,155 +187,106 @@
     const flash = document.getElementById('flash');
     const statusText = document.getElementById('status');
 
-    let currentStream = null;
     let isMirrored = true;
     let lastPhotoDataUrl = '';
 
-    // Palabras clave para filtrar cámaras virtuales y priorizar hardware real
-    const VIRTUAL_KEYWORDS = ['virtual', 'obs', 'snap', 'manycam', 'droidcam', 'iriun', 'ndi', 'broadcast'];
+    function connectStream() {
+      const url = streamUrlInput.value.trim();
+      if (!url) return;
 
-    function isVirtualCamera(label) {
-      const lower = label.toLowerCase();
-      return VIRTUAL_KEYWORDS.some(keyword => lower.includes(keyword));
-    }
-
-    async function getCameras() {
-      const devices = await navigator.mediaDevices.enumerateDevices();
-      const videoDevices = devices.filter(d => d.kind === 'videoinput');
-
-      // Separar cámaras físicas de virtuales
-      const physicalCameras = videoDevices.filter(d => !isVirtualCamera(d.label));
-      const virtualCameras = videoDevices.filter(d => isVirtualCamera(d.label));
-      const orderedCameras = [...physicalCameras, ...virtualCameras];
-
-      cameraSelect.innerHTML = '';
-      orderedCameras.forEach((device, index) => {
-        const option = document.createElement('option');
-        option.value = device.deviceId;
-        option.text = device.label || `Cámara ${index + 1}`;
-        cameraSelect.appendChild(option);
-      });
-
-      return physicalCameras.length > 0 ? physicalCameras[0].deviceId : (orderedCameras[0]?.deviceId || null);
-    }
-
-    async function startCamera(deviceId = null) {
-      if (currentStream) {
-        currentStream.getTracks().forEach(track => track.stop());
-      }
-
-      const constraints = {
-        audio: false,
-        video: {
-          width: { ideal: 1920 },
-          height: { ideal: 1080 }
-        }
-      };
-
-      // Si tenemos un deviceId específico, forzamos exactitud para obligar a Chrome a usarlo
-      if (deviceId) {
-        constraints.video.deviceId = { exact: deviceId };
-      }
-
-      try {
-        currentStream = await navigator.mediaDevices.getUserMedia(constraints);
-        video.srcObject = currentStream;
-
-        const track = currentStream.getVideoTracks()[0];
-        const settings = track.getSettings();
-        statusText.textContent = `Activa: ${track.label} (${settings.width}x${settings.height})`;
-      } catch (err) {
-        statusText.textContent = `Error al acceder a la cámara: ${err.message}`;
-        console.error(err);
-      }
-    }
-
-    async function init() {
-      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-        statusText.textContent = 'Tu navegador no soporta acceso a cámara o requiere HTTPS / localhost.';
-        return;
-      }
-
-      try {
-        // 1. Solicitar permiso inicial para desbloquear los nombres reales de los dispositivos
-        const tempStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
-        tempStream.getTracks().forEach(t => t.stop());
-
-        // 2. Listar cámaras, ignorar virtuales y forzar la primera webcam física
-        const preferredDeviceId = await getCameras();
-        if (preferredDeviceId) {
-          cameraSelect.value = preferredDeviceId;
-          await startCamera(preferredDeviceId);
-        } else {
-          statusText.textContent = 'No se detectó ninguna cámara.';
-        }
-      } catch (err) {
-        statusText.textContent = 'Permiso de cámara denegado o no disponible.';
-      }
-    }
-
-    // Cambiar de cámara manualmente
-    cameraSelect.addEventListener('change', () => {
       resetToLiveView();
-      startCamera(cameraSelect.value);
-    });
+      statusText.textContent = `Conectando a ${url}...`;
 
-    // Alternar modo espejo
+      // Añadimos timestamp para evitar caché en Chrome
+      const separator = url.includes('?') ? '&' : '?';
+      uvcStream.src = `${url}${separator}t=${Date.now()}`;
+    }
+
+    uvcStream.onload = () => {
+      statusText.textContent = `Conectado (${uvcStream.naturalWidth}x${uvcStream.naturalHeight}) - Listo para capturar`;
+    };
+
+    uvcStream.onerror = () => {
+      statusText.textContent = 'No se pudo cargar el stream. Verifica que el servidor de la app UVC esté encendido y revisa el puerto/ruta.';
+    };
+
+    btnConnect.addEventListener('click', connectStream);
+
     btnMirror.addEventListener('click', () => {
       isMirrored = !isMirrored;
-      video.classList.toggle('mirror', isMirrored);
+      uvcStream.classList.toggle('mirror', isMirrored);
       btnMirror.textContent = `Espejo: ${isMirrored ? 'ON' : 'OFF'}`;
     });
 
-    // Capturar fotografía a resolución nativa del sensor
-    btnCapture.addEventListener('click', () => {
-      if (!currentStream) return;
+    btnCapture.addEventListener('click', async () => {
+      if (!uvcStream.naturalWidth) {
+        statusText.textContent = 'Aún no hay imagen activa para capturar.';
+        return;
+      }
 
-      // Efecto flash visual
+      // Flash visual
       flash.style.opacity = '0.85';
       setTimeout(() => flash.style.opacity = '0', 150);
 
-      canvas.width = video.videoWidth;
-      canvas.height = video.videoHeight;
+      const width = uvcStream.naturalWidth;
+      const height = uvcStream.naturalHeight;
+      canvas.width = width;
+      canvas.height = height;
       const ctx = canvas.getContext('2d');
 
       if (isMirrored) {
-        ctx.translate(canvas.width, 0);
+        ctx.translate(width, 0);
         ctx.scale(-1, 1);
       }
 
-      ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+      ctx.drawImage(uvcStream, 0, 0, width, height);
 
-      lastPhotoDataUrl = canvas.toDataURL('image/jpeg', 0.95);
-      previewImg.src = lastPhotoDataUrl;
+      try {
+        // Intento directo de exportación
+        lastPhotoDataUrl = canvas.toDataURL('image/jpeg', 0.95);
+        mostrarCaptura(lastPhotoDataUrl);
+      } catch (err) {
+        // Si el servidor local no envía cabeceras CORS (Tainted Canvas),
+        // intentamos descargar el fotograma único vía fetch o mostramos aviso técnico
+        statusText.textContent = 'Stream visible, pero el servidor local bloqueó la exportación por CORS. Revisa las opciones de servidor HTTP en la app UVC o sirve este HTML desde el mismo puerto.';
+        console.warn('Error CORS al exportar canvas:', err);
+      }
+    });
 
-      video.style.display = 'none';
-      previewImg.style.display = 'block';
+    function mostrarCaptura(dataUrl) {
+      photoPreview.src = dataUrl;
+      uvcStream.style.display = 'none';
+      photoPreview.style.display = 'block';
       btnCapture.style.display = 'none';
       btnDownload.style.display = 'inline-block';
       btnRetake.style.display = 'inline-block';
-    });
-
-    // Descargar imagen
-    btnDownload.addEventListener('click', () => {
-      const link = document.createElement('a');
-      const timestamp = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);
-      link.download = `foto-${timestamp}.jpg`;
-      link.href = lastPhotoDataUrl;
-      link.click();
-    });
+      statusText.textContent = 'Foto capturada correctamente.';
+    }
 
     function resetToLiveView() {
-      previewImg.style.display = 'none';
-      video.style.display = 'block';
+      photoPreview.style.display = 'none';
+      uvcStream.style.display = 'block';
       btnCapture.style.display = 'inline-block';
       btnDownload.style.display = 'none';
       btnRetake.style.display = 'none';
     }
 
-    btnRetake.addEventListener('click', resetToLiveView);
+    btnRetake.addEventListener('click', () => {
+      resetToLiveView();
+      statusText.textContent = `Conectado (${uvcStream.naturalWidth}x${uvcStream.naturalHeight}) - Listo para capturar`;
+    });
 
-    init();
+    btnDownload.addEventListener('click', () => {
+      if (!lastPhotoDataUrl) return;
+      const link = document.createElement('a');
+      const timestamp = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);
+      link.download = `uvc-foto-${timestamp}.jpg`;
+      link.href = lastPhotoDataUrl;
+      link.click();
+    });
+
+    // Intento automático al abrir
+    connectStream();
   </script>
 </body>
 </html>
