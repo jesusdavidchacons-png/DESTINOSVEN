@@ -40,7 +40,7 @@
   <!-- html2canvas para exportar la Tarjeta 9:16 como imagen -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 
-  <!-- QRCodeJS para Continuar en Teléfono y Modo Activación -->
+  <!-- QRCodeJS para Continuar en Teléfono -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 
   <script>
@@ -1402,11 +1402,13 @@
       showScreen('qr-handoff');
 
       const pill = document.getElementById('handoff-photo-pill');
-      if (pill) pill.textContent = 'Preparando QR y foto en alta calidad...';
-
-      const activePhoto = state.generatedPosterDataUrl || state.capturedDataUrl;
       const baseUrl = `${window.location.origin}${window.location.pathname}`;
       let shareUrl = baseUrl;
+
+      if (pill) pill.textContent = 'Preparando QR y foto en alta calidad...';
+      renderQrIntoElement('center-phone-qrcode', shareUrl, 200);
+
+      const activePhoto = state.generatedPosterDataUrl || state.capturedDataUrl;
 
       try {
         const res = await fetch(`${WORKER_URL}/session`, {
@@ -1424,19 +1426,20 @@
         if (res.ok && data.sessionId) {
           shareUrl = `${baseUrl}?s=${encodeURIComponent(data.sessionId)}`;
           state.lastShareUrl = shareUrl;
+          renderQrIntoElement('center-phone-qrcode', shareUrl, 200);
           if (pill) {
             pill.textContent = data.photoUrl
-              ? '✓ Foto lista en alta calidad para tu teléfono'
-              : '✓ Sesión lista para continuar en tu teléfono';
+              ? '✓ Escanea para ver y descargar tu foto en el teléfono'
+              : '✓ Escanea para continuar y registrarte en tu teléfono';
           }
         } else if (pill) {
-          pill.textContent = 'Escanea para continuar en tu teléfono';
+          pill.textContent = 'Escanea para continuar y llenar el formulario en tu teléfono';
         }
       } catch (e) {
-        if (pill) pill.textContent = 'Escanea para continuar en tu teléfono';
+        if (pill) {
+          pill.textContent = 'Escanea para continuar y llenar el formulario en tu teléfono';
+        }
       }
-
-      renderQrIntoElement('center-phone-qrcode', shareUrl, 200);
     }
 
     async function restoreSessionFromQuery() {
@@ -2672,15 +2675,15 @@
         email,
         score: state.score,
         stampsCount: state.completedRegions.length,
-        photo: activePhoto,
+        photo: (activePhoto && !activePhoto.startsWith('data:image')) ? activePhoto : null,
         normDoc,
         normPhone,
         normIg,
         date: getTodayKey()
       };
 
-      state.registration = ticketPayload;
-      saveDailyRegistryEntry(ticketPayload);
+      state.registration = { ...ticketPayload, photo: activePhoto };
+      saveDailyRegistryEntry(state.registration);
 
       try {
         const tRes = await fetch(`${WORKER_URL}/tickets`, {
@@ -2698,7 +2701,7 @@
           return;
         }
         if (tRes.ok && tData.ticket) {
-          state.registration = tData.ticket;
+          state.registration = { ...tData.ticket, photo: activePhoto };
         }
       } catch (err) {}
 
