@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Destinos Ven — Portal Holográfico WebXR</title>
-  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+  <script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
   <style>
     * { box-sizing: border-box; user-select: none; }
     body {
@@ -76,7 +76,7 @@
     }
 
     p.subtitle {
-      max-width: 760px;
+      max-width: 780px;
       color: #93b4c8;
       font-size: 13px;
       line-height: 1.45;
@@ -255,6 +255,11 @@
       margin-bottom: 12px;
     }
 
+    .peer-badge.ok {
+      color: #00ff9d;
+      border-color: rgba(0, 255, 157, 0.45);
+    }
+
     button {
       border: none;
       padding: 13px 22px;
@@ -290,7 +295,7 @@
       border: 1px solid rgba(255, 190, 11, 0.5);
     }
 
-    /* HUD FLOTANTE DENTRO DEL VISOR O VISTA PREVIA */
+    /* HUD FLOTANTE INFERIOR */
     #xr-overlay {
       display: none;
       position: fixed;
@@ -338,7 +343,7 @@
     <div id="visor-badge" class="badge">Portal Espacial · Meta Quest 3 · Visor 01</div>
     <h1>DESTINOS VEN</h1>
     <p class="subtitle">
-      Carga los videos en este visor (2D cine con fondo 78% oscurecido y experiencias 360° inmersivas). El operador puede lanzar cualquier destino al instante sin que el usuario tenga que buscar clics.
+      Los videos 360° usan capa nativa WebXR de hardware (sin saltos) y los videos 2D reproducen en pantalla cine con entorno oscurecido al 78%.
     </p>
 
     <div class="section-tag">Videos 2D · Cine Envolvente (Fondo 78% Oscurecido)</div>
@@ -386,7 +391,7 @@
       </div>
     </div>
 
-    <div class="section-tag">Experiencias 360° · Inmersión Total Sin Passthrough</div>
+    <div class="section-tag">Experiencias 360° · Capa Nativa Hardware Quest 3</div>
     <div class="upload-grid">
       <div class="upload-card is-360-card" id="card-box-saltoangel360">
         <div class="state-name" style="color: #38bdf8;">SALTO ÁNGEL 360°</div>
@@ -463,12 +468,12 @@
       <button id="enter-xr" class="btn-primary">Iniciar Hologramas (Quest 3)</button>
       <button id="preview-3d" class="btn-secondary">Vista Previa en Pantalla</button>
     </div>
-    <div id="peer-status-text" class="peer-badge">Enlace remoto: iniciando...</div>
+    <div id="peer-status-text" class="peer-badge">Canal operador: conectando...</div>
   </div>
 
   <!-- BARRA FLOTANTE INFERIOR -->
   <div id="xr-overlay">
-    <span id="status-pill">Toca con tu dedo o haz pellizco sobre un destino</span>
+    <span id="status-pill">Toca un destino o espera al operador</span>
     <button id="reset-hud-btn" class="btn-reset">Reiniciar Pasaporte</button>
     <button id="recenter-btn" class="btn-primary">Re-centrar</button>
     <button id="exit-preview-btn" class="btn-secondary" style="display: none;">Salir</button>
@@ -479,7 +484,9 @@
 
     const params = new URLSearchParams(window.location.search);
     const visorNum = (params.get('visor') === '2') ? '2' : '1';
-    const VISOR_PEER_ID = `barbarie-destinos-ven-quest3-0${visorNum}`;
+    const VISOR_CHANNEL_ID = `barbarie-destinos-ven-quest3-0${visorNum}`;
+    const MQTT_TOPIC_CMD = `destinosven/v2/${VISOR_CHANNEL_ID}/cmd`;
+    const MQTT_TOPIC_STATE = `destinosven/v2/${VISOR_CHANNEL_ID}/state`;
 
     document.title = `Destinos Ven — Visor 0${visorNum}`;
     document.getElementById('visor-badge').textContent = `Portal Espacial · Meta Quest 3 · Visor 0${visorNum}`;
@@ -579,16 +586,24 @@
     let mouseNorm = { x: 0, y: 0 };
     let targetDimOpacity = 0;
 
+    // WebXR Capa Nativa 360° sin saltos (XRMediaBinding)
+    let xrSession = null;
+    let baseProjectionLayer = null;
+    let mediaBinding = null;
+    let localRefSpace = null;
+    let activeNativeEquirectLayer = null;
+    let usingNativeEquirect = false;
+
+    let mqttClient = null;
     const cards = [];
     const detailButtons = [];
     const fingerTips = [];
-    const operatorConns = new Set();
     let completionBanner = null;
     let reset3dBtn = null;
     let audioCtx = null;
 
     init();
-    initPeerOperatorBridge();
+    initOperatorMqttBridge();
 
     function init() {
       scene = new THREE.Scene();
@@ -606,6 +621,7 @@
       previewGrid.visible = false;
       scene.add(previewGrid);
 
+      // Cúpula para oscurecer el entorno al 78% durante videos 2D
       dimDomeMesh = new THREE.Mesh(
         new THREE.SphereGeometry(9.0, 32, 24),
         new THREE.MeshBasicMaterial({
@@ -621,6 +637,7 @@
       dimDomeMesh.visible = false;
       scene.add(dimDomeMesh);
 
+      // Sello opaco para respaldo 360° cuando no se usa XRMediaBinding
       blackoutSphere360 = new THREE.Mesh(
         new THREE.SphereGeometry(22, 32, 24),
         new THREE.MeshBasicMaterial({
@@ -636,6 +653,7 @@
       blackoutSphere360.visible = false;
       scene.add(blackoutSphere360);
 
+      // Esfera 360° de respaldo (para vista previa PC o si el navegador no expone XRMediaBinding)
       sphere360Mat = new THREE.MeshBasicMaterial({
         color: 0xffffff,
         transparent: false,
@@ -693,7 +711,7 @@
         document.getElementById('landing').classList.remove('hidden-layer');
         document.getElementById('xr-overlay').style.display = 'none';
         document.getElementById('exit-preview-btn').style.display = 'none';
-        notifyOperatorsState();
+        publishVisorState();
       });
 
       window.addEventListener('resize', () => {
@@ -712,22 +730,92 @@
       return {
         type: 'STATE_SYNC',
         visorNum,
-        visorId: VISOR_PEER_ID,
+        visorId: VISOR_CHANNEL_ID,
+        inXR: Boolean(xrSession),
+        native360: usingNativeEquirect,
         mode,
         activeDestinoId,
         isPlaying,
         loadedIds,
         visitedIds,
-        totalCount: cards.length
+        totalCount: cards.length,
+        ts: Date.now()
       };
     }
 
-    function notifyOperatorsState() {
-      const snap = getSnapshotState();
-      operatorConns.forEach(c => {
-        try {
-          if (c && c.open) c.send(snap);
-        } catch (e) {}
+    function publishVisorState() {
+      if (!mqttClient || !mqttClient.connected) return;
+      try {
+        mqttClient.publish(MQTT_TOPIC_STATE, JSON.stringify(getSnapshotState()), { qos: 0, retain: true });
+      } catch (e) {}
+    }
+
+    // =========================================================================
+    // ENLACE INALÁMBRICO CON OPERADOR VÍA MQTT WEBSOCKETS (FUNCIONA EN XR)
+    // =========================================================================
+    function initOperatorMqttBridge() {
+      const statusBadge = document.getElementById('peer-status-text');
+      if (typeof mqtt === 'undefined') {
+        statusBadge.textContent = `Visor 0${visorNum} · Sin librería MQTT`;
+        return;
+      }
+
+      const clientId = `dv_visor_${visorNum}_${Math.random().toString(16).slice(2, 8)}`;
+      mqttClient = mqtt.connect('wss://broker.emqx.io:8084/mqtt', {
+        clientId,
+        clean: true,
+        reconnectPeriod: 2000,
+        keepalive: 25
+      });
+
+      mqttClient.on('connect', () => {
+        statusBadge.textContent = `Visor 0${visorNum} conectado · Canal: ${VISOR_CHANNEL_ID}`;
+        statusBadge.classList.add('ok');
+        mqttClient.subscribe(MQTT_TOPIC_CMD);
+        publishVisorState();
+      });
+
+      mqttClient.on('reconnect', () => {
+        statusBadge.textContent = `Visor 0${visorNum} reconectando...`;
+        statusBadge.classList.remove('ok');
+      });
+
+      mqttClient.on('message', (topic, payload) => {
+        if (topic !== MQTT_TOPIC_CMD) return;
+        let msg = null;
+        try { msg = JSON.parse(payload.toString()); } catch (e) { return; }
+        if (!msg || !msg.action) return;
+
+        if (msg.action === 'OPEN_DESTINO' && msg.destinoId) {
+          const targetCard = cards.find(c => c.userData.destino.id === msg.destinoId);
+          if (targetCard) {
+            if (!xrSession && document.getElementById('xr-overlay').style.display !== 'flex') {
+              startDesktopPreview();
+            }
+            enterDestination(targetCard);
+          }
+        } else if (msg.action === 'TOGGLE_PLAY_PAUSE') {
+          togglePlayPauseActual();
+        } else if (msg.action === 'PLAY_VIDEO') {
+          setPlayStateActual(true);
+        } else if (msg.action === 'PAUSE_VIDEO') {
+          setPlayStateActual(false);
+        } else if (msg.action === 'RETURN_HUB') {
+          if (!xrSession && document.getElementById('xr-overlay').style.display !== 'flex') {
+            startDesktopPreview();
+          }
+          if (mode === 'DETAIL') returnToHub();
+        } else if (msg.action === 'CHECKIN_CURRENT') {
+          if (mode === 'DETAIL' && selectedCard) {
+            handleDetailButton('CHECKIN');
+          }
+        } else if (msg.action === 'RESET_PASSPORT') {
+          resetPassport();
+        } else if (msg.action === 'RECENTER') {
+          if (!isDesktopPreview) alignHologramsToUser();
+        } else if (msg.action === 'SYNC_REQUEST') {
+          publishVisorState();
+        }
       });
     }
 
@@ -749,7 +837,7 @@
       } else {
         vid.pause();
       }
-      setTimeout(notifyOperatorsState, 80);
+      setTimeout(publishVisorState, 80);
     }
 
     function setPlayStateActual(shouldPlay) {
@@ -761,87 +849,57 @@
       } else {
         vid.pause();
       }
-      setTimeout(notifyOperatorsState, 80);
+      setTimeout(publishVisorState, 80);
     }
 
     // =========================================================================
-    // ENLACE REMOTO DEL OPERADOR (PEERJS)
+    // CAPA NATIVA EQUIRECTANGULAR WEBXR (EVITA SALTOS EN VIDEO 360°)
     // =========================================================================
-    function initPeerOperatorBridge() {
-      const peerStatusEl = document.getElementById('peer-status-text');
-      if (typeof Peer === 'undefined') {
-        peerStatusEl.textContent = `Visor 0${visorNum} · PeerJS no disponible`;
-        return;
+    function restaurarCapaProyeccionBase() {
+      usingNativeEquirect = false;
+      activeNativeEquirectLayer = null;
+      if (xrSession && baseProjectionLayer) {
+        try {
+          xrSession.updateRenderState({
+            layers: [baseProjectionLayer]
+          });
+        } catch (e) {}
       }
+    }
 
-      const peer = new Peer(VISOR_PEER_ID, { debug: 0 });
+    function activarCapaNativa360EnXR(videoEl) {
+      if (!xrSession || !mediaBinding || !localRefSpace || !baseProjectionLayer) return false;
+      if (videoEl.readyState < 1) return false;
 
-      peer.on('open', (id) => {
-        peerStatusEl.textContent = `Visor 0${visorNum} listo · ID: ${id}`;
-      });
-
-      peer.on('disconnected', () => {
-        peerStatusEl.textContent = `Visor 0${visorNum} reconectando...`;
-        try { peer.reconnect(); } catch (e) {}
-      });
-
-      peer.on('error', (err) => {
-        peerStatusEl.textContent = `Visor 0${visorNum} (${err.type || 'aviso'}) · reintentando...`;
-      });
-
-      peer.on('connection', (conn) => {
-        operatorConns.add(conn);
-        peerStatusEl.textContent = `Visor 0${visorNum} · Operador conectado`;
-
-        conn.on('open', () => {
-          conn.send({ type: 'HELLO', visorNum, visorId: VISOR_PEER_ID });
-          conn.send(getSnapshotState());
+      try {
+        const layer = mediaBinding.createEquirectLayer(videoEl, {
+          space: localRefSpace,
+          layout: 'mono',
+          radius: 0,
+          centralHorizontalAngle: Math.PI * 2 + 0.002,
+          upperVerticalAngle: Math.PI / 2,
+          lowerVerticalAngle: -Math.PI / 2
         });
 
-        conn.on('close', () => {
-          operatorConns.delete(conn);
-          peerStatusEl.textContent = `Visor 0${visorNum} listo · ID: ${VISOR_PEER_ID}`;
+        // Centra el frente del 360° frente al espectador
+        const halfAngle = (-90 * Math.PI / 180) / 2;
+        layer.transform = new XRRigidTransform(
+          { x: 0, y: 0, z: 0 },
+          { x: 0, y: Math.sin(halfAngle), z: 0, w: Math.cos(halfAngle) }
+        );
+
+        // La capa equirectangular va detrás y los botones 3D quedan encima
+        xrSession.updateRenderState({
+          layers: [layer, baseProjectionLayer]
         });
 
-        conn.on('error', () => {
-          operatorConns.delete(conn);
-        });
-
-        conn.on('data', (msg) => {
-          if (!msg || !msg.action) return;
-
-          if (msg.action === 'OPEN_DESTINO' && msg.destinoId) {
-            const targetCard = cards.find(c => c.userData.destino.id === msg.destinoId);
-            if (targetCard) {
-              if (document.getElementById('xr-overlay').style.display !== 'flex') {
-                startDesktopPreview();
-              }
-              enterDestination(targetCard);
-            }
-          } else if (msg.action === 'TOGGLE_PLAY_PAUSE') {
-            togglePlayPauseActual();
-          } else if (msg.action === 'PLAY_VIDEO') {
-            setPlayStateActual(true);
-          } else if (msg.action === 'PAUSE_VIDEO') {
-            setPlayStateActual(false);
-          } else if (msg.action === 'RETURN_HUB') {
-            if (document.getElementById('xr-overlay').style.display !== 'flex') {
-              startDesktopPreview();
-            }
-            if (mode === 'DETAIL') returnToHub();
-          } else if (msg.action === 'CHECKIN_CURRENT') {
-            if (mode === 'DETAIL' && selectedCard) {
-              handleDetailButton('CHECKIN');
-            }
-          } else if (msg.action === 'RESET_PASSPORT') {
-            resetPassport();
-          } else if (msg.action === 'RECENTER') {
-            if (!isDesktopPreview) alignHologramsToUser();
-          } else if (msg.action === 'SYNC_REQUEST') {
-            notifyOperatorsState();
-          }
-        });
-      });
+        activeNativeEquirectLayer = layer;
+        usingNativeEquirect = true;
+        return true;
+      } catch (e) {
+        usingNativeEquirect = false;
+        return false;
+      }
     }
 
     // =========================================================================
@@ -895,7 +953,7 @@
 
           video.pause();
           video.currentTime = 0;
-          notifyOperatorsState();
+          publishVisorState();
         };
 
         video.onerror = () => {
@@ -1222,6 +1280,7 @@
     // =========================================================================
     function resetPassport() {
       playSciFiTone('close');
+      restaurarCapaProyeccionBase();
       mode = 'HUB';
       selectedCard = null;
       targetDimOpacity = 0;
@@ -1251,7 +1310,7 @@
 
       document.getElementById('status-pill').textContent =
         `Pasaporte reiniciado (0/${cards.length}) · Elige un destino`;
-      notifyOperatorsState();
+      publishVisorState();
     }
 
     // =========================================================================
@@ -1407,16 +1466,30 @@
         `Visor 0${visorNum} · Elige un destino o espera al operador`;
 
       renderer.setAnimationLoop(animateScene);
-      notifyOperatorsState();
+      publishVisorState();
     }
 
     // =========================================================================
-    // 6. NAVEGACIÓN ENTRE HUB Y DESTINO (INICIA SOLO AL ELEGIR)
+    // 6. NAVEGACIÓN ENTRE HUB Y DESTINO (CAPA NATIVA 360° SIN SALTOS)
     // =========================================================================
     function activarEscena360(card) {
+      const videoEl = card.userData.video;
+
+      // 1. Intenta capa equirectangular nativa WebXR (cero saltos de textura en Quest 3)
+      if (card.userData.hasVideo && xrSession) {
+        const okNativo = activarCapaNativa360EnXR(videoEl);
+        if (okNativo) {
+          blackoutSphere360.visible = false;
+          sphere360Mesh.visible = false;
+          return;
+        }
+      }
+
+      // 2. Respaldo en esfera Three.js (para Vista Previa en PC o si no hay XRMediaBinding)
+      restaurarCapaProyeccionBase();
       if (card.userData.hasVideo) {
         if (!card.userData.videoTexture) {
-          card.userData.videoTexture = configureVideoTexture(card.userData.video);
+          card.userData.videoTexture = configureVideoTexture(videoEl);
         }
         sphere360Mat.map = card.userData.videoTexture;
         sphere360Mat.color.setHex(0xffffff);
@@ -1439,48 +1512,74 @@
 
       const es360 = Boolean(card.userData.destino.es360);
 
-      if (es360) {
-        targetDimOpacity = 0;
-        dimDomeMesh.visible = false;
-        activarEscena360(card);
-      } else {
-        blackoutSphere360.visible = false;
-        sphere360Mesh.visible = false;
-        targetDimOpacity = 0.78;
-        dimDomeMesh.visible = true;
-      }
-
+      // Pausa primero los otros videos para liberar decodificación de hardware
       cards.forEach(c => {
-        if (c === card) {
-          if (es360) {
-            c.userData.targetScale = 0.001;
-          } else {
-            setCardDecorationsVisible(c, false);
-            c.userData.targetPos.set(0, 1.40, -1.16);
-            c.userData.targetScale = 2.65;
-          }
-          if (c.userData.hasVideo) {
-            c.userData.video.currentTime = 0;
-            c.userData.video.muted = false;
-            c.userData.video.play().catch(() => {});
-          }
-        } else {
+        if (c !== card) {
           c.userData.targetScale = 0.001;
           c.userData.video.muted = true;
           if (c.userData.hasVideo) c.userData.video.pause();
         }
       });
 
+      if (es360) {
+        targetDimOpacity = 0;
+        dimDomeMesh.visible = false;
+        card.userData.targetScale = 0.001;
+
+        if (card.userData.hasVideo) {
+          card.userData.video.currentTime = 0;
+          card.userData.video.muted = false;
+          card.userData.video.play().then(() => {
+            activarEscena360(card);
+            publishVisorState();
+          }).catch(() => {
+            card.userData.video.muted = true;
+            card.userData.video.play().then(() => {
+              card.userData.video.muted = false;
+              activarEscena360(card);
+              publishVisorState();
+            }).catch(() => {});
+          });
+        } else {
+          activarEscena360(card);
+        }
+      } else {
+        restaurarCapaProyeccionBase();
+        blackoutSphere360.visible = false;
+        sphere360Mesh.visible = false;
+        targetDimOpacity = 0.78;
+        dimDomeMesh.visible = true;
+
+        setCardDecorationsVisible(card, false);
+        card.userData.targetPos.set(0, 1.40, -1.16);
+        card.userData.targetScale = 2.65;
+
+        if (card.userData.hasVideo) {
+          card.userData.video.currentTime = 0;
+          card.userData.video.muted = false;
+          card.userData.video.play().then(() => {
+            publishVisorState();
+          }).catch(() => {
+            card.userData.video.muted = true;
+            card.userData.video.play().then(() => {
+              card.userData.video.muted = false;
+              publishVisorState();
+            }).catch(() => {});
+          });
+        }
+      }
+
       detailButtons.forEach(btn => { btn.visible = true; });
       document.getElementById('status-pill').textContent = es360
         ? `360° · ${card.userData.destino.nombre} · Reproduciendo`
         : `${card.userData.destino.nombre} · Reproduciendo`;
 
-      notifyOperatorsState();
+      publishVisorState();
     }
 
     function returnToHub() {
       mode = 'HUB';
+      restaurarCapaProyeccionBase();
       targetDimOpacity = 0;
       blackoutSphere360.visible = false;
       sphere360Mesh.visible = false;
@@ -1509,7 +1608,7 @@
           `Sellados: ${visitedCount}/${cards.length} · Elige un destino`;
       }
 
-      notifyOperatorsState();
+      publishVisorState();
     }
 
     function handleDetailButton(action) {
@@ -1589,12 +1688,25 @@
 
       const overlay = document.getElementById('xr-overlay');
       const session = await navigator.xr.requestSession('immersive-ar', {
-        optionalFeatures: ['hand-tracking', 'local-floor', 'dom-overlay'],
+        optionalFeatures: ['hand-tracking', 'local-floor', 'dom-overlay', 'layers'],
         domOverlay: { root: overlay }
       });
 
+      xrSession = session;
       renderer.xr.setReferenceSpaceType('local-floor');
       await renderer.xr.setSession(session);
+
+      // Guarda la capa base de Three.js y crea el binding de capas nativas WebXR para 360° sin saltos
+      baseProjectionLayer = session.renderState.baseLayer || (session.renderState.layers && session.renderState.layers[0]) || null;
+      if (typeof XRMediaBinding !== 'undefined') {
+        try {
+          mediaBinding = new XRMediaBinding(session);
+          localRefSpace = await session.requestReferenceSpace('local');
+        } catch (e) {
+          mediaBinding = null;
+        }
+      }
+
       pausarTodosLosVideos();
 
       document.getElementById('landing').classList.add('hidden-layer');
@@ -1605,14 +1717,21 @@
       setTimeout(alignHologramsToUser, 300);
 
       session.addEventListener('end', () => {
+        xrSession = null;
+        mediaBinding = null;
+        localRefSpace = null;
+        baseProjectionLayer = null;
+        usingNativeEquirect = false;
+        activeNativeEquirectLayer = null;
+
         pausarTodosLosVideos();
         document.getElementById('landing').classList.remove('hidden-layer');
         overlay.style.display = 'none';
-        notifyOperatorsState();
+        publishVisorState();
       });
 
       renderer.setAnimationLoop(animateScene);
-      notifyOperatorsState();
+      publishVisorState();
     }
 
     function animateScene(time) {
