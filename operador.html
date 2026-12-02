@@ -3,65 +3,65 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Control Operador — Visor VR</title>
+  <title>Operador Remoto — Destinos Ven</title>
   <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
   <style>
     * { box-sizing: border-box; }
     body {
       margin: 0;
-      background: #070b14;
-      color: #f8fafc;
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: #03070c;
+      color: #e6f7ff;
+      font-family: system-ui, -apple-system, sans-serif;
       padding: 20px;
     }
     .box {
-      max-width: 720px;
+      max-width: 740px;
       margin: 0 auto;
-      background: #121b2e;
-      border: 1px solid rgba(255,255,255,0.12);
+      background: #071320;
+      border: 1px solid rgba(0, 240, 255, 0.25);
       border-radius: 16px;
       padding: 20px;
     }
-    h1 { margin: 0 0 6px; font-size: 1.25rem; }
-    .sub { margin: 0 0 16px; color: #94a3b8; font-size: 0.85rem; }
-    .estado {
+    h1 { margin: 0 0 6px; font-size: 1.3rem; color: #00f0ff; }
+    .sub { margin: 0 0 14px; color: #93b4c8; font-size: 0.85rem; }
+    .status {
       display: inline-block;
       padding: 6px 12px;
       border-radius: 999px;
-      font-size: 0.8rem;
-      font-weight: 700;
-      background: rgba(251, 191, 36, 0.16);
-      color: #fbbf24;
+      font-size: 0.78rem;
+      font-weight: 800;
+      background: rgba(255, 190, 11, 0.16);
+      color: #ffbe0b;
       margin-bottom: 16px;
     }
-    .estado.ok {
-      background: rgba(74, 222, 128, 0.16);
-      color: #4ade80;
+    .status.ok {
+      background: rgba(0, 255, 157, 0.16);
+      color: #00ff9d;
     }
     .grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
       gap: 10px;
-      margin-bottom: 16px;
+      margin-bottom: 14px;
     }
     button {
-      padding: 14px;
+      padding: 13px;
       border-radius: 12px;
-      border: 1px solid rgba(255,255,255,0.16);
-      background: #1e293b;
+      border: 1px solid rgba(0, 240, 255, 0.3);
+      background: rgba(0, 240, 255, 0.08);
       color: #fff;
-      font-weight: 700;
-      font-size: 0.92rem;
+      font-weight: 800;
+      font-size: 0.85rem;
       cursor: pointer;
     }
-    button:hover { background: #334155; }
-    button.p360 { border-color: rgba(245, 185, 66, 0.5); color: #fde68a; }
-    button.pyt { border-color: rgba(248, 113, 113, 0.5); color: #fecaca; }
-    button.menu { background: rgba(225, 29, 72, 0.22); border-color: rgba(244, 63, 94, 0.45); color: #fecdd3; }
+    button:hover { background: rgba(0, 240, 255, 0.18); }
+    button.yt { border-color: rgba(255, 78, 69, 0.5); color: #ffb4b0; }
+    button.warn { border-color: rgba(255, 190, 11, 0.5); color: #ffbe0b; }
     #log {
-      font-size: 0.82rem;
-      color: #38bdf8;
-      background: rgba(0,0,0,0.35);
+      font-size: 0.8rem;
+      font-family: monospace;
+      color: #7dd3fc;
+      background: rgba(0, 0, 0, 0.35);
       padding: 10px 12px;
       border-radius: 10px;
     }
@@ -69,59 +69,56 @@
 </head>
 <body>
   <div class="box">
-    <h1>Asistencia Remota — Visor VR</h1>
-    <p class="sub">Enlazando con <strong>barbarie-totem-quest3-01</strong></p>
-    <div id="estado" class="estado">Conectando con el visor...</div>
+    <h1>Asistencia Remota — Destinos Ven</h1>
+    <p class="sub">Visor: <strong>barbarie-destinos-ven-quest3-01</strong></p>
+    <div id="status" class="status">Conectando con el visor...</div>
 
     <div class="grid">
-      <button onclick="mandar({ action: 'PLAY', videoId: 'tachira' })">Táchira</button>
-      <button onclick="mandar({ action: 'PLAY', videoId: 'lara' })">Lara</button>
-      <button onclick="mandar({ action: 'PLAY', videoId: 'aragua' })">Aragua</button>
-      <button class="p360" onclick="mandar({ action: 'PLAY', videoId: 'coloniatovar' })">Colonia Tovar 360°</button>
-      <button class="p360" onclick="mandar({ action: 'PLAY', videoId: 'bahíadecata' })">Bahía de Cata 360°</button>
-      <button class="pyt" onclick="mandar({ action: 'YOUTUBE_360' })">Salto Ángel 360° (YT)</button>
+      <button onclick="send({ action: 'OPEN_DESTINO', destinoId: 'tachira' })">Abrir Táchira</button>
+      <button onclick="send({ action: 'OPEN_DESTINO', destinoId: 'aragua' })">Abrir Aragua</button>
+      <button onclick="send({ action: 'OPEN_DESTINO', destinoId: 'lara' })">Abrir Lara</button>
+      <button onclick="send({ action: 'OPEN_DESTINO', destinoId: 'coloniatovar' })">Colonia Tovar 360°</button>
+      <button class="yt" onclick="send({ action: 'OPEN_YOUTUBE' })">Salto Ángel 360° (YT)</button>
+      <button class="yt" onclick="send({ action: 'CLOSE_YOUTUBE' })">✕ Salir de YouTube</button>
     </div>
 
     <div class="grid">
-      <button onclick="mandar({ action: 'PAUSE' })">⏯ Pausa / Reproducir</button>
-      <button onclick="mandar({ action: 'RESTART' })">↺ Reiniciar</button>
-      <button class="menu" onclick="mandar({ action: 'MENU' })">✕ Volver al Menú</button>
+      <button onclick="send({ action: 'CHECKIN_CURRENT' })">◈ Sellar Destino</button>
+      <button onclick="send({ action: 'RETURN_HUB' })">✕ Volver al Mapa</button>
+      <button onclick="send({ action: 'RECENTER' })">Re-centrar</button>
+      <button class="warn" onclick="send({ action: 'RESET_PASSPORT' })">↻ Reiniciar Pasaporte</button>
     </div>
 
-    <div id="log">Listo para enviar comandos.</div>
+    <div id="log">Esperando conexión...</div>
   </div>
 
   <script>
-    const VISOR_ID = 'barbarie-totem-quest3-01';
-    const estadoEl = document.getElementById('estado');
+    const TARGET_ID = 'barbarie-destinos-ven-quest3-01';
+    const statusEl = document.getElementById('status');
     const logEl = document.getElementById('log');
-
     const peer = new Peer();
     let conn = null;
 
-    function conectar() {
-      conn = peer.connect(VISOR_ID, { reliable: true });
+    function connectVisor() {
+      conn = peer.connect(TARGET_ID, { reliable: true });
       conn.on('open', () => {
-        estadoEl.textContent = 'Conectado al visor';
-        estadoEl.className = 'estado ok';
-        logEl.textContent = 'Enlace activo con ' + VISOR_ID;
+        statusEl.textContent = 'Conectado al visor';
+        statusEl.className = 'status ok';
+        logEl.textContent = 'Enlazado con ' + TARGET_ID;
       });
       conn.on('close', () => {
-        estadoEl.textContent = 'Reconectando...';
-        estadoEl.className = 'estado';
-        setTimeout(conectar, 2000);
-      });
-      conn.on('error', err => {
-        logEl.textContent = 'Error: ' + err.message;
+        statusEl.textContent = 'Reconectando...';
+        statusEl.className = 'status';
+        setTimeout(connectVisor, 2000);
       });
     }
 
-    peer.on('open', conectar);
+    peer.on('open', connectVisor);
 
-    function mandar(payload) {
+    function send(payload) {
       if (!conn || !conn.open) {
-        logEl.textContent = 'Aún sin enlace con el visor. Reintentando conexión...';
-        conectar();
+        logEl.textContent = 'Sin conexión aún. Reintentando...';
+        connectVisor();
         return;
       }
       conn.send(payload);
