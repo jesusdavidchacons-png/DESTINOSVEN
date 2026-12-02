@@ -1,0 +1,2786 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#1B4332" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Ruta Venezuela FITVEN" />
+
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Ruta Venezuela | Trivias & Photo Booth FITVEN 2026" />
+  <meta property="og:description" content="Participa en la Trivia o Photo Booth IA, genera tu Tarjeta 9:16 y súbela a tus Historias con #FitVen2026." />
+  <meta property="og:image" content="https://destinosven.org/og-preview.jpg" />
+  <meta property="og:image:secure_url" content="https://destinosven.org/og-preview.jpg" />
+  <meta property="og:image:type" content="image/jpeg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:image" content="https://destinosven.org/og-preview.jpg" />
+
+  <title>Ruta Venezuela | Trivia &amp; Photo Booth Marca País FITVEN 2026</title>
+  <link rel="icon" type="image/png" href="marcapais.png" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;800&family=Fredoka:wght@500;600;700&family=Montserrat:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <!-- Canvas Confetti -->
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+
+  <!-- html2canvas para exportar la Tarjeta 9:16 como imagen -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+
+  <!-- QRCodeJS para Continuar en Teléfono y Modo Activación -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['Fredoka', 'sans-serif'],
+            sans: ['Plus Jakarta Sans', 'sans-serif'],
+            poster: ['Cinzel', 'Georgia', 'serif'],
+            montserrat: ['Montserrat', 'sans-serif'],
+          },
+          colors: {
+            tierra: {
+              dark: '#3E2723',
+              cacao: '#5C4033',
+              bark: '#7F5539',
+              sand: '#A47148',
+              clay: '#B08968',
+              cream: '#F5F0E6',
+              linen: '#EDE4D3',
+            },
+            verde: {
+              deep: '#1B4332',
+              forest: '#2D6A4F',
+              leaf: '#40916C',
+              moss: '#52B788',
+              mint: '#D8F3DC',
+            }
+          },
+          animation: {
+            'float': 'float 3.4s ease-in-out infinite',
+            'pop': 'pop 0.32s cubic-bezier(0.34, 1.56, 0.64, 1) forwards',
+            'shake': 'shake 0.42s cubic-bezier(.36,.07,.19,.97) both',
+            'pulse-glow': 'pulseGlow 2s infinite',
+            'stamp-slam': 'stampSlam 0.5s cubic-bezier(0.22, 1, 0.36, 1) forwards',
+            'wiggle': 'wiggle 0.4s ease-in-out infinite',
+          },
+          keyframes: {
+            float: {
+              '0%, 100%': { transform: 'translateY(0px)' },
+              '50%': { transform: 'translateY(-6px)' },
+            },
+            pop: {
+              '0%': { transform: 'scale(0.95)', opacity: '0.5' },
+              '100%': { transform: 'scale(1)', opacity: '1' },
+            },
+            shake: {
+              '10%, 90%': { transform: 'translate3d(-2px, 0, 0)' },
+              '20%, 80%': { transform: 'translate3d(4px, 0, 0)' },
+              '30%, 50%, 70%': { transform: 'translate3d(-6px, 0, 0)' },
+              '40%, 60%': { transform: 'translate3d(6px, 0, 0)' },
+            },
+            pulseGlow: {
+              '0%, 100%': { boxShadow: '0 5px 0 0 #1B4332, 0 0 0 0 rgba(64, 145, 108, 0.45)' },
+              '50%': { boxShadow: '0 5px 0 0 #1B4332, 0 0 0 11px rgba(64, 145, 108, 0)' },
+            },
+            stampSlam: {
+              '0%': { transform: 'scale(2.2) rotate(-14deg)', opacity: '0' },
+              '70%': { transform: 'scale(0.94) rotate(3deg)', opacity: '1' },
+              '100%': { transform: 'scale(1) rotate(0deg)', opacity: '1' },
+            },
+            wiggle: {
+              '0%, 100%': { transform: 'rotate(-4deg)' },
+              '50%': { transform: 'rotate(4deg)' },
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    .hidden {
+      display: none !important;
+    }
+
+    html, body {
+      background: #1B4332;
+      width: 100%;
+      height: 100dvh;
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+      -webkit-tap-highlight-color: transparent;
+      overscroll-behavior: none;
+    }
+
+    .app-viewport {
+      width: 100%;
+      height: 100dvh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at top left, #2D6A4F 0%, #1B4332 58%, #10281e 100%);
+    }
+
+    .app-shell {
+      background: #F5F0E6;
+      width: 100%;
+      height: 100dvh;
+      max-width: 460px;
+      margin: 0 auto;
+      border-radius: 0;
+      box-shadow: none;
+    }
+
+    @media (min-width: 640px) {
+      .app-viewport {
+        padding: 14px;
+      }
+      .app-shell {
+        width: 100%;
+        max-width: 440px;
+        height: min(880px, calc(100dvh - 28px));
+        border-radius: 2.2rem;
+        box-shadow: 0 24px 65px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(216, 243, 220, 0.2);
+      }
+    }
+
+    .earth-top-bar {
+      background: linear-gradient(90deg, #1B4332 0%, #2D6A4F 35%, #A47148 70%, #5C4033 100%);
+    }
+
+    .logo-verde-tierra {
+      filter: brightness(0) saturate(100%) invert(20%) sepia(32%) saturate(1354%) hue-rotate(106deg) brightness(92%) contrast(94%);
+    }
+
+    .btn-shine {
+      position: relative;
+      overflow: hidden;
+    }
+    .btn-shine::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 60%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.32), transparent);
+      transform: skewX(-20deg);
+      animation: shineSweep 3.2s infinite;
+    }
+    @keyframes shineSweep {
+      0%, 65% { left: -100%; }
+      100% { left: 160%; }
+    }
+
+    .btn-3d {
+      transition: all 0.15s ease;
+    }
+    .btn-3d:active:not(:disabled) {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 0 rgba(0, 0, 0, 0.25) !important;
+    }
+
+    .option-card {
+      opacity: 1;
+      transition: transform 0.16s ease, background-color 0.2s ease, border-color 0.2s ease, opacity 0.2s ease;
+    }
+    .option-card:hover:not(:disabled) {
+      transform: translateY(-2px);
+    }
+    .option-card:active:not(:disabled) {
+      transform: scale(0.98);
+    }
+
+    .floating-pts {
+      position: absolute;
+      pointer-events: none;
+      font-family: 'Fredoka', sans-serif;
+      font-weight: 700;
+      color: #1B4332;
+      text-shadow: 0 2px 8px rgba(245, 240, 230, 0.95);
+      animation: floatUpFade 1s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      z-index: 40;
+    }
+    @keyframes floatUpFade {
+      0% { transform: translateY(0) scale(0.7); opacity: 0; }
+      25% { transform: translateY(-12px) scale(1.15); opacity: 1; }
+      100% { transform: translateY(-55px) scale(1); opacity: 0; }
+    }
+
+    .booth-frame {
+      position: relative;
+      width: 230px;
+      aspect-ratio: 3 / 4;
+      background: #141210;
+      border-radius: 22px;
+      overflow: hidden;
+      border: 2px solid rgba(164, 113, 72, 0.55);
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.45);
+      transition: aspect-ratio 0.25s ease, width 0.25s ease;
+    }
+    .booth-frame.group-ratio {
+      width: 255px;
+      aspect-ratio: 3 / 4;
+    }
+    .booth-frame video,
+    .booth-frame img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center top;
+    }
+    .booth-frame video.mirror {
+      transform: scaleX(-1);
+    }
+
+    /* Tarjeta Vertical 9:16 estilo Historia */
+    .vertical-passport {
+      width: 100%;
+      max-width: 325px;
+      aspect-ratio: 9 / 16;
+      margin: 0 auto;
+      border-radius: 26px;
+      overflow: hidden;
+      background: linear-gradient(165deg, #1B4332 0%, #2D6A4F 52%, #5C4033 100%);
+      color: #F5F0E6;
+      box-shadow: 0 18px 40px rgba(27, 67, 50, 0.35);
+      border: 1px solid rgba(216, 243, 220, 0.25);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="font-sans text-tierra-dark">
+
+  <div class="app-viewport">
+    <main id="app" class="app-shell flex flex-col relative overflow-hidden">
+
+      <div class="earth-top-bar h-1.5 w-full shrink-0"></div>
+
+      <header id="app-header" class="px-4 pt-3 pb-2.5 bg-[#F5F0E6]/95 backdrop-blur-md border-b border-tierra-clay/25 flex items-center justify-between shrink-0 z-20">
+        <button onclick="goHome()" class="flex items-center gap-2.5 text-left group focus:outline-none">
+          <img
+            src="marcapais.png"
+            alt="Marca País Venezuela"
+            class="h-7 w-auto object-contain logo-verde-tierra group-hover:scale-105 transition-transform"
+            onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-flex';"
+          />
+          <span style="display:none;" class="font-display font-bold text-verde-deep text-sm">VE</span>
+          <div>
+            <span class="block font-display font-bold text-tierra-dark text-xs sm:text-sm leading-tight">Ruta Venezuela</span>
+            <span class="block text-[9px] font-bold uppercase tracking-wider text-verde-forest">FITVEN 2026 • Trivia &amp; Booth</span>
+          </div>
+        </button>
+
+        <div class="flex items-center gap-1.5">
+          <div id="score-pill" class="bg-verde-mint border border-verde-leaf/35 px-2.5 py-1 rounded-full flex items-center gap-1 shadow-xs transition-transform">
+            <i data-lucide="sparkles" class="w-3 h-3 text-verde-forest fill-verde-leaf"></i>
+            <span id="header-score" class="font-display font-bold text-xs text-verde-deep">0 pts</span>
+          </div>
+
+          <button onclick="openPassport()" title="Mi Pasaporte" class="relative w-8 h-8 rounded-full bg-tierra-linen hover:bg-tierra-clay/30 text-tierra-cacao flex items-center justify-center transition-transform active:scale-90">
+            <i data-lucide="award" class="w-4 h-4"></i>
+            <span id="badge-count" class="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-tierra-cacao text-white text-[9px] font-bold flex items-center justify-center">0</span>
+          </button>
+
+          <button onclick="openEventModal()" title="QR / Bases / Modo App" class="w-8 h-8 rounded-full bg-verde-mint hover:bg-verde-moss/30 text-verde-deep flex items-center justify-center transition-transform active:scale-90">
+            <i data-lucide="qr-code" class="w-4 h-4"></i>
+          </button>
+
+          <button onclick="toggleSound()" id="sound-btn" title="Sonido" class="w-8 h-8 rounded-full bg-tierra-linen hover:bg-tierra-clay/30 text-tierra-cacao flex items-center justify-center transition-transform active:scale-90">
+            <i data-lucide="volume-2" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </header>
+
+      <div id="screen-container" class="flex-1 overflow-y-auto no-scrollbar relative flex flex-col">
+
+        <!-- PANTALLA 1: INICIO -->
+        <section id="screen-home" class="flex-1 flex flex-col justify-between px-6 py-5 bg-gradient-to-b from-[#F5F0E6] via-[#EDE4D3]/60 to-verde-mint/35">
+          <div class="mt-2 text-center">
+            <div class="mx-auto w-56 h-24 mb-4 flex items-center justify-center animate-float">
+              <img
+                src="marcapais.png"
+                alt="Marca País Venezuela"
+                class="max-h-full max-w-full object-contain logo-verde-tierra"
+                onerror="this.style.display='none'; document.getElementById('logo-fallback-hero').style.display='flex';"
+              />
+              <div id="logo-fallback-hero" style="display:none;" class="flex-col items-center justify-center">
+                <span class="font-display font-bold text-2xl text-verde-deep tracking-tight">VENEZUELA</span>
+              </div>
+            </div>
+
+            <span class="inline-block px-3 py-0.5 rounded-full bg-verde-mint text-verde-deep font-extrabold text-[10px] uppercase tracking-wider mb-2">
+              1 Persona = 1 Ticket = 1 Historia Publicada
+            </span>
+
+            <h1 class="font-display font-bold text-3xl text-tierra-dark leading-tight mb-2">
+              ¿Qué tanto conoces de <span class="text-verde-forest">Venezuela</span>?
+            </h1>
+            <p class="text-tierra-cacao text-xs sm:text-sm leading-relaxed max-w-xs mx-auto">
+              Juega por regiones o crea tu <strong class="text-tierra-dark">Photo Booth IA</strong>, escanea tu QR al final para seguir en tu teléfono, descarga tu <strong class="text-verde-deep">Tarjeta 9:16</strong> y súbela a tus Historias con <strong class="text-verde-deep">#FitVen2026</strong>.
+            </p>
+          </div>
+
+          <div class="my-3 bg-white/85 border border-tierra-clay/35 rounded-3xl p-3.5 shadow-xs flex items-center gap-3">
+            <div class="w-11 h-11 rounded-2xl bg-verde-mint text-verde-deep flex items-center justify-center shrink-0 animate-wiggle">
+              <i data-lucide="trophy" class="w-5 h-5 text-verde-forest"></i>
+            </div>
+            <div class="text-left">
+              <p id="home-corte-title" class="font-display font-bold text-xs sm:text-sm text-tierra-dark leading-snug">3 Sorteos Diarios (1 p.m. · 5 p.m. · 8 p.m.)</p>
+              <p id="home-corte-desc" class="text-[11px] text-tierra-bark mt-0.5 leading-snug">Sigue a @marcapaisvenezuela y mantén tu Historia 24h con tu Código de Ticket.</p>
+            </div>
+          </div>
+
+          <div class="space-y-2 pb-1">
+            <button onclick="showScreen('regions')" class="btn-3d btn-shine w-full py-4 px-6 rounded-2xl bg-verde-forest hover:bg-verde-deep text-white font-display font-bold text-lg shadow-[0_5px_0_0_#1B4332] flex items-center justify-center gap-2 animate-pulse-glow">
+              <span>Entrar a jugar</span>
+              <i data-lucide="arrow-right" class="w-5 h-5"></i>
+            </button>
+
+            <button onclick="openPhotoBoothStep()" class="w-full py-2.5 px-4 rounded-2xl bg-tierra-linen hover:bg-tierra-clay/30 text-tierra-dark font-bold text-xs flex items-center justify-center gap-2 transition-all">
+              <i data-lucide="camera" class="w-4 h-4 text-verde-forest"></i>
+              <span>Ir directo al Photo Booth IA</span>
+            </button>
+
+            <button id="home-claim-btn" onclick="openMobileQrAndTicket()" class="hidden w-full py-3 px-4 rounded-2xl bg-tierra-sand hover:bg-tierra-cacao text-white font-bold text-xs shadow-md flex items-center justify-center gap-2 transition-all">
+              <i data-lucide="qr-code" class="w-4 h-4"></i>
+              <span>Ver QR en Teléfono y Descargar Tarjeta 9:16</span>
+            </button>
+          </div>
+        </section>
+
+        <!-- PANTALLA 2: SELECTOR DE REGIONES -->
+        <section id="screen-regions" class="hidden flex-1 flex flex-col p-5">
+          <div class="mb-4">
+            <div class="flex items-center justify-between">
+              <h2 class="font-display font-bold text-2xl text-tierra-dark">Elige una Región</h2>
+              <span id="regions-progress-pill" class="text-xs font-bold px-2.5 py-1 rounded-full bg-verde-mint text-verde-deep">0 / 6 Sellos</span>
+            </div>
+            <p class="text-xs text-tierra-bark mt-1">Completa al menos 1 región para desbloquear el Photo Booth y tu QR de registro.</p>
+          </div>
+
+          <div id="regions-grid" class="grid grid-cols-2 gap-3 pb-4"></div>
+
+          <div id="unlock-banner" class="mt-auto pt-2">
+            <div id="locked-prize-card" class="p-3.5 rounded-2xl bg-tierra-linen border border-tierra-clay/35 flex items-center gap-3">
+              <div class="w-10 h-10 rounded-xl bg-tierra-clay/25 text-tierra-cacao flex items-center justify-center shrink-0">
+                <i data-lucide="lock" class="w-5 h-5"></i>
+              </div>
+              <div class="text-xs">
+                <p class="font-bold text-tierra-dark">Photo Booth y Ticket bloqueados</p>
+                <p class="text-tierra-bark">Completa 1 trivia regional o usa el Photo Booth IA para continuar.</p>
+              </div>
+            </div>
+
+            <button id="unlocked-prize-btn" onclick="openPhotoBoothStep()" class="hidden btn-3d btn-shine w-full p-4 rounded-2xl bg-gradient-to-r from-verde-forest to-verde-deep text-white shadow-[0_4px_0_0_#143326] flex items-center justify-between">
+              <div class="flex items-center gap-3 text-left">
+                <div class="w-10 h-10 rounded-xl bg-white/15 flex items-center justify-center shrink-0">
+                  <i data-lucide="camera" class="w-5 h-5 text-verde-mint"></i>
+                </div>
+                <div>
+                  <span class="block text-[10px] font-extrabold uppercase tracking-wider text-verde-mint">¡Desbloqueado!</span>
+                  <span class="font-display font-bold text-base">Ir al Photo Booth y QR</span>
+                </div>
+              </div>
+              <i data-lucide="chevron-right" class="w-5 h-5"></i>
+            </button>
+          </div>
+        </section>
+
+        <!-- PANTALLA 3: TRIVIA -->
+        <section id="screen-quiz" class="hidden flex-1 flex flex-col p-5">
+          <div class="flex items-center justify-between gap-2 mb-2.5">
+            <button onclick="quitQuiz()" class="w-8 h-8 rounded-full bg-tierra-linen hover:bg-tierra-clay/30 flex items-center justify-center text-tierra-cacao shrink-0">
+              <i data-lucide="x" class="w-4 h-4"></i>
+            </button>
+
+            <div class="flex-1">
+              <div class="flex justify-between text-[11px] font-bold text-tierra-bark mb-1">
+                <span id="quiz-region-label">Región</span>
+                <span id="quiz-step-label">Pregunta 1 de 3</span>
+              </div>
+              <div class="h-2 w-full bg-tierra-linen rounded-full overflow-hidden">
+                <div id="quiz-progress-bar" class="h-full bg-verde-forest rounded-full transition-all duration-300" style="width: 33%"></div>
+              </div>
+            </div>
+
+            <div id="streak-badge" class="hidden px-2 py-1 rounded-xl bg-tierra-sand/25 text-tierra-cacao font-display font-bold text-xs items-center gap-1 shrink-0">
+              <span>🔥</span>
+              <span id="streak-text">x2</span>
+            </div>
+
+            <div id="timer-badge" class="px-2.5 py-1 rounded-xl bg-verde-mint text-verde-deep font-display font-bold text-xs flex items-center gap-1 shrink-0">
+              <i data-lucide="timer" class="w-3.5 h-3.5"></i>
+              <span id="timer-text">15s</span>
+            </div>
+          </div>
+
+          <div class="mb-3">
+            <div class="h-2.5 w-full bg-tierra-linen rounded-full overflow-hidden p-0.5 shadow-inner">
+              <div
+                id="timer-drain-bar"
+                class="h-full rounded-full bg-gradient-to-r from-verde-moss to-verde-forest transition-[width,background-color] duration-100 linear"
+                style="width: 100%;"
+              ></div>
+            </div>
+          </div>
+
+          <div id="question-card" class="bg-white rounded-3xl p-4 sm:p-5 shadow-xs border border-tierra-clay/30 mb-3.5 relative overflow-hidden">
+            <div class="flex items-center justify-between gap-2 mb-2.5">
+              <div id="question-badge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-bold bg-verde-mint text-verde-deep">
+                <i data-lucide="sparkles" class="w-3 h-3"></i>
+                <span>Cultura y Turismo</span>
+              </div>
+
+              <button
+                id="lifeline-5050-btn"
+                onclick="useFiftyFifty()"
+                title="Elimina 1 opción incorrecta (1 uso por región)"
+                class="px-3 py-1 rounded-xl bg-tierra-cacao hover:bg-tierra-dark text-white font-display font-bold text-xs flex items-center gap-1.5 shadow-xs transition-all active:scale-95 disabled:opacity-40 disabled:pointer-events-none"
+              >
+                <i data-lucide="split" class="w-3.5 h-3.5 text-verde-mint"></i>
+                <span>50:50</span>
+                <span id="lifeline-5050-count" class="px-1.5 py-0.5 rounded-full bg-white/20 text-[10px] leading-none">1</span>
+              </button>
+            </div>
+
+            <h3 id="question-text" class="font-display font-bold text-lg sm:text-xl text-tierra-dark leading-snug">
+              ¿Pregunta aquí?
+            </h3>
+          </div>
+
+          <div id="options-container" class="space-y-2.5 flex-1"></div>
+
+          <div id="feedback-drawer" class="hidden mt-3 p-3.5 rounded-2xl border">
+            <div class="flex items-start gap-2.5">
+              <div id="feedback-icon" class="w-7 h-7 rounded-full flex items-center justify-center shrink-0 mt-0.5"></div>
+              <div class="flex-1">
+                <p id="feedback-title" class="font-display font-bold text-sm"></p>
+                <p id="feedback-fact" class="text-xs mt-1 leading-relaxed"></p>
+              </div>
+            </div>
+            <button onclick="nextQuestion()" id="next-question-btn" class="mt-3 w-full py-2.5 rounded-xl font-display font-bold text-sm text-white bg-verde-deep hover:bg-verde-forest transition-colors flex items-center justify-center gap-1.5">
+              <span>Continuar</span>
+              <i data-lucide="arrow-right" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </section>
+
+        <!-- PANTALLA 4: RESULTADO DE LA REGIÓN -->
+        <section id="screen-result" class="hidden flex-1 flex flex-col justify-between p-6 text-center">
+          <div class="my-auto">
+            <div id="result-stamp" class="mx-auto w-24 h-24 rounded-3xl flex items-center justify-center text-5xl shadow-lg mb-4 animate-stamp-slam">
+              🏔️
+            </div>
+
+            <span class="inline-block px-3 py-1 rounded-full bg-verde-mint text-verde-deep font-bold text-xs mb-2">
+              ¡Sello Regional Desbloqueado!
+            </span>
+            <h2 id="result-title" class="font-display font-bold text-2xl text-tierra-dark mb-1">¡Excelente recorrido!</h2>
+            <p id="result-subtitle" class="text-xs text-tierra-bark max-w-xs mx-auto mb-5">
+              Ya puedes pasar al Photo Booth IA o generar tu QR para registrar tus datos y descargar tu Tarjeta 9:16.
+            </p>
+
+            <div class="grid grid-cols-3 gap-2.5 bg-white p-3.5 rounded-2xl border border-tierra-clay/30 shadow-xs mb-5">
+              <div>
+                <span class="block text-[10px] font-bold uppercase text-tierra-bark">Aciertos</span>
+                <span id="res-correct" class="font-display font-bold text-lg text-verde-forest">3/3</span>
+              </div>
+              <div class="border-x border-tierra-clay/20">
+                <span class="block text-[10px] font-bold uppercase text-tierra-bark">Puntos</span>
+                <span id="res-points" class="font-display font-bold text-lg text-verde-deep">+350</span>
+              </div>
+              <div>
+                <span class="block text-[10px] font-bold uppercase text-tierra-bark">Total</span>
+                <span id="res-total" class="font-display font-bold text-lg text-tierra-cacao">350</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="space-y-2.5">
+            <button onclick="openPhotoBoothStep()" class="btn-3d btn-shine w-full py-3.5 px-5 rounded-2xl bg-verde-forest hover:bg-verde-deep text-white font-display font-bold text-base shadow-[0_4px_0_0_#143326] flex items-center justify-center gap-2">
+              <i data-lucide="camera" class="w-5 h-5"></i>
+              <span>Ir al Photo Booth IA</span>
+            </button>
+
+            <button onclick="showScreen('register')" class="w-full py-3 px-5 rounded-2xl bg-tierra-sand hover:bg-tierra-cacao text-white font-bold text-xs flex items-center justify-center gap-2 transition-colors">
+              <i data-lucide="qr-code" class="w-4 h-4"></i>
+              <span>Ir a Registro y QR para Teléfono</span>
+            </button>
+
+            <button onclick="showScreen('regions')" class="w-full py-2.5 px-5 rounded-2xl bg-tierra-linen hover:bg-tierra-clay/30 text-tierra-dark font-bold text-xs transition-colors">
+              Explorar otra región
+            </button>
+          </div>
+        </section>
+
+        <!-- PANTALLA 5: PHOTO BOOTH VERTICAL + IA + VIDEO COMPLETO -->
+        <section id="screen-photobooth" class="hidden flex-1 flex flex-col justify-between p-3.5 bg-[#141210] text-[#F5F0E6] font-montserrat relative">
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <button onclick="stopBoothStream(); stopPubliVideoOverlay(); showScreen('regions')" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white">
+                <i data-lucide="arrow-left" class="w-4 h-4"></i>
+              </button>
+              <span class="text-[10px] tracking-[2px] uppercase text-verde-moss font-bold">FITVEN 2026 • Marca País</span>
+              <div class="w-8"></div>
+            </div>
+
+            <h2 id="booth-heading" class="text-center font-bold text-sm mb-2 leading-snug text-white">
+              Elige tu encuadre y destino
+            </h2>
+
+            <div id="booth-selectors" class="flex flex-col gap-1.5 mb-2">
+              <div class="grid grid-cols-2 gap-1.5 bg-black/40 p-1 rounded-xl border border-white/10">
+                <button type="button" class="py-1.5 px-2 rounded-lg text-[11px] font-semibold bg-verde-forest text-white transition-all" id="mode-selfie" onclick="setBoothMode('selfie')">
+                  Selfie Vertical
+                </button>
+                <button type="button" class="py-1.5 px-2 rounded-lg text-[11px] font-semibold text-stone-400 hover:text-white transition-all" id="mode-group" onclick="setBoothMode('group')">
+                  Grupal Vertical
+                </button>
+              </div>
+
+              <div class="grid grid-cols-2 gap-1.5 bg-black/40 p-1 rounded-xl border border-white/10">
+                <button type="button" class="py-1.5 px-2 rounded-lg text-[11px] font-semibold bg-tierra-sand text-white transition-all" id="dest-medanos" onclick="setBoothDestination('medanos')">
+                  Médanos de Coro
+                </button>
+                <button type="button" class="py-1.5 px-2 rounded-lg text-[11px] font-semibold text-stone-400 hover:text-white transition-all" id="dest-salto" onclick="setBoothDestination('salto')">
+                  Salto Ángel
+                </button>
+              </div>
+
+              <div id="cam-switcher-bar" class="hidden flex items-center justify-center gap-1.5 pt-0.5"></div>
+            </div>
+          </div>
+
+          <div id="booth-frame" class="booth-frame mx-auto my-0.5">
+            <div id="booth-placeholder" class="absolute inset-0 flex flex-col items-center justify-center p-4 text-stone-400 text-center gap-2">
+              <i data-lucide="camera" class="w-9 h-9 text-verde-moss"></i>
+              <span class="text-[11px]">Encuadre vertical listo</span>
+            </div>
+
+            <video id="booth-video" autoplay playsinline muted class="hidden"></video>
+            <img id="booth-result-img" class="hidden" alt="Foto Photo Booth" />
+            <div id="booth-flash" class="hidden absolute inset-0 z-20 bg-white pointer-events-none"></div>
+            <div id="booth-countdown" class="hidden absolute inset-0 z-15 bg-black/55 flex items-center justify-center font-extrabold text-7xl text-white">3</div>
+          </div>
+
+          <div class="mt-2">
+            <div id="booth-ui-start" class="flex flex-col gap-1.5">
+              <div class="grid grid-cols-2 gap-2">
+                <button type="button" onclick="startBoothWithMode('internal')" class="py-2.5 px-3 rounded-xl bg-verde-forest hover:bg-verde-deep text-white font-bold text-xs transition-all active:scale-98">
+                  Cámara Interna
+                </button>
+                <button type="button" onclick="startBoothWithMode('usb')" class="py-2.5 px-3 rounded-xl bg-tierra-sand hover:bg-tierra-cacao text-white font-bold text-xs transition-all active:scale-98">
+                  Cámara USB (Action)
+                </button>
+              </div>
+              <label class="w-full py-2 px-3 rounded-xl bg-white/10 hover:bg-white/15 text-stone-200 font-semibold text-[11px] text-center cursor-pointer transition-colors">
+                Subir Foto desde Galería
+                <input type="file" accept="image/*" onchange="handleGalleryUpload(event)" class="hidden" />
+              </label>
+            </div>
+
+            <div id="booth-ui-camera" class="hidden flex flex-col gap-1.5">
+              <button type="button" onclick="startBoothCountdown()" class="w-full py-3 px-4 rounded-xl bg-verde-forest hover:bg-verde-deep text-white font-bold text-sm transition-all active:scale-98">
+                Tomar Foto
+              </button>
+            </div>
+
+            <div id="booth-ui-preview" class="hidden flex flex-col gap-1.5">
+              <button type="button" id="booth-generate-btn" onclick="processBoothImage()" class="w-full py-3 px-4 rounded-xl bg-verde-forest hover:bg-verde-deep text-white font-bold text-xs sm:text-sm transition-all active:scale-98">
+                Crear Póster en Médanos de Coro
+              </button>
+              <button type="button" onclick="retakeBoothPhoto()" class="w-full py-2 px-4 rounded-xl bg-white/10 hover:bg-white/15 text-white font-semibold text-xs transition-all">
+                Repetir Foto
+              </button>
+            </div>
+
+            <div id="booth-ui-done" class="hidden flex flex-col gap-1.5">
+              <button type="button" onclick="saveImageToGallery('photobooth')" class="w-full py-2.5 px-4 rounded-xl bg-tierra-sand hover:bg-tierra-cacao text-white font-bold text-xs flex items-center justify-center gap-2 transition-all active:scale-98">
+                <i data-lucide="image-down" class="w-4 h-4"></i>
+                <span>Descargar Foto en Teléfono</span>
+              </button>
+
+              <button type="button" onclick="insertPosterIntoPassport()" class="btn-3d btn-shine w-full py-3 px-4 rounded-xl bg-verde-forest hover:bg-verde-deep text-white font-extrabold text-xs flex items-center justify-center gap-2 shadow-[0_3px_0_0_#0f2419]">
+                <i data-lucide="qr-code" class="w-4 h-4"></i>
+                <span>Continuar al QR / Registro y Tarjeta 9:16</span>
+              </button>
+
+              <button type="button" onclick="resetBoothExperience()" class="w-full py-1.5 px-4 rounded-xl bg-white/10 hover:bg-white/15 text-stone-300 font-semibold text-[11px] transition-all">
+                Tomar Otra Foto
+              </button>
+            </div>
+
+            <p id="booth-error-box" class="hidden text-red-400 text-[11px] mt-1.5 text-center leading-snug break-words"></p>
+          </div>
+
+          <div id="booth-ai-loader" class="hidden fixed inset-0 z-50 bg-black flex flex-col justify-between p-3">
+            <div class="w-full flex items-center justify-between text-white px-1 z-10">
+              <span id="booth-loader-label" class="px-3 py-1 rounded-full bg-white/15 text-xs font-bold text-verde-mint flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-verde-moss animate-ping"></span>
+                <span>Reproduciendo video completo...</span>
+              </span>
+
+              <button
+                type="button"
+                onclick="togglePubliMute()"
+                title="Audio del video"
+                class="px-3 py-1.5 rounded-full bg-white/15 hover:bg-white/25 text-white text-xs font-bold flex items-center gap-1"
+              >
+                <i id="publi-sound-icon" data-lucide="volume-2" class="w-3.5 h-3.5"></i>
+                <span>Audio</span>
+              </button>
+            </div>
+
+            <div class="flex-1 w-full flex items-center justify-center overflow-hidden my-2">
+              <video
+                id="publi-video"
+                src="publi.mp4"
+                preload="auto"
+                playsinline
+                class="w-full h-full object-contain bg-black"
+              ></video>
+            </div>
+
+            <div class="w-full text-center text-[11px] text-stone-300 pb-1">
+              El resultado aparecerá automáticamente al finalizar el video.
+            </div>
+          </div>
+        </section>
+
+        <!-- PANTALLA 6: QR DE CONTINUACIÓN EN TELÉFONO + FORMULARIO DE REGISTRO -->
+        <section id="screen-register" class="hidden flex-1 flex flex-col p-4">
+          <div class="flex items-center gap-2 mb-2.5">
+            <button onclick="showScreen('photobooth')" class="w-8 h-8 rounded-full bg-tierra-linen flex items-center justify-center text-tierra-cacao">
+              <i data-lucide="arrow-left" class="w-4 h-4"></i>
+            </button>
+            <div class="flex-1">
+              <h2 class="font-display font-bold text-lg text-tierra-dark leading-tight">Escanea QR o Regístrate</h2>
+              <p id="reg-corte-badge" class="text-[11px] font-bold text-verde-forest">1 Ticket por persona al día • FITVEN 2026</p>
+            </div>
+          </div>
+
+          <!-- Bloque QR para continuar en el teléfono -->
+          <div class="bg-white border border-tierra-clay/35 rounded-2xl p-3 mb-3 flex items-center gap-3 shadow-xs">
+            <div class="w-20 h-20 bg-[#F5F0E6] p-1.5 rounded-xl border border-verde-forest/25 flex items-center justify-center shrink-0">
+              <div id="continue-phone-qrcode"></div>
+            </div>
+            <div class="flex-1 min-w-0">
+              <span class="block text-[9px] font-extrabold uppercase tracking-wider text-verde-forest">Paso 2 • Continuar en tu Teléfono</span>
+              <p class="font-display font-bold text-xs text-tierra-dark leading-snug">Escanea este QR para abrir tu sesión en el celular</p>
+              <p class="text-[10px] text-tierra-bark mt-0.5 leading-tight">Ingresa tus datos, descarga tu Tarjeta 9:16 y súbela a tus Historias con <strong>#FitVen2026</strong>.</p>
+              <button type="button" onclick="copyContinueLink()" class="mt-1.5 text-[10px] font-extrabold text-verde-deep underline flex items-center gap-1">
+                <i data-lucide="link" class="w-3 h-3"></i>
+                <span id="copy-link-label">Copiar enlace para teléfono</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="bg-gradient-to-r from-verde-deep to-tierra-cacao text-white p-2.5 rounded-2xl mb-2.5 flex items-center gap-3">
+            <div class="w-11 h-14 rounded-xl bg-black/30 border border-verde-mint/70 overflow-hidden shrink-0 flex items-center justify-center">
+              <img id="reg-poster-thumb" alt="Foto seleccionada" class="hidden w-full h-full object-cover object-top" />
+              <i id="reg-poster-icon" data-lucide="award" class="w-5 h-5 text-verde-mint"></i>
+            </div>
+            <div class="flex-1 min-w-0">
+              <span class="block text-[9px] uppercase tracking-wider text-verde-mint font-bold">Tarjeta 9:16 • Sorteo Diario</span>
+              <p id="form-score-summary" class="font-display font-bold text-sm text-white truncate">0 pts · 0 Sellos</p>
+              <p id="reg-window-info" class="text-[10px] text-tierra-linen/90 truncate">Corte activo • 1 Ganador + 2 Suplentes</p>
+            </div>
+          </div>
+
+          <p id="reg-duplicate-error" class="hidden mb-2 p-2.5 rounded-xl bg-red-100 border border-red-300 text-red-800 text-[11px] font-bold leading-snug"></p>
+
+          <form id="prize-form" onsubmit="submitRegistration(event)" class="space-y-2 flex-1 flex flex-col">
+            <div>
+              <label class="block text-[11px] font-bold text-tierra-dark mb-0.5">Nombre y Apellido *</label>
+              <input type="text" id="inp-name" required placeholder="Tu nombre y apellido"
+                class="w-full px-3 py-2 rounded-xl bg-white border border-tierra-clay/40 text-sm focus:outline-none focus:border-verde-forest focus:ring-2 focus:ring-verde-mint" />
+            </div>
+
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="block text-[11px] font-bold text-tierra-dark mb-0.5">Cédula / Documento *</label>
+                <input type="text" id="inp-id" required placeholder="V-20.123.456"
+                  class="w-full px-3 py-2 rounded-xl bg-white border border-tierra-clay/40 text-sm focus:outline-none focus:border-verde-forest focus:ring-2 focus:ring-verde-mint" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold text-tierra-dark mb-0.5">WhatsApp *</label>
+                <input type="tel" id="inp-phone" required placeholder="0414-0000000"
+                  class="w-full px-3 py-2 rounded-xl bg-white border border-tierra-clay/40 text-sm focus:outline-none focus:border-verde-forest focus:ring-2 focus:ring-verde-mint" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="block text-[11px] font-bold text-tierra-dark mb-0.5">@Usuario IG o TikTok *</label>
+                <input type="text" id="inp-ig" required placeholder="@tuusuario"
+                  class="w-full px-3 py-2 rounded-xl bg-white border border-tierra-clay/40 text-sm focus:outline-none focus:border-verde-forest focus:ring-2 focus:ring-verde-mint" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold text-tierra-dark mb-0.5">Estado *</label>
+                <select id="inp-state" required
+                  class="w-full px-2.5 py-2 rounded-xl bg-white border border-tierra-clay/40 text-sm focus:outline-none focus:border-verde-forest">
+                  <option value="">Seleccionar...</option>
+                  <option>Distrito Capital</option>
+                  <option>Amazonas</option>
+                  <option>Anzoátegui</option>
+                  <option>Apure</option>
+                  <option>Aragua</option>
+                  <option>Barinas</option>
+                  <option>Bolívar</option>
+                  <option>Carabobo</option>
+                  <option>Cojedes</option>
+                  <option>Delta Amacuro</option>
+                  <option>Falcón</option>
+                  <option>Guárico</option>
+                  <option>La Guaira</option>
+                  <option>Lara</option>
+                  <option>Mérida</option>
+                  <option>Miranda</option>
+                  <option>Monagas</option>
+                  <option>Nueva Esparta</option>
+                  <option>Portuguesa</option>
+                  <option>Sucre</option>
+                  <option>Táchira</option>
+                  <option>Trujillo</option>
+                  <option>Yaracuy</option>
+                  <option>Zulia</option>
+                  <option>En el exterior</option>
+                </select>
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-[11px] font-bold text-tierra-dark mb-0.5">Correo Electrónico (opcional)</label>
+              <input type="email" id="inp-email" placeholder="tucorreo@ejemplo.com"
+                class="w-full px-3 py-1.5 rounded-xl bg-white border border-tierra-clay/40 text-sm focus:outline-none focus:border-verde-forest focus:ring-2 focus:ring-verde-mint" />
+            </div>
+
+            <label class="flex items-start gap-2 pt-0.5 cursor-pointer">
+              <input type="checkbox" required class="mt-0.5 rounded text-verde-forest focus:ring-verde-forest" />
+              <span class="text-[10px] text-tierra-bark leading-tight">
+                Acepto las bases FITVEN 2026: 1 ticket por día, cuenta pública en IG/TikTok, seguir a @marcapaisvenezuela y publicar mi Tarjeta 9:16 en Historias por 24h con #FitVen2026.
+              </span>
+            </label>
+
+            <div class="mt-auto pt-1.5">
+              <button id="submit-prize-btn" type="submit" class="btn-3d btn-shine w-full py-3.5 rounded-2xl bg-verde-forest hover:bg-verde-deep text-white font-display font-bold text-base shadow-[0_4px_0_0_#143326] flex items-center justify-center gap-2">
+                <i data-lucide="ticket" class="w-5 h-5"></i>
+                <span>Generar Tarjeta 9:16 y Ticket Único</span>
+              </button>
+            </div>
+          </form>
+        </section>
+
+        <!-- PANTALLA 7: TARJETA VERTICAL 9:16 + DESCARGA EN TELÉFONO -->
+        <section id="screen-ticket" class="hidden flex-1 flex flex-col justify-between p-4">
+          <div id="passport-export-card" class="vertical-passport">
+            <div class="earth-top-bar h-2 w-full shrink-0"></div>
+
+            <div class="p-3.5 flex-1 flex flex-col justify-between">
+              <div class="flex items-center justify-between gap-2 pb-2 border-b border-white/15">
+                <div class="bg-[#F5F0E6] rounded-xl px-2 py-1 flex items-center justify-center shrink-0 shadow-xs">
+                  <img
+                    src="marcapais.png"
+                    alt="Marca País"
+                    class="h-5 w-auto object-contain logo-verde-tierra"
+                    onerror="this.style.display='none'; this.nextElementSibling.style.display='inline';"
+                  />
+                  <span style="display:none;" class="font-montserrat font-bold text-[10px] text-verde-deep">MARCA PAÍS</span>
+                </div>
+
+                <div class="text-right">
+                  <span class="block text-[8px] font-bold uppercase tracking-widest text-verde-mint">Tarjeta 9:16 • FITVEN 2026</span>
+                  <span id="ticket-corte-label" class="font-montserrat font-extrabold text-[10px] text-white">SORTEO DIARIO</span>
+                </div>
+              </div>
+
+              <div class="my-2 flex flex-col items-center">
+                <div class="w-32 aspect-[3/4] rounded-2xl bg-black/35 border-2 border-tierra-sand overflow-hidden shadow-lg flex items-center justify-center">
+                  <img id="ticket-user-photo" alt="Foto Tarjeta 9:16" class="hidden w-full h-full object-cover object-top" />
+                  <div id="ticket-photo-fallback" class="text-center text-verde-mint p-2">
+                    <i data-lucide="award" class="w-8 h-8 mx-auto mb-1"></i>
+                    <span class="block text-[9px] font-bold uppercase">Viajero VE</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="bg-black/25 rounded-2xl p-2.5 space-y-1.5 border border-white/10">
+                <div class="flex items-center justify-between gap-2 border-b border-white/10 pb-1">
+                  <div class="min-w-0">
+                    <span class="block text-[8px] uppercase tracking-wider text-verde-mint font-semibold">Participante</span>
+                    <p id="ticket-name" class="font-montserrat font-bold text-xs text-white truncate">Nombre Participante</p>
+                  </div>
+                  <span id="ticket-handle" class="px-2 py-0.5 rounded-full bg-tierra-sand text-white text-[9px] font-extrabold truncate max-w-[110px]">
+                    @usuario
+                  </span>
+                </div>
+
+                <div class="grid grid-cols-2 gap-2 text-left">
+                  <div>
+                    <span class="block text-[8px] uppercase text-verde-mint font-semibold">Documento</span>
+                    <p id="ticket-id" class="font-montserrat font-semibold text-[11px] text-white truncate">V-00.000.000</p>
+                  </div>
+                  <div class="text-right">
+                    <span class="block text-[8px] uppercase text-verde-mint font-semibold">Puntaje / Sellos</span>
+                    <p id="ticket-score" class="font-montserrat font-bold text-[11px] text-verde-mint">0 pts · 0 Sellos</p>
+                  </div>
+                </div>
+
+                <div class="pt-1 border-t border-white/10 flex items-center justify-between">
+                  <span class="text-[8px] uppercase text-verde-mint font-semibold">Sellos</span>
+                  <div id="ticket-stamps-icons" class="flex items-center gap-1 text-xs"></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="border-t border-dashed border-white/25 py-2.5 px-3.5 bg-black/35 flex items-center justify-between shrink-0">
+              <div>
+                <span class="block text-[8px] uppercase tracking-widest text-verde-mint font-semibold">Código Único de Ticket</span>
+                <span id="ticket-code" class="font-montserrat font-extrabold text-sm tracking-wider text-white">MP-0418</span>
+              </div>
+              <div class="text-right">
+                <span class="block text-[9px] font-extrabold text-verde-mint">@marcapaisvenezuela</span>
+                <span class="block text-[9px] font-bold text-white">#FitVen2026</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="my-2 p-2.5 rounded-2xl bg-verde-mint/60 border border-verde-leaf/35 flex items-center gap-2.5">
+            <div class="w-8 h-8 rounded-xl bg-verde-forest text-white flex items-center justify-center shrink-0">
+              <i data-lucide="share-2" class="w-4 h-4"></i>
+            </div>
+            <p class="text-[10px] leading-snug text-tierra-dark">
+              <strong>Paso 4 (Activación):</strong> Descarga tu <strong>Tarjeta 9:16</strong>, sigue a <strong>@marcapaisvenezuela</strong> y súbela a tus <strong>Historias</strong> (cuenta pública, 24h) etiquetando y usando <strong>#FitVen2026</strong>.
+            </p>
+          </div>
+
+          <div class="space-y-2">
+            <button id="download-ticket-btn" onclick="saveImageToGallery('passport')" class="btn-3d btn-shine w-full py-3 px-4 rounded-2xl bg-verde-forest hover:bg-verde-deep text-white font-display font-bold text-sm shadow-[0_4px_0_0_#143326] flex items-center justify-center gap-2">
+              <i data-lucide="download" class="w-4 h-4"></i>
+              <span>Descargar Tarjeta 9:16 en Teléfono</span>
+            </button>
+
+            <div class="grid grid-cols-2 gap-2">
+              <button onclick="copyTicketCode()" class="py-2 px-3 rounded-xl bg-tierra-linen hover:bg-tierra-clay/30 text-tierra-dark font-bold text-xs flex items-center justify-center gap-1.5">
+                <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                <span id="copy-label">Copiar Código</span>
+              </button>
+              <button onclick="openTicketQrModal()" class="py-2 px-3 rounded-xl bg-verde-mint hover:bg-verde-moss/30 text-verde-deep font-bold text-xs flex items-center justify-center gap-1.5">
+                <i data-lucide="qr-code" class="w-3.5 h-3.5"></i>
+                <span>QR en Teléfono</span>
+              </button>
+            </div>
+
+            <button onclick="resetFullSession()" class="w-full py-1.5 rounded-xl text-[11px] font-bold text-tierra-bark hover:text-tierra-dark flex items-center justify-center gap-1">
+              <i data-lucide="rotate-ccw" class="w-3 h-3"></i>
+              <span>Siguiente Jugador (Reiniciar Stand)</span>
+            </button>
+          </div>
+        </section>
+
+      </div>
+
+      <!-- MODAL PASAPORTE DE SELLOS -->
+      <div id="passport-modal" class="hidden absolute inset-0 bg-black/60 backdrop-blur-xs z-50 flex items-end sm:items-center justify-center p-4">
+        <div class="bg-[#F5F0E6] w-full rounded-3xl p-5 shadow-2xl border border-tierra-clay/30">
+          <div class="flex items-center justify-between mb-3">
+            <div class="flex items-center gap-2">
+              <div class="w-9 h-9 rounded-xl bg-verde-mint text-verde-deep flex items-center justify-center">
+                <i data-lucide="book-open" class="w-5 h-5"></i>
+              </div>
+              <div>
+                <h3 class="font-display font-bold text-lg text-tierra-dark leading-none">Pasaporte Venezuela</h3>
+                <span class="text-[11px] text-tierra-bark">Colecciona los 6 sellos regionales</span>
+              </div>
+            </div>
+            <button onclick="closePassport()" class="w-8 h-8 rounded-full bg-tierra-linen flex items-center justify-center text-tierra-cacao">
+              <i data-lucide="x" class="w-4 h-4"></i>
+            </button>
+          </div>
+
+          <div id="passport-grid" class="grid grid-cols-3 gap-2.5 my-4"></div>
+
+          <button onclick="closePassport()" class="w-full py-3 rounded-xl bg-verde-forest text-white font-display font-bold text-sm">
+            ¡Entendido!
+          </button>
+        </div>
+      </div>
+
+      <!-- MODAL MODO ACTIVACIÓN EN EVENTOS + CORTES FITVEN -->
+      <div id="event-modal" class="hidden absolute inset-0 bg-black/70 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+        <div class="bg-[#F5F0E6] w-full max-w-[365px] max-h-[90dvh] overflow-y-auto rounded-3xl p-4 shadow-2xl text-center border border-tierra-clay/30">
+          <div class="flex items-center justify-between mb-2">
+            <span class="px-2.5 py-1 rounded-full bg-verde-mint text-verde-deep font-bold text-[10px] uppercase tracking-wider">
+              FITVEN 2026 • QR &amp; Bases
+            </span>
+            <button onclick="closeEventModal()" class="w-8 h-8 rounded-full bg-tierra-linen flex items-center justify-center text-tierra-cacao">
+              <i data-lucide="x" class="w-4 h-4"></i>
+            </button>
+          </div>
+
+          <h3 class="font-display font-bold text-lg text-tierra-dark">Escanea y Continúa en tu Teléfono</h3>
+          <p class="text-[11px] text-tierra-bark mt-0.5 mb-2.5">
+            Abre la sesión en tu celular para registrar tus datos y descargar tu Tarjeta 9:16.
+          </p>
+
+          <div class="mx-auto w-40 h-40 bg-white p-2 rounded-2xl border-2 border-verde-forest/30 shadow-inner flex items-center justify-center mb-3">
+            <div id="event-qrcode"></div>
+          </div>
+
+          <div class="bg-white/85 border border-tierra-clay/30 rounded-2xl p-2.5 text-left text-[10px] text-tierra-dark space-y-1 mb-3">
+            <p class="font-extrabold text-verde-deep uppercase tracking-wider">Cortes de Sorteo Diarios (En Vivo)</p>
+            <p>• <strong>Corte 1 (Mañana):</strong> 10:00 a.m.–12:45 p.m. · Sorteo 1:00 p.m.</p>
+            <p>• <strong>Corte 2 (Tarde):</strong> 1:05 p.m.–4:45 p.m. · Sorteo 5:00 p.m.</p>
+            <p>• <strong>Corte 3 (Estelar):</strong> 5:05 p.m.–7:45 p.m. · Sorteo 8:00 p.m.</p>
+            <p class="pt-1 border-t border-tierra-clay/20 text-tierra-bark">
+              Cuenta pública IG/TikTok · 1 ticket/día · Historia visible 24h con <strong>@marcapaisvenezuela</strong> y <strong>#FitVen2026</strong>.
+            </p>
+          </div>
+
+          <div class="space-y-2">
+            <button onclick="toggleAppFullscreen()" class="w-full py-2.5 px-4 rounded-xl bg-verde-forest hover:bg-verde-deep text-white font-bold text-xs flex items-center justify-center gap-2">
+              <i data-lucide="maximize-2" class="w-4 h-4"></i>
+              <span>Pantalla Completa (Modo App)</span>
+            </button>
+
+            <button onclick="resetFullSession(); closeEventModal();" class="btn-3d w-full py-2.5 px-4 rounded-2xl bg-tierra-cacao hover:bg-tierra-dark text-white font-display font-bold text-xs shadow-[0_4px_0_0_#2b1a17] flex items-center justify-center gap-2">
+              <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+              <span>Reiniciar para Siguiente Jugador</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- MODAL VISOR PARA GUARDAR DIRECTO EN GALERÍA -->
+      <div id="gallery-save-modal" class="hidden fixed inset-0 bg-black/85 backdrop-blur-xs z-50 flex flex-col items-center justify-center p-4">
+        <div class="bg-[#141210] border border-white/15 rounded-3xl p-4 max-w-sm w-full text-center text-white">
+          <div class="flex items-center justify-between mb-2">
+            <span id="gallery-modal-title" class="text-xs font-bold text-verde-mint">Guardar en Galería</span>
+            <button onclick="closeGallerySaveModal()" class="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center text-white">
+              <i data-lucide="x" class="w-4 h-4"></i>
+            </button>
+          </div>
+          <p class="text-[11px] text-stone-300 mb-3">
+            Mantén presionada la imagen y selecciona <strong>"Guardar en Fotos"</strong> o <strong>"Descargar imagen"</strong> para subirla a tus Historias.
+          </p>
+          <img id="gallery-modal-img" alt="Imagen lista para guardar" class="w-full max-h-[58dvh] object-contain rounded-2xl bg-black mx-auto mb-3" />
+          <button onclick="closeGallerySaveModal()" class="w-full py-2.5 rounded-xl bg-verde-forest text-white font-bold text-xs">
+            Listo
+          </button>
+        </div>
+      </div>
+
+    </main>
+  </div>
+
+  <canvas id="canvas" width="768" height="1024" style="position:fixed; left:-9999px; top:-9999px;"></canvas>
+
+  <script>
+    const WORKER_URL = "https://barbarieentertainment.jesusdavid-chacons.workers.dev";
+    const LOGO_PATH = "./marcapais.png";
+    const FAST_MODEL_CONFIG = {
+      model: "gemini-2.5-flash-image",
+      resolution: "2K"
+    };
+
+    const CORTES_FITVEN = [
+      { id: 'corte-1', label: 'Corte 1 · Mañana (Sorteo 1:00 p.m.)', window: '10:00 a.m. – 12:45 p.m.' },
+      { id: 'corte-2', label: 'Corte 2 · Tarde (Sorteo 5:00 p.m.)', window: '1:05 p.m. – 4:45 p.m.' },
+      { id: 'corte-3', label: 'Corte 3 · Estelar (Sorteo 8:00 p.m.)', window: '5:05 p.m. – 7:45 p.m.' }
+    ];
+
+    function getActiveCorteFitven() {
+      const now = new Date();
+      const mins = now.getHours() * 60 + now.getMinutes();
+      if (mins < 13 * 60 + 5) return CORTES_FITVEN[0];
+      if (mins < 17 * 60 + 5) return CORTES_FITVEN[1];
+      return CORTES_FITVEN[2];
+    }
+
+    const REGIONS_DATA = [
+      {
+        id: 'andes',
+        name: 'Los Andes',
+        states: 'Mérida · Táchira · Trujillo',
+        icon: '🏔️',
+        color: 'from-verde-deep to-verde-forest',
+        questions: [
+          {
+            category: 'Récord Mundial',
+            q: '¿Cuál es una de las características más famosas del Teleférico Mukumbarí en Mérida?',
+            options: [
+              'Es el teleférico más alto y largo del mundo',
+              'Cruza directamente sobre el Lago de Maracaibo',
+              'Es el primer tren subterráneo de Sudamérica'
+            ],
+            answer: 0,
+            fact: 'El Sistema Teleférico Mukumbarí asciende hasta los 4.765 m s. n. m. en el Pico Espejo, siendo el más alto y largo del planeta.'
+          },
+          {
+            category: 'Gastronomía Andina',
+            q: '¿Qué bebida tradicional caliente se prepara en los páramos andinos con papelón, especias y miche?',
+            options: ['Chicha criolla', 'Calentaíto', 'Papelón con limón'],
+            answer: 1,
+            fact: 'El calentaíto andino combina hierbas aromáticas, especias dulces, panela de papelón y aguardiente tradicional de los Andes.'
+          },
+          {
+            category: 'Naturaleza Única',
+            q: '¿Qué planta emblemática cubre los valles altos de los páramos de Mérida, Táchira y Trujillo?',
+            options: ['El Frailejón', 'La Palma Real', 'El Bucare Ceibo'],
+            answer: 0,
+            fact: 'Los frailejones (Espeletia) absorben agua de la neblina y regulan las cuencas hídricas de alta montaña.'
+          }
+        ]
+      },
+      {
+        id: 'oriente',
+        name: 'Oriente e Insular',
+        states: 'Nva. Esparta · Sucre · Anzoátegui · Monagas',
+        icon: '🏝️',
+        color: 'from-verde-forest to-verde-leaf',
+        questions: [
+          {
+            category: 'Patrimonio Natural',
+            q: '¿Qué monumento natural en Monagas es famoso por ser hogar del ave nocturna Guácharo?',
+            options: ['Cueva del Guácharo', 'Médanos de Coro', 'Roraima Tepuy'],
+            answer: 0,
+            fact: 'Fue el primer Monumento Natural decretado en Venezuela en 1949 y explorado científicamente por Alexander von Humboldt.'
+          },
+          {
+            category: 'Productos Marca País',
+            q: '¿Qué ají dulce venezolano cuenta con Denominación de Origen Controlada en la Isla de Margarita?',
+            options: ['Ají Margariteño', 'Ají Rocoto', 'Ají Jalapeño'],
+            answer: 0,
+            fact: 'El Ají Margariteño es pilar de la gastronomía oriental por su aroma intenso y dulzor sin picor excesivo.'
+          },
+          {
+            category: 'Paraíso Caribeño',
+            q: '¿Qué parque nacional marino combina cayos, manglares y playas entre Anzoátegui y Sucre?',
+            options: ['Parque Nacional Mochima', 'Parque Nacional Canaima', 'Parque Nacional Henri Pittier'],
+            answer: 0,
+            fact: 'Mochima es reconocido mundialmente por sus aguas cristalinas, bahías tranquilas y avistamiento de delfines.'
+          }
+        ]
+      },
+      {
+        id: 'guayana',
+        name: 'Guayana y Amazonas',
+        states: 'Bolívar · Amazonas · Delta Amacuro',
+        icon: '🌊',
+        color: 'from-tierra-cacao to-verde-forest',
+        questions: [
+          {
+            category: 'Maravilla Natural',
+            q: '¿Cuál es la altura aproximada del Salto Ángel (Kerepakupai Vená), la cascada más alta del mundo?',
+            options: ['979 metros', '450 metros', '1.420 metros'],
+            answer: 0,
+            fact: 'Ubicado en el Parque Nacional Canaima, el Salto Ángel cae desde la cima del Auyantepuy con 979 metros de altura.'
+          },
+          {
+            category: 'Geología Ancestral',
+            q: '¿Cómo se llaman las mesetas de cumbres planas y paredes verticales típicas de la Gran Sabana?',
+            options: ['Tepuyes', 'Médanos', 'Morros'],
+            answer: 0,
+            fact: 'Los tepuyes pertenecen al Escudo Guayanés, una de las formaciones geológicas más antiguas de la Tierra.'
+          },
+          {
+            category: 'Arterias Fluviales',
+            q: '¿Cuál es el río más largo y caudaloso de Venezuela, vital para toda la región de Guayana?',
+            options: ['Río Orinoco', 'Río Chama', 'Río Tuy'],
+            answer: 0,
+            fact: 'Con más de 2.140 km, el Orinoco es el tercer río más caudaloso del mundo y desemboca en un inmenso delta en el Atlántico.'
+          }
+        ]
+      },
+      {
+        id: 'occidente',
+        name: 'Occidente y Zulia',
+        states: 'Zulia · Falcón · Lara · Yaracuy',
+        icon: '⚡',
+        color: 'from-tierra-sand to-tierra-cacao',
+        questions: [
+          {
+            category: 'Fenómeno Récord',
+            q: '¿Qué fenómeno meteorológico del sur del Lago de Maracaibo posee un Récord Guinness por su frecuencia de rayos?',
+            options: ['Relámpago del Catatumbo', 'Aurora Boreal', 'Tormenta de Santa Rosa'],
+            answer: 0,
+            fact: 'El Relámpago del Catatumbo produce cientos de descargas eléctricas por hora durante gran parte del año.'
+          },
+          {
+            category: 'Paisaje Costero',
+            q: '¿Qué parque nacional en el estado Falcón destaca por sus dunas de arena dorada junto al mar?',
+            options: ['Médanos de Coro', 'Sierra Nevada', 'El Ávila (Waraira Repano)'],
+            answer: 0,
+            fact: 'Los Médanos de Coro forman un paisaje desértico costero único en el Caribe venezolano.'
+          },
+          {
+            category: 'Capital Musical',
+            q: '¿Qué ciudad del estado Lara es conocida como la Capital Musical de Venezuela y tierra del cuatro y el golpe tocuyano?',
+            options: ['Barquisimeto', 'Punto Fijo', 'Cabimas'],
+            answer: 0,
+            fact: 'Barquisimeto es cuna de grandes luthiers, orquestas y crepusculares atardeceres.'
+          }
+        ]
+      },
+      {
+        id: 'llanos',
+        name: 'Los Llanos',
+        states: 'Apure · Barinas · Guárico · Portuguesa · Cojedes',
+        icon: '🐎',
+        color: 'from-tierra-bark to-tierra-sand',
+        questions: [
+          {
+            category: 'Identidad Cultural',
+            q: '¿Cuál es el baile y género musical tradicional por excelencia de los llanos venezolanos?',
+            options: ['El Joropo', 'La Gaita de Furro', 'El Calipso'],
+            answer: 0,
+            fact: 'Al son de arpa, cuatro y maracas, el joropo es Patrimonio Cultural de la Nación y símbolo de nuestra identidad.'
+          },
+          {
+            category: 'Biodiversidad',
+            q: '¿Cuál es el roedor más grande del mundo que habita en los hatos y esteros de los llanos venezolanos?',
+            options: ['El Chigüire', 'La Lapa', 'El Cunaguaro'],
+            answer: 0,
+            fact: 'El chigüire convive en manadas junto a garzas, corocoras rojas y caimanes del Orinoco en los llanos inundables.'
+          },
+          {
+            category: 'Cuna de Aventura',
+            q: '¿Qué estado llanero es famoso internacionalmente por el rafting en los ríos Acequias y Sinigüis?',
+            options: ['Barinas', 'Guárico', 'Cojedes'],
+            answer: 0,
+            fact: 'El piedemonte andino-llanero de Barinas ofrece ríos de aguas rápidas ideales para el ecoturismo de aventura.'
+          }
+        ]
+      },
+      {
+        id: 'central',
+        name: 'Central y Capital',
+        states: 'Caracas · Miranda · Aragua · Carabobo · La Guaira',
+        icon: '🏛️',
+        color: 'from-verde-leaf to-verde-deep',
+        questions: [
+          {
+            category: 'Cacao de Excelencia',
+            q: '¿Qué localidad costera de Aragua es mundialmente famosa por producir uno de los mejores cacaos finos de aroma?',
+            options: ['Chuao', 'Colonia Tovar', 'El Hatillo'],
+            answer: 0,
+            fact: 'El Cacao de Chuao cuenta con Denominación de Origen Controlada y es codiciado por los maestros chocolateros del mundo.'
+          },
+          {
+            category: 'Pulmón Vegetal',
+            q: '¿Cómo se llama el cerro y parque nacional que separa a Caracas del Mar Caribe?',
+            options: ['Waraira Repano (El Ávila)', 'Pico Bolívar', 'Cerro Autana'],
+            answer: 0,
+            fact: 'El Waraira Repano es el ícono natural de la capital y ofrece vistas panorámicas de la ciudad y el litoral central.'
+          },
+          {
+            category: 'Historia Patria',
+            q: '¿En qué campo del estado Carabobo se selló la Independencia de Venezuela el 24 de junio de 1821?',
+            options: ['Campo de Carabobo', 'Campo de Boyacá', 'Sabana de Mucuchíes'],
+            answer: 0,
+            fact: 'El Monumento de Carabobo conmemora la gesta histórica liderada por el Libertador Simón Bolívar.'
+          }
+        ]
+      }
+    ];
+
+    const QUESTION_TIME_LIMIT = 15;
+
+    const state = {
+      score: 0,
+      streak: 0,
+      completedRegions: [],
+      currentRegion: null,
+      currentQuestionIndex: 0,
+      sessionCorrect: 0,
+      sessionPoints: 0,
+      fiftyFiftyUsedInRegion: false,
+      timeLeft: QUESTION_TIME_LIMIT,
+      timerInterval: null,
+      answered: false,
+      soundEnabled: true,
+      selectedMode: 'selfie',
+      selectedDestination: 'medanos',
+      isMirrored: false,
+      capturedDataUrl: null,
+      generatedPosterDataUrl: null,
+      aiJobDone: false,
+      aiJobError: null,
+      publiEnded: false,
+      registration: null
+    };
+
+    let currentBoothStream = null;
+
+    function getTodayKey() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    function getDailyRegistry() {
+      try {
+        const raw = localStorage.getItem(`fitven_daily_${getTodayKey()}`);
+        return raw ? JSON.parse(raw) : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function saveDailyRegistryEntry(entry) {
+      try {
+        const list = getDailyRegistry();
+        list.push(entry);
+        localStorage.setItem(`fitven_daily_${getTodayKey()}`, JSON.stringify(list));
+      } catch (e) {}
+    }
+
+    function checkDuplicateToday(docId, phone, ig) {
+      const normDoc = (docId || '').replace(/[^a-zA-Z0-9]/g, '').toUpperCase();
+      const normPhone = (phone || '').replace(/\D/g, '');
+      const normIg = (ig || '').replace(/^@+/, '').trim().toLowerCase();
+
+      const list = getDailyRegistry();
+      return list.find(item =>
+        (normDoc && item.normDoc === normDoc) ||
+        (normPhone && normPhone.length >= 7 && item.normPhone === normPhone) ||
+        (normIg && item.normIg === normIg)
+      ) || null;
+    }
+
+    function generateTicketCode() {
+      const list = getDailyRegistry();
+      const num = 418 + list.length + Math.floor(Math.random() * 40);
+      return `MP-${String(num).padStart(4, '0')}`;
+    }
+
+    function buildContinuePhoneUrl() {
+      const payload = {
+        s: state.score,
+        r: state.completedRegions,
+        d: state.selectedDestination,
+        m: state.selectedMode,
+        reg: state.registration || null
+      };
+      try {
+        const json = JSON.stringify(payload);
+        const b64 = btoa(unescape(encodeURIComponent(json))).replace(/=+$/, '');
+        const baseUrl = `${window.location.origin}${window.location.pathname}`;
+        return `${baseUrl}#fitven=${encodeURIComponent(b64)}`;
+      } catch (e) {
+        return window.location.href;
+      }
+    }
+
+    function renderQrIntoElement(containerId, text, size = 140) {
+      const el = document.getElementById(containerId);
+      if (!el || typeof QRCode !== 'function') return;
+      el.innerHTML = '';
+      new QRCode(el, {
+        text,
+        width: size,
+        height: size,
+        colorDark: '#1B4332',
+        colorLight: '#ffffff',
+        correctLevel: QRCode.CorrectLevel.M
+      });
+    }
+
+    function restoreSessionFromHash() {
+      const h = window.location.hash || '';
+      const match = h.match(/#fitven=([^&]+)/);
+      if (!match) return;
+      try {
+        let b64 = decodeURIComponent(match[1]);
+        while (b64.length % 4) b64 += '=';
+        const json = decodeURIComponent(escape(atob(b64)));
+        const data = JSON.parse(json);
+
+        if (typeof data.s === 'number') state.score = data.s;
+        if (Array.isArray(data.r)) state.completedRegions = data.r;
+        if (data.d) state.selectedDestination = data.d;
+        if (data.m) state.selectedMode = data.m;
+        if (data.reg) state.registration = data.reg;
+
+        updateHeaderUI();
+        updateHomeButtons();
+
+        if (state.registration) {
+          renderFinalTicketCard();
+          showScreen('ticket');
+        } else {
+          prepareRegisterScreen();
+          showScreen('register');
+        }
+      } catch (e) {}
+    }
+
+    const AudioEngine = {
+      ctx: null,
+      init() {
+        if (!this.ctx) {
+          this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+      },
+      playTone(freq, type, duration, delay = 0, vol = 0.12) {
+        if (!state.soundEnabled) return;
+        try {
+          this.init();
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, this.ctx.currentTime + delay);
+          gain.gain.setValueAtTime(vol, this.ctx.currentTime + delay);
+          gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + delay + duration);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(this.ctx.currentTime + delay);
+          osc.stop(this.ctx.currentTime + delay + duration);
+        } catch (e) {}
+      },
+      click() { this.playTone(520, 'sine', 0.08, 0, 0.08); },
+      tick() { this.playTone(880, 'sine', 0.04, 0, 0.04); },
+      powerup() {
+        this.playTone(440, 'sine', 0.1, 0, 0.12);
+        this.playTone(660, 'sine', 0.15, 0.08, 0.12);
+      },
+      shutter() {
+        this.playTone(920, 'triangle', 0.05, 0, 0.14);
+        this.playTone(620, 'sine', 0.08, 0.04, 0.12);
+      },
+      correct() {
+        this.playTone(523.25, 'triangle', 0.15, 0, 0.14);
+        this.playTone(659.25, 'triangle', 0.15, 0.09, 0.14);
+        this.playTone(783.99, 'triangle', 0.25, 0.18, 0.14);
+      },
+      wrong() {
+        this.playTone(240, 'sawtooth', 0.18, 0, 0.09);
+        this.playTone(190, 'sawtooth', 0.25, 0.14, 0.09);
+      },
+      fanfare() {
+        [523.25, 659.25, 783.99, 1046.5].forEach((n, i) => {
+          this.playTone(n, 'triangle', 0.28, i * 0.1, 0.15);
+        });
+      }
+    };
+
+    function toggleSound() {
+      state.soundEnabled = !state.soundEnabled;
+      const btn = document.getElementById('sound-btn');
+      btn.innerHTML = `<i data-lucide="${state.soundEnabled ? 'volume-2' : 'volume-x'}" class="w-4 h-4"></i>`;
+      lucide.createIcons();
+      if (state.soundEnabled) AudioEngine.click();
+    }
+
+    function toggleAppFullscreen() {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen?.().catch(() => {});
+      } else {
+        document.exitFullscreen?.().catch(() => {});
+      }
+    }
+
+    function showScreen(name) {
+      AudioEngine.click();
+      clearInterval(state.timerInterval);
+      if (name !== 'photobooth') {
+        stopBoothStream();
+        stopPubliVideoOverlay();
+      }
+
+      ['home', 'regions', 'quiz', 'result', 'photobooth', 'register', 'ticket'].forEach(id => {
+        document.getElementById(`screen-${id}`).classList.add('hidden');
+      });
+
+      const target = document.getElementById(`screen-${name}`);
+      target.classList.remove('hidden');
+
+      if (name === 'regions') renderRegions();
+      if (name === 'home') updateHomeButtons();
+      if (name === 'register') prepareRegisterScreen();
+      if (name === 'ticket') renderFinalTicketCard();
+      lucide.createIcons();
+    }
+
+    function goHome() {
+      showScreen('home');
+    }
+
+    function updateHeaderUI(animateScore = false) {
+      document.getElementById('header-score').textContent = `${state.score} pts`;
+      document.getElementById('badge-count').textContent = state.completedRegions.length;
+
+      if (animateScore) {
+        const pill = document.getElementById('score-pill');
+        pill.classList.add('scale-110', 'bg-verde-moss/30');
+        setTimeout(() => pill.classList.remove('scale-110', 'bg-verde-moss/30'), 280);
+      }
+    }
+
+    function updateHomeButtons() {
+      const corte = getActiveCorteFitven();
+      document.getElementById('home-corte-title').textContent = corte.label;
+      document.getElementById('home-corte-desc').textContent = `Ventana ${corte.window} · Publica en Historias con @marcapaisvenezuela y #FitVen2026.`;
+
+      const claimBtn = document.getElementById('home-claim-btn');
+      if (state.completedRegions.length > 0 || state.generatedPosterDataUrl || state.capturedDataUrl || state.registration) {
+        claimBtn.classList.remove('hidden');
+      } else {
+        claimBtn.classList.add('hidden');
+      }
+    }
+
+    function openMobileQrAndTicket() {
+      if (state.registration) {
+        renderFinalTicketCard();
+        showScreen('ticket');
+      } else {
+        prepareRegisterScreen();
+        showScreen('register');
+      }
+    }
+
+    function renderRegions() {
+      const grid = document.getElementById('regions-grid');
+      grid.innerHTML = '';
+
+      REGIONS_DATA.forEach((region) => {
+        const isDone = state.completedRegions.includes(region.id);
+        const card = document.createElement('button');
+        card.onclick = () => startRegionQuiz(region.id);
+        card.className = `option-card text-left p-3.5 rounded-3xl border relative overflow-hidden flex flex-col justify-between min-h-[132px] ${
+          isDone
+            ? 'bg-verde-mint/60 border-verde-leaf shadow-xs'
+            : 'bg-white border-tierra-clay/30 shadow-xs hover:border-verde-forest'
+        }`;
+
+        card.innerHTML = `
+          <div class="flex items-start justify-between w-full">
+            <div class="w-11 h-11 rounded-2xl bg-gradient-to-br ${region.color} flex items-center justify-center text-2xl shadow-sm">
+              ${region.icon}
+            </div>
+            ${isDone
+              ? `<span class="px-2 py-0.5 rounded-full bg-verde-forest text-white text-[10px] font-bold flex items-center gap-1">
+                   <i data-lucide="check" class="w-3 h-3"></i> Sello
+                 </span>`
+              : `<span class="px-2 py-0.5 rounded-full bg-tierra-linen text-tierra-cacao text-[10px] font-bold">3 preg.</span>`
+            }
+          </div>
+          <div class="mt-3">
+            <h3 class="font-display font-bold text-sm text-tierra-dark leading-tight">${region.name}</h3>
+            <p class="text-[10px] text-tierra-bark font-medium line-clamp-1 mt-0.5">${region.states}</p>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+
+      document.getElementById('regions-progress-pill').textContent = `${state.completedRegions.length} / ${REGIONS_DATA.length} Sellos`;
+
+      const lockedCard = document.getElementById('locked-prize-card');
+      const unlockedBtn = document.getElementById('unlocked-prize-btn');
+      if (state.completedRegions.length > 0) {
+        lockedCard.classList.add('hidden');
+        unlockedBtn.classList.remove('hidden');
+      } else {
+        lockedCard.classList.remove('hidden');
+        unlockedBtn.classList.add('hidden');
+      }
+
+      lucide.createIcons();
+    }
+
+    function startRegionQuiz(regionId) {
+      const region = REGIONS_DATA.find(r => r.id === regionId);
+      if (!region) return;
+
+      state.currentRegion = region;
+      state.currentQuestionIndex = 0;
+      state.sessionCorrect = 0;
+      state.sessionPoints = 0;
+      state.fiftyFiftyUsedInRegion = false;
+
+      showScreen('quiz');
+      loadQuestion();
+    }
+
+    function quitQuiz() {
+      clearInterval(state.timerInterval);
+      showScreen('regions');
+    }
+
+    function updateFiftyFiftyButton() {
+      const btn = document.getElementById('lifeline-5050-btn');
+      const count = document.getElementById('lifeline-5050-count');
+      if (state.fiftyFiftyUsedInRegion) {
+        btn.disabled = true;
+        count.textContent = '0';
+      } else {
+        btn.disabled = state.answered;
+        count.textContent = '1';
+      }
+    }
+
+    function useFiftyFifty() {
+      if (state.fiftyFiftyUsedInRegion || state.answered) return;
+
+      const qObj = state.currentRegion.questions[state.currentQuestionIndex];
+      const wrongIndices = qObj.options
+        .map((_, idx) => idx)
+        .filter(idx => idx !== qObj.answer);
+
+      if (wrongIndices.length === 0) return;
+
+      const removeIdx = wrongIndices[Math.floor(Math.random() * wrongIndices.length)];
+      const btnToHide = document.getElementById(`opt-btn-${removeIdx}`);
+      if (btnToHide) {
+        btnToHide.disabled = true;
+        btnToHide.classList.add('opacity-25', 'line-through', 'pointer-events-none', 'bg-tierra-linen');
+      }
+
+      state.fiftyFiftyUsedInRegion = true;
+      updateFiftyFiftyButton();
+      AudioEngine.powerup();
+    }
+
+    function loadQuestion() {
+      state.answered = false;
+      const region = state.currentRegion;
+      const qObj = region.questions[state.currentQuestionIndex];
+      const totalQ = region.questions.length;
+
+      document.getElementById('quiz-region-label').textContent = `${region.icon} ${region.name}`;
+      document.getElementById('quiz-step-label').textContent = `Pregunta ${state.currentQuestionIndex + 1} de ${totalQ}`;
+      document.getElementById('quiz-progress-bar').style.width = `${((state.currentQuestionIndex + 1) / totalQ) * 100}%`;
+
+      updateStreakUI();
+      updateFiftyFiftyButton();
+
+      document.getElementById('question-badge').innerHTML = `
+        <i data-lucide="sparkles" class="w-3 h-3"></i>
+        <span>${qObj.category}</span>
+      `;
+      document.getElementById('question-text').textContent = qObj.q;
+
+      const drawer = document.getElementById('feedback-drawer');
+      drawer.classList.add('hidden');
+
+      const optionsContainer = document.getElementById('options-container');
+      optionsContainer.innerHTML = '';
+      const letters = ['A', 'B', 'C'];
+
+      qObj.options.forEach((optText, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.onclick = (e) => selectAnswer(idx, e.currentTarget);
+        btn.id = `opt-btn-${idx}`;
+        btn.className = 'option-card w-full p-3.5 rounded-2xl bg-white border-2 border-tierra-clay/30 hover:border-verde-forest text-left flex items-center gap-3 shadow-xs';
+        btn.innerHTML = `
+          <span class="w-8 h-8 rounded-xl bg-verde-mint text-verde-deep font-display font-bold text-sm flex items-center justify-center shrink-0">
+            ${letters[idx]}
+          </span>
+          <span class="font-semibold text-sm text-tierra-dark leading-snug flex-1">${optText}</span>
+        `;
+        optionsContainer.appendChild(btn);
+      });
+
+      startSmoothTimer();
+      lucide.createIcons();
+    }
+
+    function updateStreakUI() {
+      const badge = document.getElementById('streak-badge');
+      if (state.streak >= 2) {
+        badge.classList.remove('hidden');
+        badge.classList.add('flex');
+        document.getElementById('streak-text').textContent = `x${state.streak}`;
+      } else {
+        badge.classList.add('hidden');
+        badge.classList.remove('flex');
+      }
+    }
+
+    function startSmoothTimer() {
+      clearInterval(state.timerInterval);
+      state.timeLeft = QUESTION_TIME_LIMIT;
+      let lastWholeSecond = QUESTION_TIME_LIMIT;
+
+      updateTimerBarUI();
+
+      state.timerInterval = setInterval(() => {
+        state.timeLeft = Math.max(0, state.timeLeft - 0.1);
+        const currentWhole = Math.ceil(state.timeLeft);
+
+        if (currentWhole !== lastWholeSecond) {
+          lastWholeSecond = currentWhole;
+          if (currentWhole <= 4 && currentWhole > 0) {
+            AudioEngine.tick();
+          }
+        }
+
+        updateTimerBarUI();
+
+        if (state.timeLeft <= 0) {
+          clearInterval(state.timerInterval);
+          handleTimeout();
+        }
+      }, 100);
+    }
+
+    function updateTimerBarUI() {
+      const badge = document.getElementById('timer-badge');
+      const text = document.getElementById('timer-text');
+      const drainBar = document.getElementById('timer-drain-bar');
+
+      const secondsDisplay = Math.ceil(state.timeLeft);
+      const pct = (state.timeLeft / QUESTION_TIME_LIMIT) * 100;
+
+      text.textContent = `${secondsDisplay}s`;
+      drainBar.style.width = `${pct}%`;
+
+      if (pct > 50) {
+        badge.className = 'px-2.5 py-1 rounded-xl bg-verde-mint text-verde-deep font-display font-bold text-xs flex items-center gap-1 shrink-0';
+        drainBar.className = 'h-full rounded-full bg-gradient-to-r from-verde-moss to-verde-forest transition-[width] duration-100 linear';
+      } else if (pct > 25) {
+        badge.className = 'px-2.5 py-1 rounded-xl bg-tierra-linen text-tierra-cacao font-display font-bold text-xs flex items-center gap-1 shrink-0';
+        drainBar.className = 'h-full rounded-full bg-gradient-to-r from-tierra-sand to-tierra-cacao transition-[width] duration-100 linear';
+      } else {
+        badge.className = 'px-2.5 py-1 rounded-xl bg-red-100 text-red-700 font-display font-bold text-xs flex items-center gap-1 shrink-0 animate-wiggle';
+        drainBar.className = 'h-full rounded-full bg-gradient-to-r from-red-500 to-red-700 transition-[width] duration-100 linear';
+      }
+    }
+
+    function spawnFloatingPoints(targetEl, pointsText) {
+      if (!targetEl) return;
+      const rect = targetEl.getBoundingClientRect();
+      const shellRect = document.getElementById('app').getBoundingClientRect();
+
+      const tag = document.createElement('div');
+      tag.className = 'floating-pts text-lg';
+      tag.textContent = pointsText;
+      tag.style.left = `${rect.left - shellRect.left + rect.width * 0.65}px`;
+      tag.style.top = `${rect.top - shellRect.top}px`;
+
+      document.getElementById('app').appendChild(tag);
+      setTimeout(() => tag.remove(), 1050);
+    }
+
+    function selectAnswer(selectedIndex, btnElement) {
+      if (state.answered) return;
+      state.answered = true;
+      clearInterval(state.timerInterval);
+      document.getElementById('lifeline-5050-btn').disabled = true;
+
+      const qObj = state.currentRegion.questions[state.currentQuestionIndex];
+      const isCorrect = selectedIndex === qObj.answer;
+
+      document.querySelectorAll('#options-container button').forEach((btn, idx) => {
+        btn.disabled = true;
+        btn.style.opacity = '1';
+        const badge = btn.querySelector('span:first-child');
+
+        if (idx === qObj.answer) {
+          btn.className = 'option-card w-full p-3.5 rounded-2xl bg-verde-mint border-2 border-verde-forest text-left flex items-center gap-3';
+          badge.className = 'w-8 h-8 rounded-xl bg-verde-forest text-white font-display font-bold text-sm flex items-center justify-center shrink-0';
+        } else if (idx === selectedIndex && !isCorrect) {
+          btn.className = 'option-card w-full p-3.5 rounded-2xl bg-red-50 border-2 border-red-400 text-left flex items-center gap-3 animate-shake';
+          badge.className = 'w-8 h-8 rounded-xl bg-red-500 text-white font-display font-bold text-sm flex items-center justify-center shrink-0';
+        } else {
+          btn.style.opacity = '0.5';
+        }
+      });
+
+      if (isCorrect) {
+        AudioEngine.correct();
+        state.streak++;
+        updateStreakUI();
+
+        const speedBonus = Math.round(state.timeLeft * 6);
+        const streakBonus = state.streak >= 2 ? (state.streak - 1) * 25 : 0;
+        const earned = 100 + speedBonus + streakBonus;
+
+        state.sessionCorrect++;
+        state.sessionPoints += earned;
+        state.score += earned;
+        updateHeaderUI(true);
+        spawnFloatingPoints(btnElement, `+${earned} pts`);
+
+        const label = state.streak >= 2
+          ? `¡Racha x${state.streak}! +${earned} pts`
+          : `¡Correcto! +${earned} pts`;
+        showFeedback(true, label, qObj.fact);
+      } else {
+        state.streak = 0;
+        updateStreakUI();
+        AudioEngine.wrong();
+        showFeedback(false, '¡Casi! Conoce el dato:', qObj.fact);
+      }
+    }
+
+    function handleTimeout() {
+      if (state.answered) return;
+      state.answered = true;
+      state.streak = 0;
+      updateStreakUI();
+      document.getElementById('lifeline-5050-btn').disabled = true;
+      AudioEngine.wrong();
+
+      const qObj = state.currentRegion.questions[state.currentQuestionIndex];
+      document.querySelectorAll('#options-container button').forEach((btn, idx) => {
+        btn.disabled = true;
+        btn.style.opacity = '1';
+        if (idx === qObj.answer) {
+          btn.className = 'option-card w-full p-3.5 rounded-2xl bg-verde-mint border-2 border-verde-forest text-left flex items-center gap-3';
+        } else {
+          btn.style.opacity = '0.5';
+        }
+      });
+
+      showFeedback(false, '¡Se acabó el tiempo!', qObj.fact);
+    }
+
+    function showFeedback(isPositive, title, fact) {
+      const drawer = document.getElementById('feedback-drawer');
+      const iconBox = document.getElementById('feedback-icon');
+      const titleEl = document.getElementById('feedback-title');
+      const factEl = document.getElementById('feedback-fact');
+      const nextBtn = document.getElementById('next-question-btn');
+
+      drawer.className = `mt-3 p-3.5 rounded-2xl border ${
+        isPositive
+          ? 'bg-verde-mint/70 border-verde-leaf text-verde-deep'
+          : 'bg-tierra-linen border-tierra-clay text-tierra-dark'
+      }`;
+
+      iconBox.className = `w-7 h-7 rounded-full flex items-center justify-center shrink-0 mt-0.5 text-white ${
+        isPositive ? 'bg-verde-forest' : 'bg-tierra-cacao'
+      }`;
+      iconBox.innerHTML = `<i data-lucide="${isPositive ? 'check' : 'lightbulb'}" class="w-4 h-4"></i>`;
+
+      titleEl.textContent = title;
+      factEl.textContent = fact;
+
+      const isLast = state.currentQuestionIndex >= state.currentRegion.questions.length - 1;
+      nextBtn.querySelector('span').textContent = isLast ? 'Reclamar Sello Regional' : 'Siguiente Pregunta';
+
+      drawer.classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function nextQuestion() {
+      if (state.currentQuestionIndex < state.currentRegion.questions.length - 1) {
+        state.currentQuestionIndex++;
+        loadQuestion();
+      } else {
+        finishRegion();
+      }
+    }
+
+    function finishRegion() {
+      const region = state.currentRegion;
+      if (!state.completedRegions.includes(region.id)) {
+        state.completedRegions.push(region.id);
+        state.score += 150;
+        state.sessionPoints += 150;
+      }
+
+      updateHeaderUI(true);
+      updateHomeButtons();
+      AudioEngine.fanfare();
+      launchDualConfetti();
+
+      const stampEl = document.getElementById('result-stamp');
+      stampEl.className = `mx-auto w-24 h-24 rounded-3xl bg-gradient-to-br ${region.color} flex items-center justify-center text-5xl shadow-lg mb-4 animate-stamp-slam`;
+      stampEl.textContent = region.icon;
+
+      document.getElementById('result-title').textContent = `¡Sello ${region.name}!`;
+      document.getElementById('res-correct').textContent = `${state.sessionCorrect}/${region.questions.length}`;
+      document.getElementById('res-points').textContent = `+${state.sessionPoints}`;
+      document.getElementById('res-total').textContent = state.score;
+
+      showScreen('result');
+    }
+
+    const boothVideo = document.getElementById('booth-video');
+    const boothCanvas = document.getElementById('canvas');
+    const boothResultImg = document.getElementById('booth-result-img');
+    const boothFlash = document.getElementById('booth-flash');
+    const boothPlaceholder = document.getElementById('booth-placeholder');
+    const boothCountdownEl = document.getElementById('booth-countdown');
+    const boothAiLoader = document.getElementById('booth-ai-loader');
+    const boothLoaderLabel = document.getElementById('booth-loader-label').querySelector('span:last-child');
+    const publiVideo = document.getElementById('publi-video');
+    const boothErrorBox = document.getElementById('booth-error-box');
+    const boothHeading = document.getElementById('booth-heading');
+    const boothFrame = document.getElementById('booth-frame');
+    const boothGenerateBtn = document.getElementById('booth-generate-btn');
+    const boothSelectors = document.getElementById('booth-selectors');
+    const camSwitcherBar = document.getElementById('cam-switcher-bar');
+
+    publiVideo.addEventListener('ended', () => {
+      state.publiEnded = true;
+      if (state.aiJobDone) {
+        finishPubliOverlayAndShowResult();
+      } else if (boothLoaderLabel) {
+        boothLoaderLabel.textContent = 'Finalizando detalles de tu póster IA...';
+      }
+    });
+
+    publiVideo.addEventListener('error', () => {
+      state.publiEnded = true;
+      if (state.aiJobDone) {
+        finishPubliOverlayAndShowResult();
+      }
+    });
+
+    function openPhotoBoothStep() {
+      showScreen('photobooth');
+      if (state.generatedPosterDataUrl) {
+        boothResultImg.src = state.generatedPosterDataUrl;
+        boothVideo.classList.add('hidden');
+        boothResultImg.classList.remove('hidden');
+        boothPlaceholder.classList.add('hidden');
+        setBoothStep('booth-ui-done');
+      } else if (state.capturedDataUrl) {
+        boothResultImg.src = state.capturedDataUrl;
+        boothVideo.classList.add('hidden');
+        boothResultImg.classList.remove('hidden');
+        boothPlaceholder.classList.add('hidden');
+        setBoothStep('booth-ui-preview');
+      } else {
+        setBoothStep('booth-ui-start');
+      }
+    }
+
+    function setBoothMode(mode) {
+      state.selectedMode = mode;
+      const selfieBtn = document.getElementById('mode-selfie');
+      const groupBtn = document.getElementById('mode-group');
+
+      if (mode === 'selfie') {
+        selfieBtn.className = 'py-1.5 px-2 rounded-lg text-[11px] font-semibold bg-verde-forest text-white transition-all';
+        groupBtn.className = 'py-1.5 px-2 rounded-lg text-[11px] font-semibold text-stone-400 hover:text-white transition-all';
+      } else {
+        groupBtn.className = 'py-1.5 px-2 rounded-lg text-[11px] font-semibold bg-verde-forest text-white transition-all';
+        selfieBtn.className = 'py-1.5 px-2 rounded-lg text-[11px] font-semibold text-stone-400 hover:text-white transition-all';
+      }
+      boothFrame.classList.toggle('group-ratio', mode === 'group');
+    }
+
+    function setBoothDestination(dest) {
+      state.selectedDestination = dest;
+      const medanosBtn = document.getElementById('dest-medanos');
+      const saltoBtn = document.getElementById('dest-salto');
+
+      if (dest === 'medanos') {
+        medanosBtn.className = 'py-1.5 px-2 rounded-lg text-[11px] font-semibold bg-tierra-sand text-white transition-all';
+        saltoBtn.className = 'py-1.5 px-2 rounded-lg text-[11px] font-semibold text-stone-400 hover:text-white transition-all';
+      } else {
+        saltoBtn.className = 'py-1.5 px-2 rounded-lg text-[11px] font-semibold bg-tierra-sand text-white transition-all';
+        medanosBtn.className = 'py-1.5 px-2 rounded-lg text-[11px] font-semibold text-stone-400 hover:text-white transition-all';
+      }
+
+      const destName = dest === 'salto' ? 'Salto Ángel' : 'Médanos de Coro';
+      boothGenerateBtn.textContent = `Crear Póster en ${destName}`;
+    }
+
+    function setBoothStep(step) {
+      ['booth-ui-start', 'booth-ui-camera', 'booth-ui-preview', 'booth-ui-done'].forEach(id => {
+        document.getElementById(id).classList.add('hidden');
+      });
+      document.getElementById(step).classList.remove('hidden');
+      boothSelectors.classList.toggle('hidden', step === 'booth-ui-done');
+      camSwitcherBar.classList.toggle('hidden', step !== 'booth-ui-camera');
+      boothErrorBox.classList.add('hidden');
+      lucide.createIcons();
+    }
+
+    function showBoothError(msg) {
+      boothErrorBox.textContent = msg;
+      boothErrorBox.classList.remove('hidden');
+    }
+
+    function stopBoothStream() {
+      if (currentBoothStream) {
+        currentBoothStream.getTracks().forEach(track => track.stop());
+        currentBoothStream = null;
+      }
+    }
+
+    function getCleanCameraChoices(videoInputs) {
+      const choices = [];
+      const frontCam = videoInputs.find(d => {
+        const l = (d.label || '').toLowerCase();
+        return l.includes('front') || l.includes('user') || l.includes('frontal');
+      });
+      const backCam = videoInputs.find(d => {
+        const l = (d.label || '').toLowerCase();
+        return l.includes('back') || l.includes('environment') || l.includes('trasera') || l.includes('posterior');
+      });
+      const usbCam = videoInputs.find(d => {
+        const l = (d.label || '').toLowerCase();
+        return l.includes('usb') || l.includes('osmo') || l.includes('dji') || l.includes('uvc') || l.includes('external');
+      });
+
+      if (frontCam) choices.push({ id: frontCam.deviceId, label: 'Frontal', mirror: true });
+      if (backCam && backCam.deviceId !== frontCam?.deviceId) choices.push({ id: backCam.deviceId, label: 'Trasera', mirror: false });
+      if (usbCam && usbCam.deviceId !== frontCam?.deviceId && usbCam.deviceId !== backCam?.deviceId) {
+        choices.push({ id: usbCam.deviceId, label: 'USB / Action', mirror: false });
+      }
+
+      if (choices.length === 0) {
+        videoInputs.slice(0, 2).forEach((d, idx) => {
+          choices.push({ id: d.deviceId, label: idx === 0 ? 'Cámara 1' : 'Cámara 2', mirror: idx === 0 });
+        });
+      }
+      return choices;
+    }
+
+    async function renderBoothCameraChips(activeDeviceId) {
+      const devices = await navigator.mediaDevices.enumerateDevices();
+      const videoInputs = devices.filter(d => d.kind === 'videoinput');
+      const choices = getCleanCameraChoices(videoInputs);
+
+      camSwitcherBar.innerHTML = '';
+      if (choices.length <= 1) return;
+
+      choices.forEach((ch) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        const isActive = ch.id === activeDeviceId;
+        btn.className = `px-2.5 py-1 rounded-full text-[10px] font-bold transition-all ${
+          isActive ? 'bg-tierra-sand text-white' : 'bg-white/10 text-stone-300 hover:bg-white/20'
+        }`;
+        btn.textContent = ch.label;
+        btn.onclick = () => openSpecificBoothCamera(ch.id, ch.mirror);
+        camSwitcherBar.appendChild(btn);
+      });
+    }
+
+    async function openSpecificBoothCamera(deviceId, mirrorFlag = false) {
+      stopBoothStream();
+
+      const constraintsList = [
+        {
+          video: {
+            deviceId: { exact: deviceId },
+            width: { ideal: 768 },
+            height: { ideal: 1024 },
+            frameRate: { ideal: 30, max: 30 }
+          },
+          audio: false
+        },
+        {
+          video: { deviceId: { exact: deviceId } },
+          audio: false
+        }
+      ];
+
+      let stream = null;
+      for (const c of constraintsList) {
+        try {
+          stream = await navigator.mediaDevices.getUserMedia(c);
+          break;
+        } catch (err) {}
+      }
+
+      if (!stream) {
+        throw new Error('No se pudo iniciar la transmisión de la cámara seleccionada.');
+      }
+
+      currentBoothStream = stream;
+      state.isMirrored = mirrorFlag;
+      boothVideo.srcObject = currentBoothStream;
+      boothVideo.classList.toggle('mirror', state.isMirrored);
+      await boothVideo.play().catch(() => {});
+
+      const activeTrack = currentBoothStream.getVideoTracks()[0];
+      const activeId = activeTrack?.getSettings?.()?.deviceId || deviceId;
+      await renderBoothCameraChips(activeId);
+
+      boothPlaceholder.classList.add('hidden');
+      boothResultImg.classList.add('hidden');
+      boothVideo.classList.remove('hidden');
+      setBoothStep('booth-ui-camera');
+    }
+
+    async function startBoothWithMode(mode) {
+      try {
+        stopBoothStream();
+
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          showBoothError('El navegador bloqueó la cámara. Abre esta web con HTTPS o sube una foto de galería.');
+          return;
+        }
+
+        const facing = mode === 'usb' ? 'environment' : 'user';
+        let stream = null;
+        try {
+          stream = await navigator.mediaDevices.getUserMedia({
+            video: { facingMode: { ideal: facing }, width: { ideal: 768 }, height: { ideal: 1024 } },
+            audio: false
+          });
+        } catch (err) {
+          stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+        }
+
+        const devices = await navigator.mediaDevices.enumerateDevices();
+        const videoInputs = devices.filter(d => d.kind === 'videoinput');
+        const choices = getCleanCameraChoices(videoInputs);
+        const activeTrackId = stream.getVideoTracks()[0]?.getSettings?.()?.deviceId;
+
+        if (mode === 'usb' && choices.some(c => c.label === 'USB / Action')) {
+          const usbChoice = choices.find(c => c.label === 'USB / Action');
+          stream.getTracks().forEach(t => t.stop());
+          await openSpecificBoothCamera(usbChoice.id, false);
+          return;
+        }
+
+        currentBoothStream = stream;
+        state.isMirrored = mode === 'internal';
+        boothVideo.srcObject = currentBoothStream;
+        boothVideo.classList.toggle('mirror', state.isMirrored);
+        await boothVideo.play().catch(() => {});
+        await renderBoothCameraChips(activeTrackId);
+
+        boothPlaceholder.classList.add('hidden');
+        boothResultImg.classList.add('hidden');
+        boothVideo.classList.remove('hidden');
+        setBoothStep('booth-ui-camera');
+      } catch (e) {
+        if (e.name === 'NotAllowedError') {
+          showBoothError('Permiso denegado. Habilita la cámara o sube una foto de galería.');
+        } else if (e.name === 'NotReadableError') {
+          showBoothError('Cámara ocupada por otra app. Ciérrala o sube una foto de galería.');
+        } else {
+          showBoothError(`Error (${e.name || 'Cámara'}): ${e.message}`);
+        }
+      }
+    }
+
+    function startBoothCountdown() {
+      let sec = 3;
+      boothCountdownEl.textContent = sec;
+      boothCountdownEl.classList.remove('hidden');
+
+      const timer = setInterval(() => {
+        sec--;
+        if (sec > 0) {
+          boothCountdownEl.textContent = sec;
+        } else {
+          clearInterval(timer);
+          boothCountdownEl.classList.add('hidden');
+          captureBoothFrame();
+        }
+      }, 1000);
+    }
+
+    function triggerShutterFlash() {
+      boothFlash.classList.remove('hidden');
+      setTimeout(() => {
+        boothFlash.classList.add('hidden');
+      }, 180);
+    }
+
+    function captureBoothFrame() {
+      try {
+        const verticalRatio = 3 / 4;
+        const vw = boothVideo.videoWidth || 720;
+        const vh = boothVideo.videoHeight || 1280;
+        const videoRatio = vw / vh;
+
+        let sx = 0, sy = 0, sw = vw, sh = vh;
+        if (videoRatio > verticalRatio) {
+          sw = vh * verticalRatio;
+          sx = (vw - sw) / 2;
+        } else {
+          sh = vw / verticalRatio;
+          sy = 0;
+        }
+
+        const outW = 768;
+        const outH = 1024;
+        boothCanvas.width = outW;
+        boothCanvas.height = outH;
+
+        const ctx = boothCanvas.getContext('2d');
+        ctx.clearRect(0, 0, outW, outH);
+        ctx.save();
+        if (state.isMirrored) {
+          ctx.translate(outW, 0);
+          ctx.scale(-1, 1);
+        }
+        ctx.drawImage(boothVideo, sx, sy, sw, sh, 0, 0, outW, outH);
+        ctx.restore();
+
+        const dataUrl = boothCanvas.toDataURL('image/jpeg', 0.88);
+        if (!dataUrl || dataUrl.length < 100) {
+          throw new Error('No se pudo capturar el fotograma del video.');
+        }
+
+        boothVideo.pause();
+        triggerShutterFlash();
+        AudioEngine.shutter();
+
+        state.capturedDataUrl = dataUrl;
+        boothResultImg.src = state.capturedDataUrl;
+        boothVideo.classList.add('hidden');
+        boothResultImg.classList.remove('hidden');
+        boothHeading.textContent = '¡Foto vertical capturada!';
+        setBoothStep('booth-ui-preview');
+      } catch (err) {
+        showBoothError('No se pudo tomar la foto: ' + err.message);
+      }
+    }
+
+    function handleGalleryUpload(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      stopBoothStream();
+
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const img = new Image();
+        img.onload = () => {
+          const verticalRatio = 3 / 4;
+          const iw = img.width;
+          const ih = img.height;
+          const imgRatio = iw / ih;
+
+          let sx = 0, sy = 0, sw = iw, sh = ih;
+          if (imgRatio > verticalRatio) {
+            sw = ih * verticalRatio;
+            sx = (iw - sw) / 2;
+          } else {
+            sh = iw / verticalRatio;
+            sy = 0;
+          }
+
+          boothCanvas.width = 768;
+          boothCanvas.height = 1024;
+          const ctx = boothCanvas.getContext('2d');
+          ctx.clearRect(0, 0, 768, 1024);
+          ctx.drawImage(img, sx, sy, sw, sh, 0, 0, 768, 1024);
+
+          state.capturedDataUrl = boothCanvas.toDataURL('image/jpeg', 0.88);
+          boothResultImg.src = state.capturedDataUrl;
+          boothPlaceholder.classList.add('hidden');
+          boothVideo.classList.add('hidden');
+          boothResultImg.classList.remove('hidden');
+          boothHeading.textContent = '¡Foto vertical lista para crear tu póster!';
+          AudioEngine.shutter();
+          setBoothStep('booth-ui-preview');
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function retakeBoothPhoto() {
+      state.generatedPosterDataUrl = null;
+      boothHeading.textContent = 'Elige tu encuadre y destino';
+      boothResultImg.classList.add('hidden');
+      if (currentBoothStream) {
+        boothVideo.classList.remove('hidden');
+        boothVideo.play().catch(() => {});
+        setBoothStep('booth-ui-camera');
+      } else {
+        boothPlaceholder.classList.remove('hidden');
+        setBoothStep('booth-ui-start');
+      }
+    }
+
+    function loadBoothImage(src) {
+      return new Promise((resolve, reject) => {
+        const img = new Image();
+        img.crossOrigin = 'anonymous';
+        img.onload = () => resolve(img);
+        img.onerror = (e) => reject(e);
+        img.src = src;
+      });
+    }
+
+    function drawSpacedPosterText(ctx, text, x, y, spacing) {
+      const chars = text.split('');
+      const totalWidth = chars.reduce((acc, ch) => acc + ctx.measureText(ch).width, 0) + spacing * (chars.length - 1);
+      let currentX = x - totalWidth / 2;
+      for (const ch of chars) {
+        ctx.fillText(ch, currentX + ctx.measureText(ch).width / 2, y);
+        currentX += ctx.measureText(ch).width + spacing;
+      }
+    }
+
+    async function composeMoviePoster(baseImageDataUrl, destination) {
+      await document.fonts.ready;
+
+      const baseImg = await loadBoothImage(baseImageDataUrl);
+      const posterCanvas = document.createElement('canvas');
+      posterCanvas.width = 768;
+      posterCanvas.height = 1024;
+      const ctx = posterCanvas.getContext('2d');
+
+      const imgRatio = baseImg.width / baseImg.height;
+      const targetRatio = 768 / 1024;
+      let sx = 0, sy = 0, sw = baseImg.width, sh = baseImg.height;
+      if (imgRatio > targetRatio) {
+        sw = baseImg.height * targetRatio;
+        sx = (baseImg.width - sw) / 2;
+      } else {
+        sh = baseImg.width / targetRatio;
+        sy = 0;
+      }
+      ctx.drawImage(baseImg, sx, sy, sw, sh, 0, 0, 768, 1024);
+
+      const w = posterCanvas.width;
+      const h = posterCanvas.height;
+
+      const bottomGrad = ctx.createLinearGradient(0, h * 0.58, 0, h);
+      bottomGrad.addColorStop(0, 'rgba(0, 0, 0, 0)');
+      bottomGrad.addColorStop(0.5, 'rgba(20, 18, 16, 0.65)');
+      bottomGrad.addColorStop(1, 'rgba(20, 18, 16, 0.94)');
+      ctx.fillStyle = bottomGrad;
+      ctx.fillRect(0, h * 0.58, w, h * 0.42);
+
+      const titleText = destination === 'salto' ? 'SALTO ÁNGEL' : 'MÉDANOS DE CORO';
+      const taglineText = destination === 'salto'
+        ? 'PARQUE NACIONAL CANAIMA • FITVEN 2026'
+        : 'ESTADO FALCÓN • FITVEN 2026';
+
+      ctx.textAlign = 'center';
+      const titleSize = Math.round(w * 0.066);
+      ctx.font = `800 ${titleSize}px 'Cinzel', Georgia, serif`;
+      const titleGrad = ctx.createLinearGradient(0, h - h * 0.18, 0, h - h * 0.12);
+      titleGrad.addColorStop(0, '#ffffff');
+      titleGrad.addColorStop(0.7, '#F5F0E6');
+      titleGrad.addColorStop(1, '#52B788');
+      ctx.fillStyle = titleGrad;
+      ctx.shadowColor = 'rgba(0, 0, 0, 0.9)';
+      ctx.shadowBlur = 18;
+      drawSpacedPosterText(ctx, titleText, w / 2, h - h * 0.136, Math.round(w * 0.005));
+      ctx.shadowBlur = 0;
+
+      ctx.fillStyle = 'rgba(216, 243, 220, 0.95)';
+      const subSize = Math.round(w * 0.018);
+      ctx.font = `700 ${subSize}px 'Montserrat', sans-serif`;
+      drawSpacedPosterText(ctx, taglineText, w / 2, h - h * 0.105, Math.round(w * 0.004));
+
+      try {
+        const logoImg = await loadBoothImage(LOGO_PATH);
+        const maxLogoW = w * 0.34;
+        const maxLogoH = h * 0.075;
+        const ratio = Math.min(maxLogoW / logoImg.width, maxLogoH / logoImg.height);
+        const drawW = logoImg.width * ratio;
+        const drawH = logoImg.height * ratio;
+        const drawX = (w - drawW) / 2;
+        const drawY = h - drawH - (h * 0.022);
+
+        ctx.drawImage(logoImg, drawX, drawY, drawW, drawH);
+      } catch (e) {}
+
+      return posterCanvas.toDataURL('image/jpeg', 0.92);
+    }
+
+    function startPubliVideoOverlay(labelText) {
+      state.aiJobDone = false;
+      state.aiJobError = null;
+      state.publiEnded = false;
+
+      if (boothLoaderLabel) {
+        boothLoaderLabel.textContent = labelText;
+      }
+      boothAiLoader.classList.remove('hidden');
+
+      try {
+        publiVideo.muted = !state.soundEnabled;
+        updatePubliSoundIcon();
+        publiVideo.currentTime = 0;
+        const p = publiVideo.play();
+        if (p && typeof p.catch === 'function') {
+          p.catch(() => {
+            publiVideo.muted = true;
+            updatePubliSoundIcon();
+            publiVideo.play().catch(() => {
+              state.publiEnded = true;
+              if (state.aiJobDone) finishPubliOverlayAndShowResult();
+            });
+          });
+        }
+      } catch (e) {
+        state.publiEnded = true;
+      }
+    }
+
+    function stopPubliVideoOverlay() {
+      try {
+        publiVideo.pause();
+        publiVideo.currentTime = 0;
+      } catch (e) {}
+      boothAiLoader.classList.add('hidden');
+    }
+
+    function togglePubliMute() {
+      publiVideo.muted = !publiVideo.muted;
+      if (!publiVideo.muted) {
+        publiVideo.play().catch(() => {});
+      }
+      updatePubliSoundIcon();
+    }
+
+    function updatePubliSoundIcon() {
+      const icon = document.getElementById('publi-sound-icon');
+      if (icon) {
+        icon.setAttribute('data-lucide', publiVideo.muted ? 'volume-x' : 'volume-2');
+        lucide.createIcons();
+      }
+    }
+
+    function finishPubliOverlayAndShowResult() {
+      stopPubliVideoOverlay();
+
+      if (state.aiJobError) {
+        showBoothError('Error: ' + state.aiJobError);
+        return;
+      }
+
+      if (state.generatedPosterDataUrl) {
+        const destName = state.selectedDestination === 'salto' ? 'el Salto Ángel' : 'Los Médanos de Coro';
+        boothResultImg.src = state.generatedPosterDataUrl;
+        boothVideo.classList.add('hidden');
+        boothResultImg.classList.remove('hidden');
+        boothHeading.textContent = `¡Tu Póster Vertical en ${destName}!`;
+        updateHomeButtons();
+        AudioEngine.fanfare();
+        launchDualConfetti();
+        setBoothStep('booth-ui-done');
+      }
+    }
+
+    async function processBoothImage() {
+      if (!state.capturedDataUrl) {
+        showBoothError('Primero toma o sube una foto.');
+        return;
+      }
+
+      const destName = state.selectedDestination === 'salto' ? 'el Salto Ángel' : 'Los Médanos de Coro';
+      startPubliVideoOverlay(`Creando póster en ${destName}...`);
+      boothErrorBox.classList.add('hidden');
+
+      try {
+        const res = await fetch(WORKER_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            image: state.capturedDataUrl,
+            mode: state.selectedMode,
+            destination: state.selectedDestination,
+            model: FAST_MODEL_CONFIG.model,
+            resolution: FAST_MODEL_CONFIG.resolution
+          })
+        });
+
+        const data = await res.json();
+
+        if (!res.ok || !data.image) {
+          throw new Error(data.error || 'Error al generar la foto con IA');
+        }
+
+        state.generatedPosterDataUrl = await composeMoviePoster(data.image, state.selectedDestination);
+        state.aiJobDone = true;
+
+        if (state.publiEnded) {
+          finishPubliOverlayAndShowResult();
+        }
+      } catch (err) {
+        state.aiJobDone = true;
+        state.aiJobError = err.message;
+        if (state.publiEnded) {
+          finishPubliOverlayAndShowResult();
+        }
+      }
+    }
+
+    async function saveImageToGallery(kind) {
+      let dataUrl = null;
+      let filename = 'tarjeta-9-16-fitven2026.jpg';
+      let modalTitle = 'Guardar en Galería';
+
+      if (kind === 'photobooth') {
+        dataUrl = state.generatedPosterDataUrl || state.capturedDataUrl;
+        filename = `photobooth-fitven2026-${state.selectedDestination}.jpg`;
+        modalTitle = 'Descargar Foto en Teléfono';
+      } else {
+        const card = document.getElementById('passport-export-card');
+        if (!card) return;
+        const canvas = await html2canvas(card, {
+          scale: 3,
+          useCORS: true,
+          backgroundColor: null,
+          scrollY: -window.scrollY
+        });
+        dataUrl = canvas.toDataURL('image/jpeg', 0.94);
+        const cleanCode = (state.registration?.ticketCode || 'MP-0418').replace(/[^a-zA-Z0-9-]/g, '');
+        filename = `Tarjeta-9-16-${cleanCode}-FitVen2026.jpg`;
+        modalTitle = 'Descargar Tarjeta 9:16 en Teléfono';
+      }
+
+      if (!dataUrl) return;
+
+      try {
+        const response = await fetch(dataUrl);
+        const blob = await response.blob();
+        const file = new File([blob], filename, { type: 'image/jpeg' });
+
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          await navigator.share({
+            files: [file],
+            title: modalTitle
+          });
+          AudioEngine.correct();
+          return;
+        }
+      } catch (err) {
+        if (err.name === 'AbortError') return;
+      }
+
+      const a = document.createElement('a');
+      a.href = dataUrl;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+
+      document.getElementById('gallery-modal-title').textContent = modalTitle;
+      document.getElementById('gallery-modal-img').src = dataUrl;
+      document.getElementById('gallery-save-modal').classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function closeGallerySaveModal() {
+      document.getElementById('gallery-save-modal').classList.add('hidden');
+    }
+
+    function prepareRegisterScreen() {
+      const corte = getActiveCorteFitven();
+      document.getElementById('reg-corte-badge').textContent = `${corte.label} • 1 Ticket / Día`;
+      document.getElementById('reg-window-info').textContent = `Registro: ${corte.window} · Publica en Historias #FitVen2026`;
+      document.getElementById('reg-duplicate-error').classList.add('hidden');
+
+      const activePhoto = state.generatedPosterDataUrl || state.capturedDataUrl;
+      const thumb = document.getElementById('reg-poster-thumb');
+      const icon = document.getElementById('reg-poster-icon');
+
+      if (activePhoto) {
+        thumb.src = activePhoto;
+        thumb.classList.remove('hidden');
+        icon.classList.add('hidden');
+      } else {
+        thumb.classList.add('hidden');
+        icon.classList.remove('hidden');
+      }
+
+      document.getElementById('form-score-summary').textContent =
+        `${state.score} pts · ${state.completedRegions.length} ${state.completedRegions.length === 1 ? 'Sello' : 'Sellos'}`;
+
+      renderQrIntoElement('continue-phone-qrcode', buildContinuePhoneUrl(), 68);
+    }
+
+    function copyContinueLink() {
+      const url = buildContinuePhoneUrl();
+      navigator.clipboard?.writeText(url);
+      const label = document.getElementById('copy-link-label');
+      label.textContent = '¡Enlace copiado!';
+      AudioEngine.click();
+      setTimeout(() => { label.textContent = 'Copiar enlace para teléfono'; }, 2000);
+    }
+
+    function openTicketQrModal() {
+      renderQrIntoElement('event-qrcode', buildContinuePhoneUrl(), 145);
+      document.getElementById('event-modal').classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function insertPosterIntoPassport() {
+      stopBoothStream();
+      stopPubliVideoOverlay();
+
+      if (state.registration) {
+        renderFinalTicketCard();
+        showScreen('ticket');
+        return;
+      }
+
+      prepareRegisterScreen();
+      showScreen('register');
+    }
+
+    function resetBoothExperience() {
+      stopPubliVideoOverlay();
+      state.capturedDataUrl = null;
+      state.generatedPosterDataUrl = null;
+      state.aiJobDone = false;
+      state.aiJobError = null;
+      state.publiEnded = false;
+      boothHeading.textContent = 'Elige tu encuadre y destino';
+      boothResultImg.classList.add('hidden');
+      if (currentBoothStream) {
+        boothVideo.classList.remove('hidden');
+        boothVideo.play().catch(() => {});
+        setBoothStep('booth-ui-camera');
+      } else {
+        boothPlaceholder.classList.remove('hidden');
+        setBoothStep('booth-ui-start');
+      }
+    }
+
+    async function submitRegistration(e) {
+      e.preventDefault();
+      const dupErrEl = document.getElementById('reg-duplicate-error');
+      dupErrEl.classList.add('hidden');
+
+      const name = document.getElementById('inp-name').value.trim();
+      const docId = document.getElementById('inp-id').value.trim().toUpperCase();
+      const phone = document.getElementById('inp-phone').value.trim();
+      let ig = document.getElementById('inp-ig').value.trim();
+      if (ig && !ig.startsWith('@')) ig = '@' + ig;
+      const userState = document.getElementById('inp-state').value;
+      const email = document.getElementById('inp-email').value.trim();
+
+      const existing = checkDuplicateToday(docId, phone, ig);
+      if (existing) {
+        AudioEngine.wrong();
+        dupErrEl.textContent = `Límite diario alcanzado (1 Persona = 1 Ticket por día): ya existe el ticket ${existing.ticketCode} registrado hoy para estos datos.`;
+        dupErrEl.classList.remove('hidden');
+        return;
+      }
+
+      const submitBtn = document.getElementById('submit-prize-btn');
+      const originalBtnHTML = submitBtn.innerHTML;
+      submitBtn.disabled = true;
+      submitBtn.innerHTML = '<span>Generando Tarjeta 9:16...</span>';
+
+      const ticketCode = generateTicketCode();
+      const corte = getActiveCorteFitven();
+
+      state.registration = {
+        name,
+        docId,
+        phone,
+        ig,
+        userState,
+        email,
+        ticketCode,
+        corteLabel: corte.label,
+        date: getTodayKey()
+      };
+
+      saveDailyRegistryEntry({
+        ticketCode,
+        normDoc: docId.replace(/[^a-zA-Z0-9]/g, ''),
+        normPhone: phone.replace(/\D/g, ''),
+        normIg: ig.replace(/^@+/, '').toLowerCase()
+      });
+
+      try {
+        await fetch('https://formspree.io/f/xzezlwbg', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+          body: JSON.stringify({
+            campana: 'FITVEN 2026 - Marca País Venezuela',
+            ticket: ticketCode,
+            corte_horario: corte.label,
+            nombre: name,
+            documento: docId,
+            whatsapp: phone,
+            red_social: ig,
+            estado: userState,
+            correo: email || 'N/A',
+            destino_poster: state.selectedDestination,
+            puntaje: state.score,
+            sellos_completados: state.completedRegions.join(', ')
+          })
+        });
+      } catch (err) {}
+
+      submitBtn.disabled = false;
+      submitBtn.innerHTML = originalBtnHTML;
+
+      updateHomeButtons();
+      renderFinalTicketCard();
+      AudioEngine.fanfare();
+      launchDualConfetti();
+      showScreen('ticket');
+    }
+
+    function renderFinalTicketCard() {
+      const corte = getActiveCorteFitven();
+      const reg = state.registration || {
+        name: 'Visitante FITVEN',
+        docId: 'Pendiente de registro',
+        ig: '@marcapaisvenezuela',
+        ticketCode: 'MP-0418',
+        corteLabel: corte.label
+      };
+
+      document.getElementById('ticket-corte-label').textContent = reg.corteLabel || corte.label;
+      document.getElementById('ticket-name').textContent = reg.name;
+      document.getElementById('ticket-handle').textContent = reg.ig || '@usuario';
+      document.getElementById('ticket-id').textContent = reg.docId;
+      document.getElementById('ticket-score').textContent =
+        `${state.score} pts · ${state.completedRegions.length} ${state.completedRegions.length === 1 ? 'Sello' : 'Sellos'}`;
+      document.getElementById('ticket-code').textContent = reg.ticketCode;
+
+      const photoImg = document.getElementById('ticket-user-photo');
+      const fallback = document.getElementById('ticket-photo-fallback');
+      const activePoster = state.generatedPosterDataUrl || state.capturedDataUrl;
+
+      if (activePoster) {
+        photoImg.src = activePoster;
+        photoImg.classList.remove('hidden');
+        fallback.classList.add('hidden');
+      } else {
+        photoImg.classList.add('hidden');
+        fallback.classList.remove('hidden');
+      }
+
+      const stampsContainer = document.getElementById('ticket-stamps-icons');
+      stampsContainer.innerHTML = '';
+      if (state.completedRegions.length > 0) {
+        REGIONS_DATA.forEach(r => {
+          if (state.completedRegions.includes(r.id)) {
+            const span = document.createElement('span');
+            span.textContent = r.icon;
+            span.title = r.name;
+            stampsContainer.appendChild(span);
+          }
+        });
+      } else {
+        stampsContainer.innerHTML = '<span class="text-[9px] text-verde-mint">Photo Booth IA</span>';
+      }
+    }
+
+    function copyTicketCode() {
+      const code = state.registration?.ticketCode || 'MP-0418';
+      navigator.clipboard?.writeText(code);
+      const label = document.getElementById('copy-label');
+      label.textContent = '¡Copiado!';
+      AudioEngine.click();
+      setTimeout(() => { label.textContent = 'Copiar Código'; }, 2000);
+    }
+
+    function openPassport() {
+      AudioEngine.click();
+      const grid = document.getElementById('passport-grid');
+      grid.innerHTML = '';
+
+      REGIONS_DATA.forEach((region) => {
+        const unlocked = state.completedRegions.includes(region.id);
+        const item = document.createElement('div');
+        item.className = `option-card p-3 rounded-2xl border text-center flex flex-col items-center justify-center ${
+          unlocked
+            ? 'bg-verde-mint/60 border-verde-leaf shadow-xs'
+            : 'bg-white border-tierra-clay/30 opacity-60 grayscale'
+        }`;
+        item.innerHTML = `
+          <div class="text-3xl mb-1">${region.icon}</div>
+          <span class="font-display font-bold text-[11px] text-tierra-dark leading-tight">${region.name}</span>
+          <span class="text-[9px] font-bold mt-0.5 ${unlocked ? 'text-verde-forest' : 'text-tierra-bark'}">
+            ${unlocked ? 'SELLADO ✓' : 'PENDIENTE'}
+          </span>
+        `;
+        grid.appendChild(item);
+      });
+
+      document.getElementById('passport-modal').classList.remove('hidden');
+    }
+
+    function closePassport() {
+      document.getElementById('passport-modal').classList.add('hidden');
+    }
+
+    function openEventModal() {
+      AudioEngine.click();
+      renderQrIntoElement('event-qrcode', buildContinuePhoneUrl(), 145);
+      document.getElementById('event-modal').classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function closeEventModal() {
+      document.getElementById('event-modal').classList.add('hidden');
+    }
+
+    function resetFullSession() {
+      clearInterval(state.timerInterval);
+      stopBoothStream();
+      stopPubliVideoOverlay();
+
+      if (window.location.hash) {
+        history.replaceState(null, '', window.location.pathname + window.location.search);
+      }
+
+      state.score = 0;
+      state.streak = 0;
+      state.completedRegions = [];
+      state.currentRegion = null;
+      state.currentQuestionIndex = 0;
+      state.sessionCorrect = 0;
+      state.sessionPoints = 0;
+      state.fiftyFiftyUsedInRegion = false;
+      state.answered = false;
+      state.capturedDataUrl = null;
+      state.generatedPosterDataUrl = null;
+      state.aiJobDone = false;
+      state.aiJobError = null;
+      state.publiEnded = false;
+      state.registration = null;
+
+      document.getElementById('prize-form')?.reset();
+      document.getElementById('reg-duplicate-error')?.classList.add('hidden');
+      document.getElementById('reg-poster-thumb')?.classList.add('hidden');
+      document.getElementById('reg-poster-icon')?.classList.remove('hidden');
+      boothResultImg.classList.add('hidden');
+      boothVideo.classList.add('hidden');
+      boothPlaceholder.classList.remove('hidden');
+      boothHeading.textContent = 'Elige tu encuadre y destino';
+      setBoothStep('booth-ui-start');
+
+      updateHeaderUI();
+      updateHomeButtons();
+      showScreen('home');
+    }
+
+    function launchDualConfetti() {
+      if (typeof confetti !== 'function') return;
+      const colors = ['#1B4332', '#40916C', '#A47148', '#F5F0E6'];
+      confetti({ particleCount: 45, angle: 60, spread: 55, origin: { x: 0.1, y: 0.65 }, colors });
+      confetti({ particleCount: 45, angle: 120, spread: 55, origin: { x: 0.9, y: 0.65 }, colors });
+    }
+
+    updateHomeButtons();
+    restoreSessionFromHash();
+    lucide.createIcons();
+  </script>
+</body>
+</html>
