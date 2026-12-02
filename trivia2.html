@@ -242,7 +242,7 @@
 
     .booth-frame {
       position: relative;
-      width: 230px;
+      width: 265px;
       aspect-ratio: 3 / 4;
       background: #141210;
       border-radius: 22px;
@@ -252,7 +252,7 @@
       transition: aspect-ratio 0.25s ease, width 0.25s ease;
     }
     .booth-frame.group-ratio {
-      width: 255px;
+      width: 280px;
       aspect-ratio: 3 / 4;
     }
     .booth-frame video,
@@ -296,29 +296,29 @@
       <div class="earth-top-bar h-1.5 w-full shrink-0"></div>
 
       <header id="app-header" class="px-3 pt-3 pb-2.5 bg-[#F5F0E6]/95 backdrop-blur-md border-b border-tierra-clay/25 flex items-center justify-between shrink-0 z-20">
-        <button onclick="goHome()" class="flex items-center gap-2 text-left group focus:outline-none">
+        <button onclick="goHome()" class="flex items-center gap-1.5 text-left group focus:outline-none min-w-0">
           <img
             src="marcapais.png"
             alt="Marca País Venezuela"
-            class="h-7 w-auto object-contain logo-verde-tierra group-hover:scale-105 transition-transform"
+            class="h-6 w-auto object-contain logo-verde-tierra group-hover:scale-105 transition-transform shrink-0"
             onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-flex';"
           />
           <span style="display:none;" class="font-display font-bold text-verde-deep text-sm">VE</span>
-          <div>
-            <span class="block font-display font-bold text-tierra-dark text-xs leading-tight">Ruta Venezuela</span>
-            <span class="block text-[9px] font-bold uppercase tracking-wider text-verde-forest">FITVEN 2026</span>
+          <div class="min-w-0">
+            <span class="block font-display font-bold text-tierra-dark text-[11px] sm:text-xs leading-tight truncate">Ruta Venezuela</span>
+            <span class="block text-[8px] font-bold uppercase tracking-wider text-verde-forest">FITVEN 2026</span>
           </div>
         </button>
 
-        <div class="flex items-center gap-1">
+        <div class="flex items-center gap-1 shrink-0">
           <div id="score-pill" class="bg-verde-mint border border-verde-leaf/35 px-2 py-1 rounded-full flex items-center gap-1 shadow-xs transition-transform">
             <i data-lucide="sparkles" class="w-3 h-3 text-verde-forest fill-verde-leaf"></i>
-            <span id="header-score" class="font-display font-bold text-[11px] text-verde-deep">0 pts</span>
+            <span id="header-score" class="font-display font-bold text-[10px] text-verde-deep">0 pts</span>
           </div>
 
           <button onclick="openPassport()" title="Mi Pasaporte" class="relative w-7 h-7 rounded-full bg-tierra-linen hover:bg-tierra-clay/30 text-tierra-cacao flex items-center justify-center transition-transform active:scale-90">
             <i data-lucide="award" class="w-3.5 h-3.5"></i>
-            <span id="badge-count" class="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-tierra-cacao text-white text-[9px] font-bold flex items-center justify-center">0</span>
+            <span id="badge-count" class="absolute -top-1 -right-1 w-3.5 h-3.5 rounded-full bg-tierra-cacao text-white text-[8px] font-bold flex items-center justify-center">0</span>
           </button>
 
           <button onclick="showScreen('raffle')" title="Plataforma Interna de Sorteo" class="w-7 h-7 rounded-full bg-tierra-cacao hover:bg-tierra-dark text-white flex items-center justify-center transition-transform active:scale-90">
@@ -329,8 +329,12 @@
             <i data-lucide="qr-code" class="w-3.5 h-3.5"></i>
           </button>
 
-          <button onclick="toggleAppFullscreen()" id="fullscreen-btn" title="Pantalla Completa (Ocultar Navegador)" class="w-7 h-7 rounded-full bg-verde-forest hover:bg-verde-deep text-white flex items-center justify-center transition-transform active:scale-90">
+          <button onclick="toggleAppFullscreen()" id="fullscreen-btn" title="Pantalla Completa" class="w-7 h-7 rounded-full bg-verde-forest hover:bg-verde-deep text-white flex items-center justify-center transition-transform active:scale-90">
             <i id="fullscreen-icon" data-lucide="maximize-2" class="w-3.5 h-3.5"></i>
+          </button>
+
+          <button onclick="resetFullSession()" title="Reiniciar al Inicio" class="w-7 h-7 rounded-full bg-tierra-sand/25 hover:bg-tierra-sand/40 text-tierra-dark flex items-center justify-center transition-transform active:scale-90">
+            <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
           </button>
 
           <button onclick="toggleSound()" id="sound-btn" title="Sonido" class="w-7 h-7 rounded-full bg-tierra-linen hover:bg-tierra-clay/30 text-tierra-cacao flex items-center justify-center transition-transform active:scale-90">
@@ -562,7 +566,7 @@
         </section>
 
         <!-- PANTALLA 5: PHOTO BOOTH VERTICAL + IA + VIDEO COMPLETO -->
-        <section id="screen-photobooth" class="hidden flex-1 flex flex-col justify-between p-3.5 bg-[#141210] text-[#F5F0E6] font-montserrat relative">
+        <section id="screen-photobooth" class="hidden flex-1 flex flex-col justify-between p-3 bg-[#141210] text-[#F5F0E6] font-montserrat relative">
           <div>
             <div class="flex items-center justify-between mb-1">
               <button onclick="stopBoothStream(); stopPubliVideoOverlay(); showScreen('regions')" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white">
@@ -572,25 +576,25 @@
               <div class="w-8"></div>
             </div>
 
-            <h2 id="booth-heading" class="text-center font-bold text-sm mb-2 leading-snug text-white">
+            <h2 id="booth-heading" class="text-center font-bold text-xs sm:text-sm mb-1.5 leading-snug text-white">
               Elige tu encuadre y destino
             </h2>
 
-            <div id="booth-selectors" class="flex flex-col gap-1.5 mb-2">
+            <div id="booth-selectors" class="flex flex-col gap-1 mb-1.5">
               <div class="grid grid-cols-2 gap-1.5 bg-black/40 p-1 rounded-xl border border-white/10">
-                <button type="button" class="py-1.5 px-2 rounded-lg text-[11px] font-semibold bg-verde-forest text-white transition-all" id="mode-selfie" onclick="setBoothMode('selfie')">
+                <button type="button" class="py-1 px-2 rounded-lg text-[11px] font-semibold bg-verde-forest text-white transition-all" id="mode-selfie" onclick="setBoothMode('selfie')">
                   Selfie Vertical
                 </button>
-                <button type="button" class="py-1.5 px-2 rounded-lg text-[11px] font-semibold text-stone-400 hover:text-white transition-all" id="mode-group" onclick="setBoothMode('group')">
+                <button type="button" class="py-1 px-2 rounded-lg text-[11px] font-semibold text-stone-400 hover:text-white transition-all" id="mode-group" onclick="setBoothMode('group')">
                   Grupal Vertical
                 </button>
               </div>
 
               <div class="grid grid-cols-2 gap-1.5 bg-black/40 p-1 rounded-xl border border-white/10">
-                <button type="button" class="py-1.5 px-2 rounded-lg text-[11px] font-semibold bg-tierra-sand text-white transition-all" id="dest-medanos" onclick="setBoothDestination('medanos')">
+                <button type="button" class="py-1 px-2 rounded-lg text-[11px] font-semibold bg-tierra-sand text-white transition-all" id="dest-medanos" onclick="setBoothDestination('medanos')">
                   Médanos de Coro
                 </button>
-                <button type="button" class="py-1.5 px-2 rounded-lg text-[11px] font-semibold text-stone-400 hover:text-white transition-all" id="dest-salto" onclick="setBoothDestination('salto')">
+                <button type="button" class="py-1 px-2 rounded-lg text-[11px] font-semibold text-stone-400 hover:text-white transition-all" id="dest-salto" onclick="setBoothDestination('salto')">
                   Salto Ángel
                 </button>
               </div>
@@ -601,7 +605,7 @@
 
           <div id="booth-frame" class="booth-frame mx-auto my-0.5">
             <div id="booth-placeholder" class="absolute inset-0 flex flex-col items-center justify-center p-4 text-stone-400 text-center gap-2">
-              <i data-lucide="camera" class="w-9 h-9 text-verde-moss"></i>
+              <i data-lucide="camera" class="w-10 h-10 text-verde-moss"></i>
               <span class="text-[11px]">Encuadre vertical listo</span>
             </div>
 
@@ -611,7 +615,7 @@
             <div id="booth-countdown" class="hidden absolute inset-0 z-15 bg-black/55 flex items-center justify-center font-extrabold text-7xl text-white">3</div>
           </div>
 
-          <div class="mt-2">
+          <div class="mt-1.5">
             <div id="booth-ui-start" class="flex flex-col gap-1.5">
               <div class="grid grid-cols-2 gap-2">
                 <button type="button" onclick="startBoothWithMode('internal')" class="py-2.5 px-3 rounded-xl bg-verde-forest hover:bg-verde-deep text-white font-bold text-xs transition-all active:scale-98">
@@ -2083,11 +2087,11 @@
       const groupBtn = document.getElementById('mode-group');
 
       if (mode === 'selfie') {
-        selfieBtn.className = 'py-1.5 px-2 rounded-lg text-[11px] font-semibold bg-verde-forest text-white transition-all';
-        groupBtn.className = 'py-1.5 px-2 rounded-lg text-[11px] font-semibold text-stone-400 hover:text-white transition-all';
+        selfieBtn.className = 'py-1 px-2 rounded-lg text-[11px] font-semibold bg-verde-forest text-white transition-all';
+        groupBtn.className = 'py-1 px-2 rounded-lg text-[11px] font-semibold text-stone-400 hover:text-white transition-all';
       } else {
-        groupBtn.className = 'py-1.5 px-2 rounded-lg text-[11px] font-semibold bg-verde-forest text-white transition-all';
-        selfieBtn.className = 'py-1.5 px-2 rounded-lg text-[11px] font-semibold text-stone-400 hover:text-white transition-all';
+        groupBtn.className = 'py-1 px-2 rounded-lg text-[11px] font-semibold bg-verde-forest text-white transition-all';
+        selfieBtn.className = 'py-1 px-2 rounded-lg text-[11px] font-semibold text-stone-400 hover:text-white transition-all';
       }
       boothFrame.classList.toggle('group-ratio', mode === 'group');
     }
@@ -2098,11 +2102,11 @@
       const saltoBtn = document.getElementById('dest-salto');
 
       if (dest === 'medanos') {
-        medanosBtn.className = 'py-1.5 px-2 rounded-lg text-[11px] font-semibold bg-tierra-sand text-white transition-all';
-        saltoBtn.className = 'py-1.5 px-2 rounded-lg text-[11px] font-semibold text-stone-400 hover:text-white transition-all';
+        medanosBtn.className = 'py-1 px-2 rounded-lg text-[11px] font-semibold bg-tierra-sand text-white transition-all';
+        saltoBtn.className = 'py-1 px-2 rounded-lg text-[11px] font-semibold text-stone-400 hover:text-white transition-all';
       } else {
-        saltoBtn.className = 'py-1.5 px-2 rounded-lg text-[11px] font-semibold bg-tierra-sand text-white transition-all';
-        medanosBtn.className = 'py-1.5 px-2 rounded-lg text-[11px] font-semibold text-stone-400 hover:text-white transition-all';
+        saltoBtn.className = 'py-1 px-2 rounded-lg text-[11px] font-semibold bg-tierra-sand text-white transition-all';
+        medanosBtn.className = 'py-1 px-2 rounded-lg text-[11px] font-semibold text-stone-400 hover:text-white transition-all';
       }
 
       const destName = dest === 'salto' ? 'Salto Ángel' : 'Médanos de Coro';
