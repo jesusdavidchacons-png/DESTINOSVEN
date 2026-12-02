@@ -576,6 +576,7 @@
     let holoRoot, previewGrid, dimDomeMesh, blackoutSphere360, sphere360Mesh, sphere360Mat;
     let welcomePassportGroup = null;
     let welcomePassportMesh = null;
+    let welcomePhotoMesh = null;
     let welcomeStartBtnMesh = null;
     let mode = 'HUB'; // 'HUB' | 'DETAIL' | 'WELCOME'
     let isDesktopPreview = false;
@@ -732,6 +733,19 @@
       welcomePassportMesh.position.set(0, 1.44, -1.16);
       welcomePassportMesh.renderOrder = 25;
 
+      // Plano 3D dedicado para la foto del visitante (funciona incluso si la imagen externa no expone CORS al canvas)
+      welcomePhotoMesh = new THREE.Mesh(
+        new THREE.PlaneGeometry(0.295, 0.393),
+        new THREE.MeshBasicMaterial({
+          transparent: true,
+          depthTest: false,
+          side: THREE.DoubleSide
+        })
+      );
+      welcomePhotoMesh.position.set(-0.337, 1.465, -1.152);
+      welcomePhotoMesh.renderOrder = 26;
+      welcomePhotoMesh.visible = false;
+
       welcomeStartBtnMesh = new THREE.Mesh(
         new THREE.PlaneGeometry(0.54, 0.115),
         new THREE.MeshBasicMaterial({
@@ -742,24 +756,46 @@
         })
       );
       welcomeStartBtnMesh.position.set(0, 0.96, -1.12);
-      welcomeStartBtnMesh.renderOrder = 26;
+      welcomeStartBtnMesh.renderOrder = 27;
 
-      welcomePassportGroup.add(welcomePassportMesh, welcomeStartBtnMesh);
+      welcomePassportGroup.add(welcomePassportMesh, welcomePhotoMesh, welcomeStartBtnMesh);
       holoRoot.add(welcomePassportGroup);
     }
 
-    function loadCorsImage(url) {
+    function loadThreeTextureFromUrl(url) {
       return new Promise((resolve, reject) => {
         if (!url) return reject(new Error('Sin URL'));
-        const img = new Image();
-        img.crossOrigin = 'anonymous';
-        img.onload = () => resolve(img);
-        img.onerror = (e) => reject(e);
-        img.src = url;
+        const loader = new THREE.TextureLoader();
+        loader.setCrossOrigin('anonymous');
+        loader.load(
+          url,
+          (tex) => {
+            tex.colorSpace = THREE.SRGBColorSpace;
+            tex.minFilter = THREE.LinearFilter;
+            tex.magFilter = THREE.LinearFilter;
+            resolve(tex);
+          },
+          undefined,
+          () => {
+            // Reintenta sin crossOrigin si el servidor no envía cabecera CORS
+            const fallbackLoader = new THREE.TextureLoader();
+            fallbackLoader.load(
+              url,
+              (tex2) => {
+                tex2.colorSpace = THREE.SRGBColorSpace;
+                tex2.minFilter = THREE.LinearFilter;
+                tex2.magFilter = THREE.LinearFilter;
+                resolve(tex2);
+              },
+              undefined,
+              (err2) => reject(err2)
+            );
+          }
+        );
       });
     }
 
-    async function buildWelcomePassportTexture(passport) {
+    function buildWelcomePassportCardTexture(passport, hasPhotoMesh) {
       const canvas = document.createElement('canvas');
       canvas.width = 1120;
       canvas.height = 720;
@@ -800,29 +836,7 @@
       ctx.roundRect(photoX, photoY, photoW, photoH, 22);
       ctx.fill();
 
-      try {
-        if (passport.photo) {
-          const img = await loadCorsImage(passport.photo);
-          ctx.save();
-          ctx.beginPath();
-          ctx.roundRect(photoX, photoY, photoW, photoH, 22);
-          ctx.clip();
-
-          const ratio = img.width / img.height;
-          const targetRatio = photoW / photoH;
-          let sx = 0, sy = 0, sw = img.width, sh = img.height;
-          if (ratio > targetRatio) {
-            sw = img.height * targetRatio;
-            sx = (img.width - sw) / 2;
-          } else {
-            sh = img.width / targetRatio;
-          }
-          ctx.drawImage(img, sx, sy, sw, sh, photoX, photoY, photoW, photoH);
-          ctx.restore();
-        } else {
-          throw new Error('Sin foto');
-        }
-      } catch (e) {
+      if (!hasPhotoMesh) {
         ctx.fillStyle = '#52B788';
         ctx.font = 'bold 24px system-ui, sans-serif';
         ctx.textAlign = 'center';
@@ -915,11 +929,35 @@
         c.userData.targetScale = 0.001;
       });
 
-      const tex = await buildWelcomePassportTexture(passport);
+      const candidatePhotoUrl = passport.photo || passport.photoUrl || null;
+      let loadedPhotoTex = null;
+
+      if (candidatePhotoUrl) {
+        try {
+          loadedPhotoTex = await loadThreeTextureFromUrl(candidatePhotoUrl);
+        } catch (e) {
+          loadedPhotoTex = null;
+        }
+      }
+
+      if (welcomePhotoMesh.material.map) {
+        welcomePhotoMesh.material.map.dispose();
+        welcomePhotoMesh.material.map = null;
+      }
+
+      if (loadedPhotoTex) {
+        welcomePhotoMesh.material.map = loadedPhotoTex;
+        welcomePhotoMesh.material.needsUpdate = true;
+        welcomePhotoMesh.visible = true;
+      } else {
+        welcomePhotoMesh.visible = false;
+      }
+
+      const cardTex = buildWelcomePassportCardTexture(passport, Boolean(loadedPhotoTex));
       if (welcomePassportMesh.material.map) {
         welcomePassportMesh.material.map.dispose();
       }
-      welcomePassportMesh.material.map = tex;
+      welcomePassportMesh.material.map = cardTex;
       welcomePassportMesh.material.needsUpdate = true;
       welcomePassportGroup.visible = true;
 
@@ -931,6 +969,7 @@
 
     function startMainHubFromWelcome() {
       welcomePassportGroup.visible = false;
+      welcomePhotoMesh.visible = false;
       returnToHub();
     }
 
@@ -1008,6 +1047,7 @@
           startMainHubFromWelcome();
         } else if (msg.action === 'OPEN_DESTINO' && msg.destinoId) {
           welcomePassportGroup.visible = false;
+          welcomePhotoMesh.visible = false;
           const targetCard = cards.find(c => c.userData.destino.id === msg.destinoId);
           if (targetCard) {
             if (!xrSession && document.getElementById('xr-overlay').style.display !== 'flex') {
@@ -1023,6 +1063,7 @@
           setPlayStateActual(false);
         } else if (msg.action === 'RETURN_HUB') {
           welcomePassportGroup.visible = false;
+          welcomePhotoMesh.visible = false;
           if (!xrSession && document.getElementById('xr-overlay').style.display !== 'flex') {
             startDesktopPreview();
           }
@@ -1489,6 +1530,7 @@
       mode = 'HUB';
       selectedCard = null;
       welcomePassportGroup.visible = false;
+      welcomePhotoMesh.visible = false;
       targetDimOpacity = 0;
       dimDomeMesh.visible = false;
       blackoutSphere360.visible = false;
@@ -1724,6 +1766,7 @@
       mode = 'DETAIL';
       selectedCard = card;
       welcomePassportGroup.visible = false;
+      welcomePhotoMesh.visible = false;
       completionBanner.visible = false;
       reset3dBtn.visible = false;
       playSciFiTone('open');
@@ -1798,6 +1841,7 @@
       mode = 'HUB';
       restaurarCapaProyeccionBase();
       welcomePassportGroup.visible = false;
+      welcomePhotoMesh.visible = false;
       targetDimOpacity = 0;
       blackoutSphere360.visible = false;
       sphere360Mesh.visible = false;
