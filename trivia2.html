@@ -699,7 +699,7 @@
             <div class="bg-white p-4 rounded-3xl border-2 border-verde-forest/35 shadow-lg flex flex-col items-center">
               <div id="center-phone-qrcode" class="w-52 h-52 flex items-center justify-center"></div>
               <span id="handoff-photo-pill" class="mt-2.5 px-3 py-1 rounded-full bg-verde-mint text-verde-deep text-[10px] font-extrabold">
-                Foto incluida en el enlace
+                Preparando QR y foto en alta calidad...
               </span>
             </div>
 
@@ -1332,6 +1332,8 @@
       aiJobError: null,
       publiEnded: false,
       registration: null,
+      lastShareUrl: null,
+      remoteTickets: [],
       raffleQueue: [],
       raffleIndex: 0,
       raffleConfirmedWinner: null
@@ -1366,8 +1368,8 @@
       const normPhone = (phone || '').replace(/\D/g, '');
       const normIg = (ig || '').replace(/^@+/, '').trim().toLowerCase();
 
-      const list = getDailyRegistry();
-      return list.find(item =>
+      const combined = [...state.remoteTickets, ...getDailyRegistry()];
+      return combined.find(item =>
         (normDoc && item.normDoc === normDoc) ||
         (normPhone && normPhone.length >= 7 && item.normPhone === normPhone) ||
         (normIg && item.normIg === normIg)
@@ -1375,83 +1377,12 @@
     }
 
     function generateTicketCode() {
-      const list = getDailyRegistry();
-      const num = 418 + list.length + Math.floor(Math.random() * 40);
+      const combined = [...state.remoteTickets, ...getDailyRegistry()];
+      const num = 418 + combined.length + Math.floor(Math.random() * 40);
       return `MP-${String(num).padStart(4, '0')}`;
     }
 
-    /* Comprime la foto en tamaño compacto para garantizar que quepa y sea legible al escanear el QR */
-    function buildCompactQrPhoto() {
-      const activePhoto = state.generatedPosterDataUrl || state.capturedDataUrl;
-      if (!activePhoto) return null;
-
-      try {
-        const domImg = document.getElementById('booth-result-img');
-        const sourceEl = (domImg && domImg.complete && domImg.naturalWidth > 0) ? domImg : null;
-        if (!sourceEl) return null;
-
-        const w = 132;
-        const h = 176;
-        const tempCanvas = document.createElement('canvas');
-        tempCanvas.width = w;
-        tempCanvas.height = h;
-        const ctx = tempCanvas.getContext('2d');
-
-        const ratio = sourceEl.naturalWidth / sourceEl.naturalHeight;
-        const targetRatio = w / h;
-        let sx = 0, sy = 0, sw = sourceEl.naturalWidth, sh = sourceEl.naturalHeight;
-        if (ratio > targetRatio) {
-          sw = sourceEl.naturalHeight * targetRatio;
-          sx = (sourceEl.naturalWidth - sw) / 2;
-        } else {
-          sh = sourceEl.naturalWidth / targetRatio;
-          sy = 0;
-        }
-        ctx.drawImage(sourceEl, sx, sy, sw, sh, 0, 0, w, h);
-        return tempCanvas.toDataURL('image/jpeg', 0.36);
-      } catch (e) {
-        return null;
-      }
-    }
-
-    function buildContinuePhoneUrl() {
-      const baseUrl = `${window.location.origin}${window.location.pathname}`;
-      const compactPhoto = buildCompactQrPhoto();
-
-      const candidates = [
-        {
-          s: state.score,
-          r: state.completedRegions,
-          d: state.selectedDestination,
-          m: state.selectedMode,
-          reg: state.registration || null,
-          p: compactPhoto
-        },
-        {
-          s: state.score,
-          r: state.completedRegions,
-          d: state.selectedDestination,
-          m: state.selectedMode,
-          reg: state.registration || null,
-          p: null
-        }
-      ];
-
-      for (const payload of candidates) {
-        try {
-          const json = JSON.stringify(payload);
-          const b64 = btoa(unescape(encodeURIComponent(json))).replace(/=+$/, '');
-          const url = `${baseUrl}#fitven=${encodeURIComponent(b64)}`;
-          if (url.length <= 2250) {
-            return { url, hasPhoto: Boolean(payload.p) };
-          }
-        } catch (e) {}
-      }
-
-      return { url: window.location.href, hasPhoto: false };
-    }
-
-    function renderQrIntoElement(containerId, text, size = 196) {
+    function renderQrIntoElement(containerId, text, size = 200) {
       const el = document.getElementById(containerId);
       if (!el || typeof QRCode !== 'function') return;
       el.innerHTML = '';
@@ -1461,57 +1392,81 @@
         height: size,
         colorDark: '#1B4332',
         colorLight: '#ffffff',
-        correctLevel: QRCode.CorrectLevel.L
+        correctLevel: QRCode.CorrectLevel.M
       });
     }
 
-    function openPhoneHandoff() {
+    async function openPhoneHandoff() {
       stopBoothStream();
       stopPubliVideoOverlay();
       showScreen('qr-handoff');
-      const { url, hasPhoto } = buildContinuePhoneUrl();
-      renderQrIntoElement('center-phone-qrcode', url, 200);
+
       const pill = document.getElementById('handoff-photo-pill');
-      if (pill) {
-        pill.textContent = hasPhoto
-          ? '✓ Foto incluida para ver y descargar en tu teléfono'
-          : 'Abre tu sesión en el teléfono para registrar y descargar';
+      if (pill) pill.textContent = 'Preparando QR y foto en alta calidad...';
+
+      const activePhoto = state.generatedPosterDataUrl || state.capturedDataUrl;
+      const baseUrl = `${window.location.origin}${window.location.pathname}`;
+      let shareUrl = baseUrl;
+
+      try {
+        const res = await fetch(`${WORKER_URL}/session`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            image: (activePhoto && activePhoto.startsWith('data:image')) ? activePhoto : null,
+            score: state.score,
+            completedRegions: state.completedRegions,
+            destination: state.selectedDestination,
+            mode: state.selectedMode
+          })
+        });
+        const data = await res.json();
+        if (res.ok && data.sessionId) {
+          shareUrl = `${baseUrl}?s=${encodeURIComponent(data.sessionId)}`;
+          state.lastShareUrl = shareUrl;
+          if (pill) {
+            pill.textContent = data.photoUrl
+              ? '✓ Foto lista en alta calidad para tu teléfono'
+              : '✓ Sesión lista para continuar en tu teléfono';
+          }
+        } else if (pill) {
+          pill.textContent = 'Escanea para continuar en tu teléfono';
+        }
+      } catch (e) {
+        if (pill) pill.textContent = 'Escanea para continuar en tu teléfono';
       }
+
+      renderQrIntoElement('center-phone-qrcode', shareUrl, 200);
     }
 
-    function restoreSessionFromHash() {
-      const h = window.location.hash || '';
-      const match = h.match(/#fitven=([^&]+)/);
-      if (!match) return;
-      try {
-        let b64 = decodeURIComponent(match[1]);
-        while (b64.length % 4) b64 += '=';
-        const json = decodeURIComponent(escape(atob(b64)));
-        const data = JSON.parse(json);
+    async function restoreSessionFromQuery() {
+      const params = new URLSearchParams(window.location.search);
+      const sessionId = params.get('s');
+      if (!sessionId) return;
 
-        if (typeof data.s === 'number') state.score = data.s;
-        if (Array.isArray(data.r)) state.completedRegions = data.r;
-        if (data.d) state.selectedDestination = data.d;
-        if (data.m) state.selectedMode = data.m;
-        if (data.reg) state.registration = data.reg;
-        if (data.p) {
-          state.generatedPosterDataUrl = data.p;
-          state.capturedDataUrl = data.p;
-          boothResultImg.src = data.p;
+      try {
+        const res = await fetch(`${WORKER_URL}/session?id=${encodeURIComponent(sessionId)}`);
+        if (!res.ok) return;
+        const data = await res.json();
+
+        if (typeof data.score === 'number') state.score = data.score;
+        if (Array.isArray(data.completedRegions)) state.completedRegions = data.completedRegions;
+        if (data.destination) state.selectedDestination = data.destination;
+        if (data.mode) state.selectedMode = data.mode;
+
+        if (data.photoUrl) {
+          state.generatedPosterDataUrl = data.photoUrl;
+          state.capturedDataUrl = data.photoUrl;
+          boothResultImg.crossOrigin = 'anonymous';
+          boothResultImg.src = data.photoUrl;
           boothResultImg.classList.remove('hidden');
           boothPlaceholder.classList.add('hidden');
         }
 
         updateHeaderUI();
         updateHomeButtons();
-
-        if (state.registration) {
-          renderFinalTicketCard();
-          showScreen('ticket');
-        } else {
-          prepareRegisterScreen();
-          showScreen('register');
-        }
+        prepareRegisterScreen();
+        showScreen('register');
       } catch (e) {}
     }
 
@@ -2652,6 +2607,7 @@
       const thumb = document.getElementById('reg-poster-thumb');
 
       if (activePhoto) {
+        thumb.crossOrigin = 'anonymous';
         thumb.src = activePhoto;
         photoCard.classList.remove('hidden');
       } else {
@@ -2663,7 +2619,7 @@
     }
 
     function copyContinueLink() {
-      const { url } = buildContinuePhoneUrl();
+      const url = state.lastShareUrl || `${window.location.origin}${window.location.pathname}`;
       navigator.clipboard?.writeText(url);
       const label = document.getElementById('copy-link-label');
       label.textContent = '¡Enlace copiado!';
@@ -2700,39 +2656,51 @@
       const ticketCode = generateTicketCode();
       const corte = getActiveCorteFitven();
       const activePhoto = state.generatedPosterDataUrl || state.capturedDataUrl || null;
+      const normDoc = docId.replace(/[^a-zA-Z0-9]/g, '');
+      const normPhone = phone.replace(/\D/g, '');
+      const normIg = ig.replace(/^@+/, '').toLowerCase();
 
-      state.registration = {
+      const ticketPayload = {
+        ticketCode,
+        corteId: corte.id,
+        corteLabel: corte.label,
         name,
         docId,
         phone,
         ig,
         userState,
         email,
-        ticketCode,
-        corteId: corte.id,
-        corteLabel: corte.label,
         score: state.score,
         stampsCount: state.completedRegions.length,
         photo: activePhoto,
+        normDoc,
+        normPhone,
+        normIg,
         date: getTodayKey()
       };
 
-      saveDailyRegistryEntry({
-        ticketCode,
-        corteId: corte.id,
-        corteLabel: corte.label,
-        name,
-        docId,
-        phone,
-        ig,
-        userState,
-        score: state.score,
-        stampsCount: state.completedRegions.length,
-        photo: activePhoto,
-        normDoc: docId.replace(/[^a-zA-Z0-9]/g, ''),
-        normPhone: phone.replace(/\D/g, ''),
-        normIg: ig.replace(/^@+/, '').toLowerCase()
-      });
+      state.registration = ticketPayload;
+      saveDailyRegistryEntry(ticketPayload);
+
+      try {
+        const tRes = await fetch(`${WORKER_URL}/tickets`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(ticketPayload)
+        });
+        const tData = await tRes.json();
+        if (tRes.status === 409 && tData.duplicate) {
+          submitBtn.disabled = false;
+          submitBtn.innerHTML = originalBtnHTML;
+          AudioEngine.wrong();
+          dupErrEl.textContent = tData.error || `Ya existe el ticket ${tData.ticketCode} registrado hoy.`;
+          dupErrEl.classList.remove('hidden');
+          return;
+        }
+        if (tRes.ok && tData.ticket) {
+          state.registration = tData.ticket;
+        }
+      } catch (err) {}
 
       try {
         await fetch('https://formspree.io/f/xzezlwbg', {
@@ -2740,7 +2708,7 @@
           headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
           body: JSON.stringify({
             campana: 'FITVEN 2026 - Marca País Venezuela',
-            ticket: ticketCode,
+            ticket: state.registration.ticketCode,
             corte_horario: corte.label,
             nombre: name,
             documento: docId,
@@ -2788,6 +2756,7 @@
       const activePoster = state.generatedPosterDataUrl || state.capturedDataUrl || reg.photo;
 
       if (activePoster) {
+        photoImg.crossOrigin = 'anonymous';
         photoImg.src = activePoster;
         photoImg.classList.remove('hidden');
         fallback.classList.add('hidden');
@@ -2821,15 +2790,37 @@
       setTimeout(() => { label.textContent = 'Copiar Código'; }, 2000);
     }
 
+    async function fetchRemoteTicketsToday() {
+      try {
+        const res = await fetch(`${WORKER_URL}/tickets?day=${encodeURIComponent(getTodayKey())}`);
+        if (!res.ok) return;
+        const data = await res.json();
+        if (Array.isArray(data.tickets)) {
+          state.remoteTickets = data.tickets;
+        }
+      } catch (e) {}
+    }
+
+    function getCombinedDailyPool() {
+      const map = new Map();
+      [...state.remoteTickets, ...getDailyRegistry()].forEach(item => {
+        if (item && item.name && item.ticketCode) {
+          map.set(item.ticketCode, item);
+        }
+      });
+      return Array.from(map.values());
+    }
+
     function getFilteredRafflePool() {
       const corteVal = document.getElementById('raffle-corte-select')?.value || 'all';
-      const list = getDailyRegistry().filter(item => item && item.name && item.ticketCode);
+      const list = getCombinedDailyPool();
       if (corteVal === 'all') return list;
       const filtered = list.filter(item => item.corteId === corteVal);
       return filtered.length > 0 ? filtered : list;
     }
 
-    function renderRafflePoolSummary() {
+    async function renderRafflePoolSummary() {
+      await fetchRemoteTicketsToday();
       const pool = getFilteredRafflePool();
       document.getElementById('raffle-pool-count').textContent = `${pool.length} ${pool.length === 1 ? 'Ticket' : 'Tickets'}`;
 
@@ -2917,6 +2908,7 @@
       const photoEl = document.getElementById('raffle-active-photo');
       const iconEl = document.getElementById('raffle-active-icon');
       if (candidate.photo) {
+        photoEl.crossOrigin = 'anonymous';
         photoEl.src = candidate.photo;
         photoEl.classList.remove('hidden');
         iconEl.classList.add('hidden');
@@ -3024,8 +3016,8 @@
       stopBoothStream();
       stopPubliVideoOverlay();
 
-      if (window.location.hash) {
-        history.replaceState(null, '', window.location.pathname + window.location.search);
+      if (window.location.search || window.location.hash) {
+        history.replaceState(null, '', window.location.pathname);
       }
 
       state.score = 0;
@@ -3043,6 +3035,7 @@
       state.aiJobError = null;
       state.publiEnded = false;
       state.registration = null;
+      state.lastShareUrl = null;
 
       document.getElementById('prize-form')?.reset();
       document.getElementById('reg-duplicate-error')?.classList.add('hidden');
@@ -3067,7 +3060,7 @@
 
     updateHomeButtons();
     renderRafflePoolSummary();
-    restoreSessionFromHash();
+    restoreSessionFromQuery();
     lucide.createIcons();
   </script>
 </body>
