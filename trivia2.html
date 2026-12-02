@@ -727,7 +727,9 @@
               </span>
             </div>
 
-            <button type="button" onclick="copyContinueLink()" class="mt-3 text-xs font-extrabold text-verde-deep underline flex items-center gap-1.5">
+            <p id="handoff-status-note" class="mt-2 text-[10px] text-tierra-bark max-w-xs"></p>
+
+            <button type="button" onclick="copyContinueLink()" class="mt-2 text-xs font-extrabold text-verde-deep underline flex items-center gap-1.5">
               <i data-lucide="link" class="w-3.5 h-3.5"></i>
               <span id="copy-link-label">Copiar enlace para teléfono</span>
             </button>
@@ -753,9 +755,8 @@
             </div>
           </div>
 
-          <!-- Foto del visitante lista para ver y descargar en el teléfono -->
           <div id="phone-photo-card" class="hidden bg-white border border-tierra-clay/35 rounded-2xl p-2.5 mb-2.5 flex items-center gap-3 shadow-xs">
-            <img id="reg-poster-thumb" alt="Tu foto para descargar" class="w-16 h-22 aspect-[3/4] object-cover object-top rounded-xl border border-verde-forest/30 shrink-0 bg-tierra-linen" />
+            <img id="reg-poster-thumb" alt="Tu foto para descargar" class="w-16 h-[85px] aspect-[3/4] object-cover object-top rounded-xl border border-verde-forest/30 shrink-0 bg-tierra-linen" />
             <div class="flex-1 min-w-0 text-left">
               <span class="block text-[9px] font-extrabold uppercase tracking-wider text-verde-forest">Lista para tu galería</span>
               <p id="form-score-summary" class="font-display font-bold text-sm text-tierra-dark truncate">0 pts · 0 Sellos</p>
@@ -1473,16 +1474,36 @@
 
     function renderQrIntoElement(containerId, text, size = 200) {
       const el = document.getElementById(containerId);
-      if (!el || typeof QRCode !== 'function') return;
+      if (!el) return;
       el.innerHTML = '';
-      new QRCode(el, {
-        text,
-        width: size,
-        height: size,
-        colorDark: '#1B4332',
-        colorLight: '#ffffff',
-        correctLevel: QRCode.CorrectLevel.M
-      });
+
+      if (typeof QRCode !== 'function') {
+        el.innerHTML = `<a href="${text}" target="_blank" class="text-xs font-bold text-verde-deep underline break-all p-2">${text}</a>`;
+        return;
+      }
+
+      try {
+        new QRCode(el, {
+          text,
+          width: size,
+          height: size,
+          colorDark: '#1B4332',
+          colorLight: '#ffffff',
+          correctLevel: QRCode.CorrectLevel.L
+        });
+      } catch (e) {
+        el.innerHTML = `<a href="${text}" target="_blank" class="text-xs font-bold text-verde-deep underline break-all p-2">${text}</a>`;
+      }
+    }
+
+    function buildFallbackPhoneUrl() {
+      const baseUrl = `${window.location.origin}${window.location.pathname}`;
+      const params = new URLSearchParams();
+      params.set('hand', '1');
+      if (state.score > 0) params.set('pts', String(state.score));
+      if (state.completedRegions.length > 0) params.set('reg', state.completedRegions.join(','));
+      if (state.selectedDestination) params.set('dest', state.selectedDestination);
+      return `${baseUrl}?${params.toString()}`;
     }
 
     async function openPhoneHandoff() {
@@ -1491,18 +1512,25 @@
       showScreen('qr-handoff');
 
       const pill = document.getElementById('handoff-photo-pill');
-      const baseUrl = `${window.location.origin}${window.location.pathname}`;
-      let shareUrl = baseUrl;
+      const note = document.getElementById('handoff-status-note');
+      const fallbackUrl = buildFallbackPhoneUrl();
+      let shareUrl = fallbackUrl;
+      state.lastShareUrl = shareUrl;
 
-      if (pill) pill.textContent = 'Preparando QR y foto en alta calidad...';
+      if (pill) pill.textContent = 'Generando QR para tu teléfono...';
+      if (note) note.textContent = '';
       renderQrIntoElement('center-phone-qrcode', shareUrl, 200);
 
       const activePhoto = state.generatedPosterDataUrl || state.capturedDataUrl;
 
       try {
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), 5500);
+
         const res = await fetch(`${WORKER_URL}/session`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
+          signal: controller.signal,
           body: JSON.stringify({
             image: (activePhoto && activePhoto.startsWith('data:image')) ? activePhoto : null,
             score: state.score,
@@ -1511,22 +1539,32 @@
             mode: state.selectedMode
           })
         });
-        const data = await res.json();
-        if (res.ok && data.sessionId) {
-          shareUrl = `${baseUrl}?s=${encodeURIComponent(data.sessionId)}`;
-          state.lastShareUrl = shareUrl;
-          renderQrIntoElement('center-phone-qrcode', shareUrl, 200);
-          if (pill) {
-            pill.textContent = data.photoUrl
-              ? '✓ Escanea para ver y descargar tu foto en el teléfono'
-              : '✓ Escanea para continuar y registrarte en tu teléfono';
+        clearTimeout(timeoutId);
+
+        if (res.ok) {
+          const data = await res.json();
+          if (data && data.sessionId) {
+            const baseUrl = `${window.location.origin}${window.location.pathname}`;
+            shareUrl = `${baseUrl}?s=${encodeURIComponent(data.sessionId)}`;
+            state.lastShareUrl = shareUrl;
+            renderQrIntoElement('center-phone-qrcode', shareUrl, 200);
+            if (pill) {
+              pill.textContent = data.photoUrl
+                ? '✓ Escanea para ver y descargar tu foto en el teléfono'
+                : '✓ Escanea para continuar y registrarte en tu teléfono';
+            }
+            return;
           }
-        } else if (pill) {
-          pill.textContent = 'Escanea para continuar y llenar el formulario en tu teléfono';
         }
+        throw new Error('Respuesta sin sessionId');
       } catch (e) {
         if (pill) {
-          pill.textContent = 'Escanea para continuar y llenar el formulario en tu teléfono';
+          pill.textContent = activePhoto
+            ? '✓ QR listo — descarga tu foto desde este dispositivo o continúa'
+            : '✓ QR listo para abrir en tu teléfono';
+        }
+        if (note && activePhoto) {
+          note.textContent = 'Nota: si el servidor de sesión no está activo hoy, toca "Continuar aquí mismo" para descargar la foto.';
         }
       }
     }
@@ -1534,32 +1572,53 @@
     async function restoreSessionFromQuery() {
       const params = new URLSearchParams(window.location.search);
       const sessionId = params.get('s');
-      if (!sessionId) return;
+      const isHand = params.get('hand') === '1';
 
-      try {
-        const res = await fetch(`${WORKER_URL}/session?id=${encodeURIComponent(sessionId)}`);
-        if (!res.ok) return;
-        const data = await res.json();
+      if (!sessionId && !isHand) return;
 
-        if (typeof data.score === 'number') state.score = data.score;
-        if (Array.isArray(data.completedRegions)) state.completedRegions = data.completedRegions;
-        if (data.destination) state.selectedDestination = data.destination;
-        if (data.mode) state.selectedMode = data.mode;
+      if (params.get('pts')) {
+        const parsedPts = parseInt(params.get('pts'), 10);
+        if (!Number.isNaN(parsedPts)) state.score = parsedPts;
+      }
+      if (params.get('reg')) {
+        state.completedRegions = params.get('reg').split(',').filter(Boolean);
+      }
+      if (params.get('dest')) {
+        state.selectedDestination = params.get('dest');
+      }
 
-        if (data.photoUrl) {
-          const safePhotoUrl = `${WORKER_URL}/poster/${encodeURIComponent(sessionId)}`;
-          state.generatedPosterDataUrl = safePhotoUrl;
-          state.capturedDataUrl = safePhotoUrl;
-          boothResultImg.src = safePhotoUrl;
-          boothResultImg.classList.remove('hidden');
-          boothPlaceholder.classList.add('hidden');
-        }
+      if (sessionId) {
+        try {
+          const controller = new AbortController();
+          const timeoutId = setTimeout(() => controller.abort(), 5500);
+          const res = await fetch(`${WORKER_URL}/session?id=${encodeURIComponent(sessionId)}`, {
+            signal: controller.signal
+          });
+          clearTimeout(timeoutId);
 
-        updateHeaderUI();
-        updateHomeButtons();
-        prepareRegisterScreen();
-        showScreen('register');
-      } catch (e) {}
+          if (res.ok) {
+            const data = await res.json();
+            if (typeof data.score === 'number') state.score = data.score;
+            if (Array.isArray(data.completedRegions)) state.completedRegions = data.completedRegions;
+            if (data.destination) state.selectedDestination = data.destination;
+            if (data.mode) state.selectedMode = data.mode;
+
+            if (data.photoUrl) {
+              const safePhotoUrl = `${WORKER_URL}/poster/${encodeURIComponent(sessionId)}`;
+              state.generatedPosterDataUrl = safePhotoUrl;
+              state.capturedDataUrl = safePhotoUrl;
+              boothResultImg.src = safePhotoUrl;
+              boothResultImg.classList.remove('hidden');
+              boothPlaceholder.classList.add('hidden');
+            }
+          }
+        } catch (e) {}
+      }
+
+      updateHeaderUI();
+      updateHomeButtons();
+      prepareRegisterScreen();
+      showScreen('register');
     }
 
     const AudioEngine = {
@@ -2422,6 +2481,9 @@
     function loadBoothImage(src) {
       return new Promise((resolve, reject) => {
         const img = new Image();
+        if (/^https?:\/\//i.test(src)) {
+          img.crossOrigin = 'anonymous';
+        }
         img.onload = () => resolve(img);
         img.onerror = (e) => reject(e);
         img.src = src;
@@ -2633,9 +2695,25 @@
       let modalTitle = 'Guardar en Galería';
 
       if (kind === 'photobooth') {
-        dataUrl = state.generatedPosterDataUrl || state.capturedDataUrl;
+        const src = state.generatedPosterDataUrl || state.capturedDataUrl;
+        if (!src) return;
         filename = `foto-fitven2026-${state.selectedDestination}.jpg`;
         modalTitle = 'Descargar Foto en Teléfono';
+
+        if (src.startsWith('data:image')) {
+          dataUrl = src;
+        } else {
+          try {
+            const imgObj = await loadBoothImage(src);
+            boothCanvas.width = imgObj.width || 768;
+            boothCanvas.height = imgObj.height || 1024;
+            const ctx = boothCanvas.getContext('2d');
+            ctx.drawImage(imgObj, 0, 0, boothCanvas.width, boothCanvas.height);
+            dataUrl = boothCanvas.toDataURL('image/jpeg', 0.94);
+          } catch (e) {
+            dataUrl = src;
+          }
+        }
       } else {
         const card = document.getElementById('passport-export-card');
         if (!card) return;
@@ -2653,21 +2731,23 @@
 
       if (!dataUrl) return;
 
-      try {
-        const response = await fetch(dataUrl);
-        const blob = await response.blob();
-        const file = new File([blob], filename, { type: 'image/jpeg' });
+      if (dataUrl.startsWith('data:image')) {
+        try {
+          const response = await fetch(dataUrl);
+          const blob = await response.blob();
+          const file = new File([blob], filename, { type: 'image/jpeg' });
 
-        if (navigator.canShare && navigator.canShare({ files: [file] })) {
-          await navigator.share({
-            files: [file],
-            title: modalTitle
-          });
-          AudioEngine.correct();
-          return;
+          if (navigator.canShare && navigator.canShare({ files: [file] })) {
+            await navigator.share({
+              files: [file],
+              title: modalTitle
+            });
+            AudioEngine.correct();
+            return;
+          }
+        } catch (err) {
+          if (err.name === 'AbortError') return;
         }
-      } catch (err) {
-        if (err.name === 'AbortError') return;
       }
 
       const a = document.createElement('a');
@@ -2709,7 +2789,7 @@
     }
 
     function copyContinueLink() {
-      const url = state.lastShareUrl || `${window.location.origin}${window.location.pathname}`;
+      const url = state.lastShareUrl || buildFallbackPhoneUrl();
       navigator.clipboard?.writeText(url);
       const label = document.getElementById('copy-link-label');
       label.textContent = '¡Enlace copiado!';
