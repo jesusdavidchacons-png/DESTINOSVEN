@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Operador Remoto — Destinos Ven</title>
+  <title>Operador Remoto (2 Visores) — Destinos Ven</title>
   <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
   <style>
     * { box-sizing: border-box; }
@@ -12,29 +12,50 @@
       background: #03070c;
       color: #e6f7ff;
       font-family: system-ui, -apple-system, sans-serif;
-      padding: 20px;
+      padding: 18px;
+    }
+    .wrap {
+      max-width: 1020px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
     }
     .box {
-      max-width: 740px;
-      margin: 0 auto;
       background: #071320;
       border: 1px solid rgba(0, 240, 255, 0.25);
       border-radius: 16px;
-      padding: 20px;
+      padding: 18px;
     }
-    h1 { margin: 0 0 6px; font-size: 1.3rem; color: #00f0ff; }
-    .sub { margin: 0 0 14px; color: #93b4c8; font-size: 0.85rem; }
-    .top-row {
+    h1 { margin: 0 0 4px; font-size: 1.25rem; color: #00f0ff; }
+    .sub { margin: 0; color: #93b4c8; font-size: 0.84rem; }
+
+    .top-bar {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      margin-bottom: 16px;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
     }
+
+    .visor-switch {
+      display: flex;
+      gap: 8px;
+    }
+
+    .visor-btn.active {
+      background: linear-gradient(135deg, #00f0ff 0%, #00ff9d 100%);
+      color: #021218;
+      border-color: transparent;
+    }
+
     .status {
-      display: inline-block;
-      padding: 6px 12px;
+      display: inline-flex;
+      align-items: center;
+      padding: 7px 14px;
       border-radius: 999px;
       font-size: 0.78rem;
       font-weight: 800;
@@ -45,72 +66,314 @@
       background: rgba(0, 255, 157, 0.16);
       color: #00ff9d;
     }
-    .grid {
+
+    /* VISTA DE REFERENCIA IDÉNTICA A LO QUE VE EL USUARIO EN EL VISOR */
+    .ref-stage {
+      position: relative;
+      background:
+        radial-gradient(circle at 50% 35%, rgba(0, 240, 255, 0.12), rgba(2, 7, 14, 0.96) 75%);
+      border: 1px solid rgba(0, 240, 255, 0.25);
+      border-radius: 16px;
+      padding: 18px;
+      overflow: hidden;
+    }
+
+    .ref-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 14px;
+      font-size: 0.78rem;
+      color: #93b4c8;
+      font-family: monospace;
+    }
+
+    .ref-live-pill {
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(0, 240, 255, 0.14);
+      color: #00f0ff;
+      font-weight: 800;
+    }
+
+    .ref-row-label {
+      font-size: 0.7rem;
+      font-weight: 800;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: #7dd3fc;
+      margin: 4px 0 8px;
+    }
+
+    .ref-grid-2d {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
+      grid-template-columns: repeat(3, 1fr);
       gap: 10px;
       margin-bottom: 14px;
     }
-    button {
-      padding: 13px;
+
+    .ref-grid-360 {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 9px;
+      margin-bottom: 14px;
+    }
+
+    @media (max-width: 820px) {
+      .ref-grid-360 { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 560px) {
+      .ref-grid-2d { grid-template-columns: 1fr; }
+    }
+
+    .ref-card {
+      background: rgba(6, 17, 30, 0.92);
+      border: 1px solid rgba(255, 255, 255, 0.14);
       border-radius: 12px;
+      padding: 11px;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 6px;
+      transition: transform 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease;
+    }
+
+    .ref-card:hover {
+      transform: translateY(-2px);
+      border-color: #00f0ff;
+    }
+
+    .ref-card.is-360 {
+      border-color: rgba(192, 132, 252, 0.35);
+      background: rgba(16, 11, 34, 0.92);
+    }
+
+    .ref-card.is-playing {
+      border-color: #00ff9d !important;
+      box-shadow: 0 0 18px rgba(0, 255, 157, 0.3);
+      background: rgba(6, 34, 28, 0.95);
+    }
+
+    .ref-card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.65rem;
+      font-family: monospace;
+      color: #93b4c8;
+    }
+
+    .ref-card-title {
+      font-size: 0.82rem;
+      font-weight: 900;
+      color: #fff;
+      line-height: 1.2;
+    }
+
+    .ref-card-sub {
+      font-size: 0.66rem;
+      color: #7dd3fc;
+      font-family: monospace;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .ref-card-foot {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.65rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      margin-top: 2px;
+    }
+
+    .tag-loaded { color: #00ff9d; }
+    .tag-unloaded { color: #fbbf24; }
+    .tag-visited { color: #38bdf8; }
+
+    /* BARRA INFERIOR DE REFERENCIA (IGUAL AL HUD DEL VISOR) */
+    .ref-hud-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: center;
+      padding-top: 10px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    button {
+      padding: 10px 14px;
+      border-radius: 11px;
       border: 1px solid rgba(0, 240, 255, 0.3);
-      background: rgba(0, 240, 255, 0.08);
+      background: rgba(0, 240, 255, 0.09);
       color: #fff;
       font-weight: 800;
-      font-size: 0.85rem;
+      font-size: 0.78rem;
       cursor: pointer;
     }
-    button:hover { background: rgba(0, 240, 255, 0.18); }
-    button.yt { border-color: rgba(56, 189, 248, 0.5); color: #bae6fd; }
+    button:hover { background: rgba(0, 240, 255, 0.2); }
+    button.play { border-color: rgba(0, 255, 157, 0.5); color: #4ade80; }
     button.warn { border-color: rgba(255, 190, 11, 0.5); color: #ffbe0b; }
+
     #log {
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       font-family: monospace;
       color: #7dd3fc;
-      background: rgba(0, 0, 0, 0.35);
+      background: rgba(0, 0, 0, 0.38);
       padding: 10px 12px;
       border-radius: 10px;
     }
   </style>
 </head>
 <body>
-  <div class="box">
-    <h1>Asistencia Remota — Destinos Ven</h1>
-    <p class="sub">Visor objetivo: <strong>barbarie-destinos-ven-quest3-01</strong></p>
+  <div class="wrap">
+    <div class="box">
+      <h1>Operador Remoto · Destinos Ven</h1>
+      <p class="sub">Control directo sin esperas para dos visores Meta Quest 3 con vista de referencia en tiempo real.</p>
 
-    <div class="top-row">
-      <div id="status" class="status">Iniciando PeerJS...</div>
-      <button type="button" onclick="forceReconnect()">↻ Reconectar ahora</button>
+      <div class="top-bar">
+        <div class="visor-switch">
+          <button type="button" id="btnVisor1" class="visor-btn active" onclick="switchVisor('1')">Visor 01</button>
+          <button type="button" id="btnVisor2" class="visor-btn" onclick="switchVisor('2')">Visor 02</button>
+        </div>
+
+        <div id="status" class="status">Iniciando PeerJS...</div>
+        <button type="button" onclick="forceReconnect()">↻ Reconectar ahora</button>
+      </div>
     </div>
 
-    <div class="grid">
-      <button onclick="send({ action: 'OPEN_DESTINO', destinoId: 'tachira' })">Abrir Táchira</button>
-      <button onclick="send({ action: 'OPEN_DESTINO', destinoId: 'aragua' })">Abrir Aragua</button>
-      <button onclick="send({ action: 'OPEN_DESTINO', destinoId: 'lara' })">Abrir Lara</button>
-      <button onclick="send({ action: 'OPEN_DESTINO', destinoId: 'coloniatovar' })">Colonia Tovar 360°</button>
-      <button class="yt" onclick="send({ action: 'OPEN_YOUTUBE' })">Hub Salto Ángel 360°</button>
-      <button class="yt" onclick="send({ action: 'CLOSE_YOUTUBE' })">✕ Salir de Salto Ángel</button>
-    </div>
+    <!-- REFERENCIA VISUAL DEL VISOR ACTIVO -->
+    <div class="box ref-stage">
+      <div class="ref-header">
+        <span id="targetLabel">Objetivo: barbarie-destinos-ven-quest3-01</span>
+        <span id="visorLiveState" class="ref-live-pill">Vista: HUB · Sellados: 0/8</span>
+      </div>
 
-    <div class="grid">
-      <button onclick="send({ action: 'CHECKIN_CURRENT' })">◈ Sellar Destino</button>
-      <button onclick="send({ action: 'RETURN_HUB' })">✕ Volver al Mapa</button>
-      <button onclick="send({ action: 'RECENTER' })">Re-centrar</button>
-      <button class="warn" onclick="send({ action: 'RESET_PASSPORT' })">↻ Reiniciar Pasaporte</button>
+      <div class="ref-row-label">Referencia Fila Superior · Videos 2D (Fondo 78% Oscurecido)</div>
+      <div id="grid2d" class="ref-grid-2d"></div>
+
+      <div class="ref-row-label">Referencia Fila Inferior · Experiencias 360° (Inmersión Completa)</div>
+      <div id="grid360" class="ref-grid-360"></div>
+
+      <div class="ref-hud-bar">
+        <button class="play" onclick="send({ action: 'TOGGLE_PLAY_PAUSE' })">⏯ Pausa / Reproducir</button>
+        <button onclick="send({ action: 'CHECKIN_CURRENT' })">◈ Sellar Destino</button>
+        <button onclick="send({ action: 'RETURN_HUB' })">✕ Volver al Mapa</button>
+        <button onclick="send({ action: 'RECENTER' })">Re-centrar</button>
+        <button class="warn" onclick="send({ action: 'RESET_PASSPORT' })">↻ Reiniciar Pasaporte</button>
+      </div>
     </div>
 
     <div id="log">Esperando inicialización de PeerJS...</div>
   </div>
 
   <script>
-    const TARGET_ID = 'barbarie-destinos-ven-quest3-01';
+    const DESTINOS_REF = [
+      { id: 'tachira', nombre: 'TÁCHIRA', sub: 'CINE 2D · 78% OSCURO', color: '#00ff9d', es360: false },
+      { id: 'aragua', nombre: 'ARAGUA', sub: 'CINE 2D · 78% OSCURO', color: '#00f0ff', es360: false },
+      { id: 'lara', nombre: 'LARA', sub: 'CINE 2D · 78% OSCURO', color: '#ffbe0b', es360: false },
+
+      { id: 'saltoangel360', nombre: 'SALTO ÁNGEL 360°', sub: '360° AÉREO', color: '#38bdf8', es360: true },
+      { id: 'barquisimeto360', nombre: 'MONUMENTOS BARQUISIMETO 360°', sub: '360° CULTURAL', color: '#f472b6', es360: true },
+      { id: 'morros360', nombre: 'SAN JUAN DE LOS MORROS 360°', sub: '360° GEOLÓGICO', color: '#fbbf24', es360: true },
+      { id: 'coloniatovar', nombre: 'COLONIA TOVAR 360°', sub: 'VUELO 360°', color: '#e879f9', es360: true },
+      { id: 'chichiriviche360', nombre: 'BUCEO 360° CHICHIRIVICHE', sub: 'BUCEO 360°', color: '#2dd4bf', es360: true }
+    ];
+
+    const params = new URLSearchParams(window.location.search);
+    let currentVisor = (params.get('visor') === '2') ? '2' : '1';
+    let targetId = `barbarie-destinos-ven-quest3-0${currentVisor}`;
+
+    let visorSnapshot = {
+      mode: 'HUB',
+      activeDestinoId: null,
+      isPlaying: false,
+      loadedIds: [],
+      visitedIds: [],
+      totalCount: DESTINOS_REF.length
+    };
+
     const statusEl = document.getElementById('status');
     const logEl = document.getElementById('log');
+    const targetLabelEl = document.getElementById('targetLabel');
+    const visorLiveStateEl = document.getElementById('visorLiveState');
 
     let peer = null;
     let conn = null;
     let retryTimer = null;
+
+    function renderReferenceBoard() {
+      const grid2d = document.getElementById('grid2d');
+      const grid360 = document.getElementById('grid360');
+
+      const buildCardHtml = (d) => {
+        const isLoaded = visorSnapshot.loadedIds.includes(d.id);
+        const isVisited = visorSnapshot.visitedIds.includes(d.id);
+        const isActive = visorSnapshot.mode === 'DETAIL' && visorSnapshot.activeDestinoId === d.id;
+
+        const estadoTexto = isActive
+          ? (visorSnapshot.isPlaying ? '▶ AL AIRE' : '⏸ PAUSADO')
+          : (isLoaded ? '✓ CARGADO' : 'SIN ARCHIVO');
+
+        const estadoClass = isLoaded ? 'tag-loaded' : 'tag-unloaded';
+
+        return `
+          <button
+            type="button"
+            class="ref-card ${d.es360 ? 'is-360' : ''} ${isActive ? 'is-playing' : ''}"
+            onclick="send({ action: 'OPEN_DESTINO', destinoId: '${d.id}' })"
+          >
+            <div class="ref-card-top">
+              <span style="color:${d.color}; font-weight:900;">${d.es360 ? '360°' : '2D'}</span>
+              <span class="${estadoClass}">${estadoTexto}</span>
+            </div>
+            <div class="ref-card-title">${d.nombre}</div>
+            <div class="ref-card-sub">${d.sub}</div>
+            <div class="ref-card-foot">
+              <span style="color:${d.color};">LANZAR →</span>
+              <span class="tag-visited">${isVisited ? '✓ SELLADO' : ''}</span>
+            </div>
+          </button>
+        `;
+      };
+
+      grid2d.innerHTML = DESTINOS_REF.filter(d => !d.es360).map(buildCardHtml).join('');
+      grid360.innerHTML = DESTINOS_REF.filter(d => d.es360).map(buildCardHtml).join('');
+
+      const modoTxt = visorSnapshot.mode === 'DETAIL' && visorSnapshot.activeDestinoId
+        ? `REPRODUCIENDO: ${visorSnapshot.activeDestinoId.toUpperCase()}`
+        : 'VISTA: MAPA (HUB)';
+
+      visorLiveStateEl.textContent =
+        `Visor 0${currentVisor} · ${modoTxt} · Sellados: ${visorSnapshot.visitedIds.length}/${visorSnapshot.totalCount}`;
+    }
+
+    function switchVisor(num) {
+      currentVisor = num === '2' ? '2' : '1';
+      targetId = `barbarie-destinos-ven-quest3-0${currentVisor}`;
+      targetLabelEl.textContent = `Objetivo: ${targetId}`;
+
+      document.getElementById('btnVisor1').classList.toggle('active', currentVisor === '1');
+      document.getElementById('btnVisor2').classList.toggle('active', currentVisor === '2');
+
+      visorSnapshot = {
+        mode: 'HUB',
+        activeDestinoId: null,
+        isPlaying: false,
+        loadedIds: [],
+        visitedIds: [],
+        totalCount: DESTINOS_REF.length
+      };
+      renderReferenceBoard();
+      forceReconnect();
+    }
 
     function createPeerInstance() {
       if (typeof Peer === 'undefined') {
@@ -123,18 +386,19 @@
         try { peer.destroy(); } catch (e) {}
       }
 
-      statusEl.textContent = 'Registrando operador...';
+      statusEl.textContent = `Registrando operador para Visor 0${currentVisor}...`;
+      statusEl.className = 'status';
       peer = new Peer({ debug: 0 });
 
       peer.on('open', (myId) => {
-        logEl.textContent = `Operador listo (${myId.slice(0, 8)}...). Enlazando con ${TARGET_ID}...`;
+        logEl.textContent = `Operador listo (${myId.slice(0, 8)}...). Enlazando con ${targetId}...`;
         connectVisor();
       });
 
       peer.on('error', (err) => {
-        statusEl.textContent = 'Sin enlace con visor';
+        statusEl.textContent = `Sin enlace con Visor 0${currentVisor}`;
         statusEl.className = 'status';
-        logEl.textContent = `Aviso PeerJS (${err.type || 'error'}): asegúrate de que el visor esté abierto.`;
+        logEl.textContent = `Aviso PeerJS (${err.type || 'error'}): asegúrate de que el Visor 0${currentVisor} esté abierto.`;
         scheduleRetry();
       });
     }
@@ -148,30 +412,35 @@
           conn.close();
           conn = null;
         }
-        conn = peer.connect(TARGET_ID, { reliable: true });
+        conn = peer.connect(targetId, { reliable: true });
 
         conn.on('open', () => {
           clearTimeout(retryTimer);
-          statusEl.textContent = 'Conectado al visor';
+          statusEl.textContent = `Conectado al Visor 0${currentVisor}`;
           statusEl.className = 'status ok';
-          logEl.textContent = 'Enlace activo con ' + TARGET_ID;
+          logEl.textContent = 'Enlace activo con ' + targetId;
+          conn.send({ action: 'SYNC_REQUEST' });
         });
 
         conn.on('data', (d) => {
-          if (d && d.type === 'HELLO') {
-            statusEl.textContent = 'Conectado al visor';
+          if (!d) return;
+          if (d.type === 'HELLO') {
+            statusEl.textContent = `Conectado al Visor 0${currentVisor}`;
             statusEl.className = 'status ok';
+          } else if (d.type === 'STATE_SYNC') {
+            visorSnapshot = { ...visorSnapshot, ...d };
+            renderReferenceBoard();
           }
         });
 
         conn.on('close', () => {
-          statusEl.textContent = 'Reconectando...';
+          statusEl.textContent = `Reconectando con Visor 0${currentVisor}...`;
           statusEl.className = 'status';
           scheduleRetry();
         });
 
         conn.on('error', () => {
-          statusEl.textContent = 'Reintentando enlace...';
+          statusEl.textContent = `Reintentando enlace con Visor 0${currentVisor}...`;
           statusEl.className = 'status';
           scheduleRetry();
         });
@@ -190,20 +459,24 @@
     }
 
     function forceReconnect() {
-      logEl.textContent = 'Forzando reconexión con ' + TARGET_ID + '...';
+      logEl.textContent = 'Forzando reconexión con ' + targetId + '...';
       createPeerInstance();
     }
 
     function send(payload) {
       if (!conn || !conn.open) {
-        logEl.textContent = 'Aún no hay conexión abierta con el visor. Reintentando...';
+        logEl.textContent = `Aún no hay conexión abierta con Visor 0${currentVisor}. Reintentando...`;
         connectVisor();
         return;
       }
       conn.send(payload);
-      logEl.textContent = 'Enviado: ' + JSON.stringify(payload);
+      logEl.textContent = `Enviado a Visor 0${currentVisor}: ` + JSON.stringify(payload);
     }
 
+    document.getElementById('btnVisor1').classList.toggle('active', currentVisor === '1');
+    document.getElementById('btnVisor2').classList.toggle('active', currentVisor === '2');
+    targetLabelEl.textContent = `Objetivo: ${targetId}`;
+    renderReferenceBoard();
     createPeerInstance();
   </script>
 </body>
