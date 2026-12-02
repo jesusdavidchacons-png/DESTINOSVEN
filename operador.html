@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Operador Remoto (2 Visores) — Destinos Ven</title>
-  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+  <script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
   <style>
     * { box-sizing: border-box; }
     body {
@@ -198,7 +198,6 @@
     .tag-unloaded { color: #fbbf24; }
     .tag-visited { color: #38bdf8; }
 
-    /* BARRA INFERIOR DE REFERENCIA (IGUAL AL HUD DEL VISOR) */
     .ref-hud-bar {
       display: flex;
       flex-wrap: wrap;
@@ -236,7 +235,7 @@
   <div class="wrap">
     <div class="box">
       <h1>Operador Remoto · Destinos Ven</h1>
-      <p class="sub">Control directo sin esperas para dos visores Meta Quest 3 con vista de referencia en tiempo real.</p>
+      <p class="sub">Control instantáneo por WebSockets para tus dos visores Meta Quest 3 con vista de referencia.</p>
 
       <div class="top-bar">
         <div class="visor-switch">
@@ -244,22 +243,22 @@
           <button type="button" id="btnVisor2" class="visor-btn" onclick="switchVisor('2')">Visor 02</button>
         </div>
 
-        <div id="status" class="status">Iniciando PeerJS...</div>
-        <button type="button" onclick="forceReconnect()">↻ Reconectar ahora</button>
+        <div id="status" class="status">Conectando canal MQTT...</div>
+        <button type="button" onclick="requestSyncNow()">↻ Sincronizar Estado</button>
       </div>
     </div>
 
     <!-- REFERENCIA VISUAL DEL VISOR ACTIVO -->
     <div class="box ref-stage">
       <div class="ref-header">
-        <span id="targetLabel">Objetivo: barbarie-destinos-ven-quest3-01</span>
+        <span id="targetLabel">Canal: barbarie-destinos-ven-quest3-01</span>
         <span id="visorLiveState" class="ref-live-pill">Vista: HUB · Sellados: 0/8</span>
       </div>
 
       <div class="ref-row-label">Referencia Fila Superior · Videos 2D (Fondo 78% Oscurecido)</div>
       <div id="grid2d" class="ref-grid-2d"></div>
 
-      <div class="ref-row-label">Referencia Fila Inferior · Experiencias 360° (Inmersión Completa)</div>
+      <div class="ref-row-label">Referencia Fila Inferior · Experiencias 360° (Capa Nativa Hardware)</div>
       <div id="grid360" class="ref-grid-360"></div>
 
       <div class="ref-hud-bar">
@@ -271,7 +270,7 @@
       </div>
     </div>
 
-    <div id="log">Esperando inicialización de PeerJS...</div>
+    <div id="log">Iniciando conexión de operador...</div>
   </div>
 
   <script>
@@ -289,9 +288,11 @@
 
     const params = new URLSearchParams(window.location.search);
     let currentVisor = (params.get('visor') === '2') ? '2' : '1';
-    let targetId = `barbarie-destinos-ven-quest3-0${currentVisor}`;
+    let targetChannelId = `barbarie-destinos-ven-quest3-0${currentVisor}`;
 
     let visorSnapshot = {
+      inXR: false,
+      native360: false,
       mode: 'HUB',
       activeDestinoId: null,
       isPlaying: false,
@@ -305,9 +306,16 @@
     const targetLabelEl = document.getElementById('targetLabel');
     const visorLiveStateEl = document.getElementById('visorLiveState');
 
-    let peer = null;
-    let conn = null;
-    let retryTimer = null;
+    let mqttClient = null;
+    let subscribedStateTopic = '';
+
+    function getCmdTopic() {
+      return `destinosven/v2/${targetChannelId}/cmd`;
+    }
+
+    function getStateTopic() {
+      return `destinosven/v2/${targetChannelId}/state`;
+    }
 
     function renderReferenceBoard() {
       const grid2d = document.getElementById('grid2d');
@@ -348,22 +356,35 @@
       grid360.innerHTML = DESTINOS_REF.filter(d => d.es360).map(buildCardHtml).join('');
 
       const modoTxt = visorSnapshot.mode === 'DETAIL' && visorSnapshot.activeDestinoId
-        ? `REPRODUCIENDO: ${visorSnapshot.activeDestinoId.toUpperCase()}`
+        ? `REPRODUCIENDO: ${visorSnapshot.activeDestinoId.toUpperCase()}${visorSnapshot.native360 ? ' (NATIVO)' : ''}`
         : 'VISTA: MAPA (HUB)';
 
+      const xrTxt = visorSnapshot.inXR ? ' · EN LENTES XR' : '';
       visorLiveStateEl.textContent =
-        `Visor 0${currentVisor} · ${modoTxt} · Sellados: ${visorSnapshot.visitedIds.length}/${visorSnapshot.totalCount}`;
+        `Visor 0${currentVisor}${xrTxt} · ${modoTxt} · Sellados: ${visorSnapshot.visitedIds.length}/${visorSnapshot.totalCount}`;
+    }
+
+    function subscribeToVisorChannel() {
+      if (!mqttClient || !mqttClient.connected) return;
+      if (subscribedStateTopic) {
+        mqttClient.unsubscribe(subscribedStateTopic);
+      }
+      subscribedStateTopic = getStateTopic();
+      mqttClient.subscribe(subscribedStateTopic);
+      requestSyncNow();
     }
 
     function switchVisor(num) {
       currentVisor = num === '2' ? '2' : '1';
-      targetId = `barbarie-destinos-ven-quest3-0${currentVisor}`;
-      targetLabelEl.textContent = `Objetivo: ${targetId}`;
+      targetChannelId = `barbarie-destinos-ven-quest3-0${currentVisor}`;
+      targetLabelEl.textContent = `Canal: ${targetChannelId}`;
 
       document.getElementById('btnVisor1').classList.toggle('active', currentVisor === '1');
       document.getElementById('btnVisor2').classList.toggle('active', currentVisor === '2');
 
       visorSnapshot = {
+        inXR: false,
+        native360: false,
         mode: 'HUB',
         activeDestinoId: null,
         isPlaying: false,
@@ -372,112 +393,68 @@
         totalCount: DESTINOS_REF.length
       };
       renderReferenceBoard();
-      forceReconnect();
+      subscribeToVisorChannel();
     }
 
-    function createPeerInstance() {
-      if (typeof Peer === 'undefined') {
-        statusEl.textContent = 'Error: PeerJS no cargó';
-        logEl.textContent = 'Revisa la conexión a internet para cargar peerjs.min.js';
+    function initMqttOperator() {
+      if (typeof mqtt === 'undefined') {
+        statusEl.textContent = 'Error: MQTT no cargó';
+        logEl.textContent = 'Revisa la conexión a internet.';
         return;
       }
 
-      if (peer && !peer.destroyed) {
-        try { peer.destroy(); } catch (e) {}
-      }
-
-      statusEl.textContent = `Registrando operador para Visor 0${currentVisor}...`;
-      statusEl.className = 'status';
-      peer = new Peer({ debug: 0 });
-
-      peer.on('open', (myId) => {
-        logEl.textContent = `Operador listo (${myId.slice(0, 8)}...). Enlazando con ${targetId}...`;
-        connectVisor();
+      const clientId = `dv_op_${Math.random().toString(16).slice(2, 10)}`;
+      mqttClient = mqtt.connect('wss://broker.emqx.io:8084/mqtt', {
+        clientId,
+        clean: true,
+        reconnectPeriod: 2000,
+        keepalive: 25
       });
 
-      peer.on('error', (err) => {
-        statusEl.textContent = `Sin enlace con Visor 0${currentVisor}`;
+      mqttClient.on('connect', () => {
+        statusEl.textContent = `En línea · Controlando Visor 0${currentVisor}`;
+        statusEl.className = 'status ok';
+        logEl.textContent = `Canal MQTT activo para ${targetChannelId}`;
+        subscribeToVisorChannel();
+      });
+
+      mqttClient.on('reconnect', () => {
+        statusEl.textContent = 'Reconectando canal MQTT...';
         statusEl.className = 'status';
-        logEl.textContent = `Aviso PeerJS (${err.type || 'error'}): asegúrate de que el Visor 0${currentVisor} esté abierto.`;
-        scheduleRetry();
       });
-    }
 
-    function connectVisor() {
-      if (!peer || peer.destroyed || peer.disconnected) return;
-      clearTimeout(retryTimer);
-
-      try {
-        if (conn) {
-          conn.close();
-          conn = null;
-        }
-        conn = peer.connect(targetId, { reliable: true });
-
-        conn.on('open', () => {
-          clearTimeout(retryTimer);
-          statusEl.textContent = `Conectado al Visor 0${currentVisor}`;
-          statusEl.className = 'status ok';
-          logEl.textContent = 'Enlace activo con ' + targetId;
-          conn.send({ action: 'SYNC_REQUEST' });
-        });
-
-        conn.on('data', (d) => {
-          if (!d) return;
-          if (d.type === 'HELLO') {
-            statusEl.textContent = `Conectado al Visor 0${currentVisor}`;
+      mqttClient.on('message', (topic, payload) => {
+        if (topic !== getStateTopic()) return;
+        try {
+          const data = JSON.parse(payload.toString());
+          if (data && data.type === 'STATE_SYNC') {
+            visorSnapshot = { ...visorSnapshot, ...data };
+            statusEl.textContent = `Conectado · Visor 0${currentVisor} ${data.inXR ? '(XR Activo)' : '(Listo)'}`;
             statusEl.className = 'status ok';
-          } else if (d.type === 'STATE_SYNC') {
-            visorSnapshot = { ...visorSnapshot, ...d };
             renderReferenceBoard();
           }
-        });
-
-        conn.on('close', () => {
-          statusEl.textContent = `Reconectando con Visor 0${currentVisor}...`;
-          statusEl.className = 'status';
-          scheduleRetry();
-        });
-
-        conn.on('error', () => {
-          statusEl.textContent = `Reintentando enlace con Visor 0${currentVisor}...`;
-          statusEl.className = 'status';
-          scheduleRetry();
-        });
-      } catch (e) {
-        scheduleRetry();
-      }
+        } catch (e) {}
+      });
     }
 
-    function scheduleRetry() {
-      clearTimeout(retryTimer);
-      retryTimer = setTimeout(() => {
-        if (!conn || !conn.open) {
-          connectVisor();
-        }
-      }, 2500);
-    }
-
-    function forceReconnect() {
-      logEl.textContent = 'Forzando reconexión con ' + targetId + '...';
-      createPeerInstance();
+    function requestSyncNow() {
+      send({ action: 'SYNC_REQUEST' });
     }
 
     function send(payload) {
-      if (!conn || !conn.open) {
-        logEl.textContent = `Aún no hay conexión abierta con Visor 0${currentVisor}. Reintentando...`;
-        connectVisor();
+      if (!mqttClient || !mqttClient.connected) {
+        logEl.textContent = 'Esperando conexión MQTT...';
         return;
       }
-      conn.send(payload);
+      mqttClient.publish(getCmdTopic(), JSON.stringify({ ...payload, ts: Date.now() }), { qos: 0 });
       logEl.textContent = `Enviado a Visor 0${currentVisor}: ` + JSON.stringify(payload);
     }
 
     document.getElementById('btnVisor1').classList.toggle('active', currentVisor === '1');
     document.getElementById('btnVisor2').classList.toggle('active', currentVisor === '2');
-    targetLabelEl.textContent = `Objetivo: ${targetId}`;
+    targetLabelEl.textContent = `Canal: ${targetChannelId}`;
     renderReferenceBoard();
-    createPeerInstance();
+    initMqttOperator();
   </script>
 </body>
 </html>
