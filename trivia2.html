@@ -309,7 +309,7 @@
             <i data-lucide="dices" class="w-4 h-4"></i>
           </button>
 
-          <button onclick="openEventModal()" title="QR / Bases / Modo App" class="w-8 h-8 rounded-full bg-verde-mint hover:bg-verde-moss/30 text-verde-deep flex items-center justify-center transition-transform active:scale-90">
+          <button onclick="openPhoneHandoff()" title="QR Grande para Continuar en Teléfono" class="w-8 h-8 rounded-full bg-verde-mint hover:bg-verde-moss/30 text-verde-deep flex items-center justify-center transition-transform active:scale-90">
             <i data-lucide="qr-code" class="w-4 h-4"></i>
           </button>
 
@@ -344,7 +344,7 @@
               ¿Qué tanto conoces de <span class="text-verde-forest">Venezuela</span>?
             </h1>
             <p class="text-tierra-cacao text-xs sm:text-sm leading-relaxed max-w-xs mx-auto">
-              Juega por regiones o crea tu <strong class="text-tierra-dark">Photo Booth IA</strong>, escanea tu QR al final para ver y descargar tu foto en tu teléfono y súbela a tus Historias con <strong class="text-verde-deep">#FitVen2026</strong>.
+              Juega por regiones o crea tu <strong class="text-tierra-dark">Photo Booth IA</strong>, escanea el QR en el centro para continuar en tu teléfono, descarga tu foto y súbela a tus Historias con <strong class="text-verde-deep">#FitVen2026</strong>.
             </p>
           </div>
 
@@ -369,9 +369,9 @@
               <span>Ir directo al Photo Booth IA</span>
             </button>
 
-            <button id="home-claim-btn" onclick="openMobileQrAndTicket()" class="hidden w-full py-3 px-4 rounded-2xl bg-tierra-sand hover:bg-tierra-cacao text-white font-bold text-xs shadow-md flex items-center justify-center gap-2 transition-all">
+            <button id="home-claim-btn" onclick="openPhoneHandoff()" class="hidden w-full py-3 px-4 rounded-2xl bg-tierra-sand hover:bg-tierra-cacao text-white font-bold text-xs shadow-md flex items-center justify-center gap-2 transition-all">
               <i data-lucide="qr-code" class="w-4 h-4"></i>
-              <span>Ver QR, Descargar Foto y Tarjeta 9:16</span>
+              <span>Ver QR para Continuar en Teléfono</span>
             </button>
           </div>
         </section>
@@ -383,7 +383,7 @@
               <h2 class="font-display font-bold text-2xl text-tierra-dark">Elige una Región</h2>
               <span id="regions-progress-pill" class="text-xs font-bold px-2.5 py-1 rounded-full bg-verde-mint text-verde-deep">0 / 6 Sellos</span>
             </div>
-            <p class="text-xs text-tierra-bark mt-1">Completa al menos 1 región para desbloquear el Photo Booth y tu QR de descarga.</p>
+            <p class="text-xs text-tierra-bark mt-1">Completa al menos 1 región para desbloquear el Photo Booth y tu QR.</p>
           </div>
 
           <div id="regions-grid" class="grid grid-cols-2 gap-3 pb-4"></div>
@@ -394,7 +394,7 @@
                 <i data-lucide="lock" class="w-5 h-5"></i>
               </div>
               <div class="text-xs">
-                <p class="font-bold text-tierra-dark">Photo Booth y Ticket bloqueados</p>
+                <p class="font-bold text-tierra-dark">Photo Booth y QR bloqueados</p>
                 <p class="text-tierra-bark">Completa 1 trivia regional o usa el Photo Booth IA para continuar.</p>
               </div>
             </div>
@@ -505,7 +505,7 @@
             </span>
             <h2 id="result-title" class="font-display font-bold text-2xl text-tierra-dark mb-1">¡Excelente recorrido!</h2>
             <p id="result-subtitle" class="text-xs text-tierra-bark max-w-xs mx-auto mb-5">
-              Ya puedes pasar al Photo Booth IA o generar tu QR para ver y descargar tu foto en el teléfono.
+              Pasa al Photo Booth IA o abre el QR en el centro para continuar en tu teléfono.
             </p>
 
             <div class="grid grid-cols-3 gap-2.5 bg-white p-3.5 rounded-2xl border border-tierra-clay/30 shadow-xs mb-5">
@@ -530,9 +530,9 @@
               <span>Ir al Photo Booth IA</span>
             </button>
 
-            <button onclick="showScreen('register')" class="w-full py-3 px-5 rounded-2xl bg-tierra-sand hover:bg-tierra-cacao text-white font-bold text-xs flex items-center justify-center gap-2 transition-colors">
+            <button onclick="openPhoneHandoff()" class="w-full py-3 px-5 rounded-2xl bg-tierra-sand hover:bg-tierra-cacao text-white font-bold text-xs flex items-center justify-center gap-2 transition-colors">
               <i data-lucide="qr-code" class="w-4 h-4"></i>
-              <span>Ir a QR de Descarga y Registro</span>
+              <span>QR para Continuar en Teléfono</span>
             </button>
 
             <button onclick="showScreen('regions')" class="w-full py-2.5 px-5 rounded-2xl bg-tierra-linen hover:bg-tierra-clay/30 text-tierra-dark font-bold text-xs transition-colors">
@@ -623,14 +623,14 @@
             </div>
 
             <div id="booth-ui-done" class="hidden flex flex-col gap-1.5">
-              <button type="button" onclick="saveImageToGallery('photobooth')" class="w-full py-2.5 px-4 rounded-xl bg-tierra-sand hover:bg-tierra-cacao text-white font-bold text-xs flex items-center justify-center gap-2 transition-all active:scale-98">
-                <i data-lucide="image-down" class="w-4 h-4"></i>
-                <span>Descargar Foto en Teléfono</span>
+              <button type="button" onclick="openPhoneHandoff()" class="btn-3d btn-shine w-full py-3 px-4 rounded-xl bg-verde-forest hover:bg-verde-deep text-white font-extrabold text-xs flex items-center justify-center gap-2 shadow-[0_3px_0_0_#0f2419]">
+                <i data-lucide="qr-code" class="w-4 h-4"></i>
+                <span>Ver QR Grande para Continuar en Teléfono</span>
               </button>
 
-              <button type="button" onclick="insertPosterIntoPassport()" class="btn-3d btn-shine w-full py-3 px-4 rounded-xl bg-verde-forest hover:bg-verde-deep text-white font-extrabold text-xs flex items-center justify-center gap-2 shadow-[0_3px_0_0_#0f2419]">
-                <i data-lucide="qr-code" class="w-4 h-4"></i>
-                <span>Generar QR con esta Foto y Continuar</span>
+              <button type="button" onclick="saveImageToGallery('photobooth')" class="w-full py-2 px-4 rounded-xl bg-tierra-sand hover:bg-tierra-cacao text-white font-bold text-xs flex items-center justify-center gap-2 transition-all active:scale-98">
+                <i data-lucide="image-down" class="w-4 h-4"></i>
+                <span>Descargar Foto Aquí</span>
               </button>
 
               <button type="button" onclick="resetBoothExperience()" class="w-full py-1.5 px-4 rounded-xl bg-white/10 hover:bg-white/15 text-stone-300 font-semibold text-[11px] transition-all">
@@ -675,49 +675,71 @@
           </div>
         </section>
 
-        <!-- PANTALLA 6: QR CON LA FOTO EXACTA PARA TELÉFONO + FORMULARIO DE REGISTRO -->
-        <section id="screen-register" class="hidden flex-1 flex flex-col p-4">
-          <div class="flex items-center gap-2 mb-2">
+        <!-- PANTALLA 6: QR GRANDE AL CENTRO PARA CONTINUAR EN EL TELÉFONO -->
+        <section id="screen-qr-handoff" class="hidden flex-1 flex flex-col justify-between p-5 text-center bg-gradient-to-b from-[#F5F0E6] to-verde-mint/30">
+          <div class="flex items-center justify-between">
             <button onclick="showScreen('photobooth')" class="w-8 h-8 rounded-full bg-tierra-linen flex items-center justify-center text-tierra-cacao">
               <i data-lucide="arrow-left" class="w-4 h-4"></i>
             </button>
+            <span class="text-[10px] font-extrabold uppercase tracking-wider text-verde-forest">
+              FITVEN 2026 • Continuar en Teléfono
+            </span>
+            <div class="w-8"></div>
+          </div>
+
+          <div class="my-auto flex flex-col items-center">
+            <h2 class="font-display font-bold text-2xl text-tierra-dark leading-tight mb-1">
+              Escanea y continúa en tu <span class="text-verde-forest">teléfono</span>
+            </h2>
+            <p id="handoff-subtitle" class="text-xs text-tierra-bark max-w-xs mb-4">
+              Abre este QR en tu celular para ver tu foto, descargarla, registrarte y generar tu Tarjeta 9:16 desde allá.
+            </p>
+
+            <!-- QR Grande en el Medio -->
+            <div class="bg-white p-4 rounded-3xl border-2 border-verde-forest/35 shadow-lg flex flex-col items-center">
+              <div id="center-phone-qrcode" class="w-52 h-52 flex items-center justify-center"></div>
+              <span id="handoff-photo-pill" class="mt-2.5 px-3 py-1 rounded-full bg-verde-mint text-verde-deep text-[10px] font-extrabold">
+                Foto incluida en el enlace
+              </span>
+            </div>
+
+            <button type="button" onclick="copyContinueLink()" class="mt-3 text-xs font-extrabold text-verde-deep underline flex items-center gap-1.5">
+              <i data-lucide="link" class="w-3.5 h-3.5"></i>
+              <span id="copy-link-label">Copiar enlace para teléfono</span>
+            </button>
+          </div>
+
+          <div class="space-y-2 pt-2">
+            <button type="button" onclick="showScreen('register')" class="btn-3d btn-shine w-full py-3.5 px-4 rounded-2xl bg-verde-forest hover:bg-verde-deep text-white font-display font-bold text-sm shadow-[0_4px_0_0_#143326] flex items-center justify-center gap-2">
+              <i data-lucide="smartphone" class="w-4 h-4"></i>
+              <span>Continuar aquí mismo en este dispositivo</span>
+            </button>
+          </div>
+        </section>
+
+        <!-- PANTALLA 7: VISTA DE TELÉFONO (FOTO PARA DESCARGAR + REGISTRO + TARJETA 9:16) -->
+        <section id="screen-register" class="hidden flex-1 flex flex-col p-4">
+          <div class="flex items-center gap-2 mb-2">
+            <button onclick="openPhoneHandoff()" class="w-8 h-8 rounded-full bg-tierra-linen flex items-center justify-center text-tierra-cacao">
+              <i data-lucide="arrow-left" class="w-4 h-4"></i>
+            </button>
             <div class="flex-1">
-              <h2 class="font-display font-bold text-lg text-tierra-dark leading-tight">Tu Foto, QR y Registro</h2>
+              <h2 class="font-display font-bold text-lg text-tierra-dark leading-tight">Tu Foto y Registro</h2>
               <p id="reg-corte-badge" class="text-[11px] font-bold text-verde-forest">1 Ticket por persona al día • FITVEN 2026</p>
             </div>
           </div>
 
-          <!-- Bloque QR con la foto exacta embebida para ver y descargar en el teléfono -->
-          <div class="bg-white border border-tierra-clay/35 rounded-2xl p-2.5 mb-2.5 flex items-center gap-2.5 shadow-xs">
-            <div class="w-20 h-20 bg-[#F5F0E6] p-1 rounded-xl border border-verde-forest/25 flex items-center justify-center shrink-0">
-              <div id="continue-phone-qrcode"></div>
-            </div>
-            <div class="flex-1 min-w-0">
-              <span class="block text-[9px] font-extrabold uppercase tracking-wider text-verde-forest">Escanea para ver y descargar tu foto</span>
-              <p class="font-display font-bold text-xs text-tierra-dark leading-snug">Abre esta foto exacta en tu teléfono</p>
-              <p id="qr-photo-status" class="text-[10px] text-tierra-bark mt-0.5 leading-tight">Incluye tu foto lista para guardar en galería y completar tu ticket.</p>
-              <div class="flex items-center gap-3 mt-1">
-                <button type="button" onclick="saveImageToGallery('photobooth')" class="text-[10px] font-extrabold text-tierra-cacao underline flex items-center gap-1">
-                  <i data-lucide="download" class="w-3 h-3"></i>
-                  <span>Descargar foto</span>
-                </button>
-                <button type="button" onclick="copyContinueLink()" class="text-[10px] font-extrabold text-verde-deep underline flex items-center gap-1">
-                  <i data-lucide="link" class="w-3 h-3"></i>
-                  <span id="copy-link-label">Copiar link</span>
-                </button>
-              </div>
-            </div>
-          </div>
-
-          <div class="bg-gradient-to-r from-verde-deep to-tierra-cacao text-white p-2.5 rounded-2xl mb-2 flex items-center gap-3">
-            <div class="w-11 h-14 rounded-xl bg-black/30 border border-verde-mint/70 overflow-hidden shrink-0 flex items-center justify-center">
-              <img id="reg-poster-thumb" alt="Foto tomada" class="hidden w-full h-full object-cover object-top" />
-              <i id="reg-poster-icon" data-lucide="award" class="w-5 h-5 text-verde-mint"></i>
-            </div>
-            <div class="flex-1 min-w-0">
-              <span class="block text-[9px] uppercase tracking-wider text-verde-mint font-bold">Foto Capturada • Tarjeta 9:16</span>
-              <p id="form-score-summary" class="font-display font-bold text-sm text-white truncate">0 pts · 0 Sellos</p>
-              <p id="reg-window-info" class="text-[10px] text-tierra-linen/90 truncate">Corte activo • 1 Ganador + 2 Suplentes</p>
+          <!-- Foto del visitante lista para ver y descargar en el teléfono -->
+          <div id="phone-photo-card" class="hidden bg-white border border-tierra-clay/35 rounded-2xl p-2.5 mb-2.5 flex items-center gap-3 shadow-xs">
+            <img id="reg-poster-thumb" alt="Tu foto para descargar" class="w-16 h-22 aspect-[3/4] object-cover object-top rounded-xl border border-verde-forest/30 shrink-0" />
+            <div class="flex-1 min-w-0 text-left">
+              <span class="block text-[9px] font-extrabold uppercase tracking-wider text-verde-forest">Lista para tu galería</span>
+              <p id="form-score-summary" class="font-display font-bold text-sm text-tierra-dark truncate">0 pts · 0 Sellos</p>
+              <p id="reg-window-info" class="text-[10px] text-tierra-bark truncate mb-1.5">Descarga tu foto y completa tu ticket.</p>
+              <button type="button" onclick="saveImageToGallery('photobooth')" class="btn-3d py-1.5 px-3 rounded-xl bg-tierra-sand hover:bg-tierra-cacao text-white font-bold text-[11px] inline-flex items-center gap-1.5">
+                <i data-lucide="download" class="w-3.5 h-3.5"></i>
+                <span>Descargar Foto</span>
+              </button>
             </div>
           </div>
 
@@ -805,7 +827,7 @@
           </form>
         </section>
 
-        <!-- PANTALLA 7: TARJETA VERTICAL 9:16 + DESCARGA EN TELÉFONO -->
+        <!-- PANTALLA 8: TARJETA VERTICAL 9:16 + DESCARGA EN TELÉFONO -->
         <section id="screen-ticket" class="hidden flex-1 flex flex-col justify-between p-4">
           <div id="passport-export-card" class="vertical-passport">
             <div class="earth-top-bar h-2 w-full shrink-0"></div>
@@ -905,9 +927,9 @@
                 <i data-lucide="copy" class="w-3.5 h-3.5"></i>
                 <span id="copy-label">Copiar Código</span>
               </button>
-              <button onclick="openTicketQrModal()" class="py-2 px-3 rounded-xl bg-verde-mint hover:bg-verde-moss/30 text-verde-deep font-bold text-xs flex items-center justify-center gap-1.5">
+              <button onclick="openPhoneHandoff()" class="py-2 px-3 rounded-xl bg-verde-mint hover:bg-verde-moss/30 text-verde-deep font-bold text-xs flex items-center justify-center gap-1.5">
                 <i data-lucide="qr-code" class="w-3.5 h-3.5"></i>
-                <span>QR en Teléfono</span>
+                <span>Ver QR</span>
               </button>
             </div>
 
@@ -918,7 +940,7 @@
           </div>
         </section>
 
-        <!-- PANTALLA 8: PLATAFORMA INTERNA DE SORTEO FITVEN 2026 -->
+        <!-- PANTALLA 9: PLATAFORMA INTERNA DE SORTEO FITVEN 2026 -->
         <section id="screen-raffle" class="hidden flex-1 flex flex-col p-4 space-y-3 overflow-y-auto no-scrollbar">
           <div class="flex items-center justify-between gap-2">
             <div class="flex items-center gap-2">
@@ -936,7 +958,6 @@
             </span>
           </div>
 
-          <!-- Selector de Corte / Urna -->
           <div class="bg-white border border-tierra-clay/30 rounded-2xl p-2.5">
             <label class="block text-[10px] font-extrabold uppercase tracking-wider text-tierra-bark mb-1.5">
               Urna / Bloque Horario
@@ -956,13 +977,11 @@
             </div>
           </div>
 
-          <!-- Botón Principal de Ruleta / Sorteo -->
           <button type="button" id="run-raffle-btn" onclick="runRaffleDraw()" class="btn-3d btn-shine w-full py-3.5 px-4 rounded-2xl bg-verde-forest hover:bg-verde-deep text-white font-display font-bold text-base shadow-[0_4px_0_0_#143326] flex items-center justify-center gap-2">
             <i data-lucide="dices" class="w-5 h-5"></i>
             <span id="run-raffle-label">Sortear Ganador y 2 Suplentes</span>
           </button>
 
-          <!-- Resultado Activo y Candado de Verificación en Vivo -->
           <div id="raffle-active-stage" class="hidden bg-gradient-to-br from-verde-deep via-verde-forest to-tierra-cacao text-white rounded-3xl p-3.5 shadow-lg space-y-2.5">
             <div class="flex items-center justify-between">
               <span id="raffle-slot-badge" class="px-2.5 py-0.5 rounded-full bg-white/15 text-verde-mint text-[10px] font-extrabold uppercase tracking-wider">
@@ -983,7 +1002,6 @@
               </div>
             </div>
 
-            <!-- Candado de Verificación en Vivo (Máx. 60s) -->
             <div class="bg-black/30 rounded-2xl p-2.5 space-y-1.5 border border-white/10 text-[11px]">
               <p class="font-extrabold uppercase tracking-wider text-[9px] text-verde-mint">
                 Candado de Verificación en Vivo (Máx. 60 seg.)
@@ -1013,13 +1031,11 @@
             </div>
           </div>
 
-          <!-- Prelación de Suplentes y Ganador Confirmado -->
           <div id="raffle-alternates-box" class="hidden bg-white border border-tierra-clay/30 rounded-2xl p-3 space-y-1.5 text-xs">
             <p class="font-extrabold uppercase tracking-wider text-[10px] text-tierra-bark">Orden de Prelación Extraído</p>
             <div id="raffle-alternates-list" class="space-y-1"></div>
           </div>
 
-          <!-- Lista de Tickets Registrados -->
           <div class="bg-white border border-tierra-clay/30 rounded-2xl p-3 space-y-2">
             <div class="flex items-center justify-between">
               <span class="font-extrabold uppercase tracking-wider text-[10px] text-tierra-dark">Tickets en Urna</span>
@@ -1056,56 +1072,6 @@
           <button onclick="closePassport()" class="w-full py-3 rounded-xl bg-verde-forest text-white font-display font-bold text-sm">
             ¡Entendido!
           </button>
-        </div>
-      </div>
-
-      <!-- MODAL MODO ACTIVACIÓN EN EVENTOS + QR CON FOTO -->
-      <div id="event-modal" class="hidden absolute inset-0 bg-black/70 backdrop-blur-xs z-50 flex items-center justify-center p-4">
-        <div class="bg-[#F5F0E6] w-full max-w-[365px] max-h-[90dvh] overflow-y-auto rounded-3xl p-4 shadow-2xl text-center border border-tierra-clay/30">
-          <div class="flex items-center justify-between mb-2">
-            <span class="px-2.5 py-1 rounded-full bg-verde-mint text-verde-deep font-bold text-[10px] uppercase tracking-wider">
-              FITVEN 2026 • QR &amp; Bases
-            </span>
-            <button onclick="closeEventModal()" class="w-8 h-8 rounded-full bg-tierra-linen flex items-center justify-center text-tierra-cacao">
-              <i data-lucide="x" class="w-4 h-4"></i>
-            </button>
-          </div>
-
-          <h3 class="font-display font-bold text-lg text-tierra-dark">Escanea y Descarga en tu Teléfono</h3>
-          <p class="text-[11px] text-tierra-bark mt-0.5 mb-2.5">
-            Abre la sesión y tu foto en tu celular para descargarla y subirla a Historias con <strong>#FitVen2026</strong>.
-          </p>
-
-          <div class="mx-auto w-40 h-40 bg-white p-2 rounded-2xl border-2 border-verde-forest/30 shadow-inner flex items-center justify-center mb-3">
-            <div id="event-qrcode"></div>
-          </div>
-
-          <div class="bg-white/85 border border-tierra-clay/30 rounded-2xl p-2.5 text-left text-[10px] text-tierra-dark space-y-1 mb-3">
-            <p class="font-extrabold text-verde-deep uppercase tracking-wider">Cortes de Sorteo Diarios (En Vivo)</p>
-            <p>• <strong>Corte 1 (Mañana):</strong> 10:00 a.m.–12:45 p.m. · Sorteo 1:00 p.m.</p>
-            <p>• <strong>Corte 2 (Tarde):</strong> 1:05 p.m.–4:45 p.m. · Sorteo 5:00 p.m.</p>
-            <p>• <strong>Corte 3 (Estelar):</strong> 5:05 p.m.–7:45 p.m. · Sorteo 8:00 p.m.</p>
-            <p class="pt-1 border-t border-tierra-clay/20 text-tierra-bark">
-              Cuenta pública IG/TikTok · 1 ticket/día · Historia visible 24h con <strong>@marcapaisvenezuela</strong> y <strong>#FitVen2026</strong>.
-            </p>
-          </div>
-
-          <div class="space-y-2">
-            <button onclick="closeEventModal(); showScreen('raffle');" class="w-full py-2.5 px-4 rounded-xl bg-tierra-sand hover:bg-tierra-cacao text-white font-bold text-xs flex items-center justify-center gap-2">
-              <i data-lucide="dices" class="w-4 h-4"></i>
-              <span>Abrir Plataforma de Sorteo</span>
-            </button>
-
-            <button onclick="toggleAppFullscreen()" class="w-full py-2.5 px-4 rounded-xl bg-verde-forest hover:bg-verde-deep text-white font-bold text-xs flex items-center justify-center gap-2">
-              <i data-lucide="maximize-2" class="w-4 h-4"></i>
-              <span>Pantalla Completa (Modo App)</span>
-            </button>
-
-            <button onclick="resetFullSession(); closeEventModal();" class="btn-3d w-full py-2.5 px-4 rounded-2xl bg-tierra-cacao hover:bg-tierra-dark text-white font-display font-bold text-xs shadow-[0_4px_0_0_#2b1a17] flex items-center justify-center gap-2">
-              <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
-              <span>Reiniciar para Siguiente Jugador</span>
-            </button>
-          </div>
         </div>
       </div>
 
@@ -1414,20 +1380,25 @@
       return `MP-${String(num).padStart(4, '0')}`;
     }
 
-    function buildQrPhotoDataUrl(sourceDataUrl) {
-      if (!sourceDataUrl) return null;
+    /* Comprime la foto en tamaño compacto para garantizar que quepa y sea legible al escanear el QR */
+    function buildCompactQrPhoto() {
+      const activePhoto = state.generatedPosterDataUrl || state.capturedDataUrl;
+      if (!activePhoto) return null;
+
       try {
-        const img = new Image();
-        const tempCanvas = document.createElement('canvas');
-        tempCanvas.width = 240;
-        tempCanvas.height = 320;
-        const ctx = tempCanvas.getContext('2d');
         const domImg = document.getElementById('booth-result-img');
         const sourceEl = (domImg && domImg.complete && domImg.naturalWidth > 0) ? domImg : null;
         if (!sourceEl) return null;
 
+        const w = 132;
+        const h = 176;
+        const tempCanvas = document.createElement('canvas');
+        tempCanvas.width = w;
+        tempCanvas.height = h;
+        const ctx = tempCanvas.getContext('2d');
+
         const ratio = sourceEl.naturalWidth / sourceEl.naturalHeight;
-        const targetRatio = 240 / 320;
+        const targetRatio = w / h;
         let sx = 0, sy = 0, sw = sourceEl.naturalWidth, sh = sourceEl.naturalHeight;
         if (ratio > targetRatio) {
           sw = sourceEl.naturalHeight * targetRatio;
@@ -1436,44 +1407,51 @@
           sh = sourceEl.naturalWidth / targetRatio;
           sy = 0;
         }
-        ctx.drawImage(sourceEl, sx, sy, sw, sh, 0, 0, 240, 320);
-        return tempCanvas.toDataURL('image/jpeg', 0.45);
+        ctx.drawImage(sourceEl, sx, sy, sw, sh, 0, 0, w, h);
+        return tempCanvas.toDataURL('image/jpeg', 0.36);
       } catch (e) {
         return null;
       }
     }
 
     function buildContinuePhoneUrl() {
-      const activePhoto = state.generatedPosterDataUrl || state.capturedDataUrl;
-      const compactPhoto = activePhoto ? buildQrPhotoDataUrl(activePhoto) : null;
+      const baseUrl = `${window.location.origin}${window.location.pathname}`;
+      const compactPhoto = buildCompactQrPhoto();
 
-      const payload = {
-        s: state.score,
-        r: state.completedRegions,
-        d: state.selectedDestination,
-        m: state.selectedMode,
-        reg: state.registration || null,
-        p: compactPhoto
-      };
-
-      try {
-        const json = JSON.stringify(payload);
-        const b64 = btoa(unescape(encodeURIComponent(json))).replace(/=+$/, '');
-        const baseUrl = `${window.location.origin}${window.location.pathname}`;
-        const fullUrl = `${baseUrl}#fitven=${encodeURIComponent(b64)}`;
-
-        if (fullUrl.length > 2600 && compactPhoto) {
-          const fallbackPayload = { ...payload, p: null };
-          const fb64 = btoa(unescape(encodeURIComponent(JSON.stringify(fallbackPayload)))).replace(/=+$/, '');
-          return `${baseUrl}#fitven=${encodeURIComponent(fb64)}`;
+      const candidates = [
+        {
+          s: state.score,
+          r: state.completedRegions,
+          d: state.selectedDestination,
+          m: state.selectedMode,
+          reg: state.registration || null,
+          p: compactPhoto
+        },
+        {
+          s: state.score,
+          r: state.completedRegions,
+          d: state.selectedDestination,
+          m: state.selectedMode,
+          reg: state.registration || null,
+          p: null
         }
-        return fullUrl;
-      } catch (e) {
-        return window.location.href;
+      ];
+
+      for (const payload of candidates) {
+        try {
+          const json = JSON.stringify(payload);
+          const b64 = btoa(unescape(encodeURIComponent(json))).replace(/=+$/, '');
+          const url = `${baseUrl}#fitven=${encodeURIComponent(b64)}`;
+          if (url.length <= 2250) {
+            return { url, hasPhoto: Boolean(payload.p) };
+          }
+        } catch (e) {}
       }
+
+      return { url: window.location.href, hasPhoto: false };
     }
 
-    function renderQrIntoElement(containerId, text, size = 140) {
+    function renderQrIntoElement(containerId, text, size = 196) {
       const el = document.getElementById(containerId);
       if (!el || typeof QRCode !== 'function') return;
       el.innerHTML = '';
@@ -1485,6 +1463,20 @@
         colorLight: '#ffffff',
         correctLevel: QRCode.CorrectLevel.L
       });
+    }
+
+    function openPhoneHandoff() {
+      stopBoothStream();
+      stopPubliVideoOverlay();
+      showScreen('qr-handoff');
+      const { url, hasPhoto } = buildContinuePhoneUrl();
+      renderQrIntoElement('center-phone-qrcode', url, 200);
+      const pill = document.getElementById('handoff-photo-pill');
+      if (pill) {
+        pill.textContent = hasPhoto
+          ? '✓ Foto incluida para ver y descargar en tu teléfono'
+          : 'Abre tu sesión en el teléfono para registrar y descargar';
+      }
     }
 
     function restoreSessionFromHash() {
@@ -1505,6 +1497,9 @@
         if (data.p) {
           state.generatedPosterDataUrl = data.p;
           state.capturedDataUrl = data.p;
+          boothResultImg.src = data.p;
+          boothResultImg.classList.remove('hidden');
+          boothPlaceholder.classList.add('hidden');
         }
 
         updateHeaderUI();
@@ -1513,12 +1508,6 @@
         if (state.registration) {
           renderFinalTicketCard();
           showScreen('ticket');
-        } else if (state.generatedPosterDataUrl || state.capturedDataUrl) {
-          boothResultImg.src = state.generatedPosterDataUrl || state.capturedDataUrl;
-          boothResultImg.classList.remove('hidden');
-          boothPlaceholder.classList.add('hidden');
-          prepareRegisterScreen();
-          showScreen('register');
         } else {
           prepareRegisterScreen();
           showScreen('register');
@@ -1583,14 +1572,6 @@
       if (state.soundEnabled) AudioEngine.click();
     }
 
-    function toggleAppFullscreen() {
-      if (!document.fullscreenElement) {
-        document.documentElement.requestFullscreen?.().catch(() => {});
-      } else {
-        document.exitFullscreen?.().catch(() => {});
-      }
-    }
-
     function showScreen(name) {
       AudioEngine.click();
       clearInterval(state.timerInterval);
@@ -1599,7 +1580,7 @@
         stopPubliVideoOverlay();
       }
 
-      ['home', 'regions', 'quiz', 'result', 'photobooth', 'register', 'ticket', 'raffle'].forEach(id => {
+      ['home', 'regions', 'quiz', 'result', 'photobooth', 'qr-handoff', 'register', 'ticket', 'raffle'].forEach(id => {
         document.getElementById(`screen-${id}`).classList.add('hidden');
       });
 
@@ -1639,16 +1620,6 @@
         claimBtn.classList.remove('hidden');
       } else {
         claimBtn.classList.add('hidden');
-      }
-    }
-
-    function openMobileQrAndTicket() {
-      if (state.registration) {
-        renderFinalTicketCard();
-        showScreen('ticket');
-      } else {
-        prepareRegisterScreen();
-        showScreen('register');
       }
     }
 
@@ -2673,77 +2644,31 @@
     function prepareRegisterScreen() {
       const corte = getActiveCorteFitven();
       document.getElementById('reg-corte-badge').textContent = `${corte.label} • 1 Ticket / Día`;
-      document.getElementById('reg-window-info').textContent = `Registro: ${corte.window} · Publica en Historias #FitVen2026`;
+      document.getElementById('reg-window-info').textContent = `Ventana ${corte.window} · Descarga tu foto y regístrate.`;
       document.getElementById('reg-duplicate-error').classList.add('hidden');
 
       const activePhoto = state.generatedPosterDataUrl || state.capturedDataUrl;
+      const photoCard = document.getElementById('phone-photo-card');
       const thumb = document.getElementById('reg-poster-thumb');
-      const icon = document.getElementById('reg-poster-icon');
-      const qrStatusEl = document.getElementById('qr-photo-status');
 
       if (activePhoto) {
         thumb.src = activePhoto;
-        thumb.classList.remove('hidden');
-        icon.classList.add('hidden');
-        qrStatusEl.textContent = 'Escanea para ver y descargar exactamente esta foto en tu celular.';
+        photoCard.classList.remove('hidden');
       } else {
-        thumb.classList.add('hidden');
-        icon.classList.remove('hidden');
-        qrStatusEl.textContent = 'Abre tu sesión en el celular para ingresar tus datos y obtener tu ticket.';
+        photoCard.classList.add('hidden');
       }
 
       document.getElementById('form-score-summary').textContent =
         `${state.score} pts · ${state.completedRegions.length} ${state.completedRegions.length === 1 ? 'Sello' : 'Sellos'}`;
-
-      renderQrIntoElement('continue-phone-qrcode', buildContinuePhoneUrl(), 68);
     }
 
     function copyContinueLink() {
-      const url = buildContinuePhoneUrl();
+      const { url } = buildContinuePhoneUrl();
       navigator.clipboard?.writeText(url);
       const label = document.getElementById('copy-link-label');
-      label.textContent = '¡Copiado!';
+      label.textContent = '¡Enlace copiado!';
       AudioEngine.click();
-      setTimeout(() => { label.textContent = 'Copiar link'; }, 2000);
-    }
-
-    function openTicketQrModal() {
-      renderQrIntoElement('event-qrcode', buildContinuePhoneUrl(), 145);
-      document.getElementById('event-modal').classList.remove('hidden');
-      lucide.createIcons();
-    }
-
-    function insertPosterIntoPassport() {
-      stopBoothStream();
-      stopPubliVideoOverlay();
-
-      if (state.registration) {
-        renderFinalTicketCard();
-        showScreen('ticket');
-        return;
-      }
-
-      prepareRegisterScreen();
-      showScreen('register');
-    }
-
-    function resetBoothExperience() {
-      stopPubliVideoOverlay();
-      state.capturedDataUrl = null;
-      state.generatedPosterDataUrl = null;
-      state.aiJobDone = false;
-      state.aiJobError = null;
-      state.publiEnded = false;
-      boothHeading.textContent = 'Elige tu encuadre y destino';
-      boothResultImg.classList.add('hidden');
-      if (currentBoothStream) {
-        boothVideo.classList.remove('hidden');
-        boothVideo.play().catch(() => {});
-        setBoothStep('booth-ui-camera');
-      } else {
-        boothPlaceholder.classList.remove('hidden');
-        setBoothStep('booth-ui-start');
-      }
+      setTimeout(() => { label.textContent = 'Copiar enlace para teléfono'; }, 2000);
     }
 
     async function submitRegistration(e) {
@@ -2896,7 +2821,6 @@
       setTimeout(() => { label.textContent = 'Copiar Código'; }, 2000);
     }
 
-    /* ================= PLATAFORMA INTERNA DE SORTEO FITVEN 2026 ================= */
     function getFilteredRafflePool() {
       const corteVal = document.getElementById('raffle-corte-select')?.value || 'all';
       const list = getDailyRegistry().filter(item => item && item.name && item.ticketCode);
@@ -3095,17 +3019,6 @@
       document.getElementById('passport-modal').classList.add('hidden');
     }
 
-    function openEventModal() {
-      AudioEngine.click();
-      renderQrIntoElement('event-qrcode', buildContinuePhoneUrl(), 145);
-      document.getElementById('event-modal').classList.remove('hidden');
-      lucide.createIcons();
-    }
-
-    function closeEventModal() {
-      document.getElementById('event-modal').classList.add('hidden');
-    }
-
     function resetFullSession() {
       clearInterval(state.timerInterval);
       stopBoothStream();
@@ -3133,8 +3046,7 @@
 
       document.getElementById('prize-form')?.reset();
       document.getElementById('reg-duplicate-error')?.classList.add('hidden');
-      document.getElementById('reg-poster-thumb')?.classList.add('hidden');
-      document.getElementById('reg-poster-icon')?.classList.remove('hidden');
+      document.getElementById('phone-photo-card')?.classList.add('hidden');
       boothResultImg.classList.add('hidden');
       boothVideo.classList.add('hidden');
       boothPlaceholder.classList.remove('hidden');
