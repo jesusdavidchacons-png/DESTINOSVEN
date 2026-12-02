@@ -2750,6 +2750,30 @@
       const normPhone = phone.replace(/\D/g, '');
       const normIg = ig.replace(/^@+/, '').toLowerCase();
 
+      let resolvedPhotoUrl = (activePhoto && !activePhoto.startsWith('data:image')) ? activePhoto : null;
+
+      if (!resolvedPhotoUrl && activePhoto && activePhoto.startsWith('data:image')) {
+        try {
+          const sRes = await fetch(`${WORKER_URL}/session`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              image: activePhoto,
+              score: state.score,
+              completedRegions: state.completedRegions,
+              destination: state.selectedDestination,
+              mode: state.selectedMode
+            })
+          });
+          const sData = await sRes.json();
+          if (sRes.ok && sData.photoUrl) {
+            resolvedPhotoUrl = sData.photoUrl;
+          } else if (sRes.ok && sData.sessionId) {
+            resolvedPhotoUrl = `${WORKER_URL}/poster/${encodeURIComponent(sData.sessionId)}`;
+          }
+        } catch (err) {}
+      }
+
       const ticketPayload = {
         ticketCode,
         corteId: corte.id,
@@ -2762,14 +2786,16 @@
         email,
         score: state.score,
         stampsCount: state.completedRegions.length,
-        photo: (activePhoto && !activePhoto.startsWith('data:image')) ? activePhoto : null,
+        completedRegions: state.completedRegions,
+        destination: state.selectedDestination,
+        photo: resolvedPhotoUrl,
         normDoc,
         normPhone,
         normIg,
         date: getTodayKey()
       };
 
-      state.registration = { ...ticketPayload, photo: activePhoto };
+      state.registration = { ...ticketPayload, photo: resolvedPhotoUrl || activePhoto };
       saveDailyRegistryEntry(state.registration);
 
       try {
@@ -2788,7 +2814,10 @@
           return;
         }
         if (tRes.ok && tData.ticket) {
-          state.registration = { ...tData.ticket, photo: activePhoto };
+          state.registration = {
+            ...tData.ticket,
+            photo: tData.ticket.photo || resolvedPhotoUrl || activePhoto
+          };
         }
       } catch (err) {}
 
