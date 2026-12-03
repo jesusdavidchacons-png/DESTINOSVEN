@@ -1,0 +1,2010 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Destinos Ven — Visor 02</title>
+  <script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
+  <style>
+    * { box-sizing: border-box; user-select: none; }
+    body {
+      margin: 0;
+      background: #03070c;
+      color: #e6f7ff;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      overflow: hidden;
+    }
+
+    #landing {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      text-align: center;
+      padding: 20px;
+      background:
+        radial-gradient(circle at 50% 25%, rgba(0, 240, 255, 0.14) 0%, rgba(3, 7, 12, 0.97) 68%),
+        linear-gradient(180deg, #040b14 0%, #020509 100%);
+      z-index: 10;
+      overflow-y: auto;
+      transition: opacity 0.25s ease;
+    }
+
+    #landing.hidden-layer {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    #landing::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(0, 240, 255, 0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 240, 255, 0.04) 1px, transparent 1px);
+      background-size: 44px 44px;
+      mask-image: radial-gradient(circle at center, black 35%, transparent 85%);
+      pointer-events: none;
+    }
+
+    .badge {
+      font-size: 11px;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: #00f0ff;
+      border: 1px solid rgba(0, 240, 255, 0.4);
+      padding: 6px 14px;
+      border-radius: 999px;
+      margin: 8px 0 10px;
+      background: rgba(0, 240, 255, 0.08);
+      z-index: 2;
+    }
+
+    h1 {
+      margin: 0 0 6px;
+      font-size: clamp(26px, 4.5vw, 42px);
+      letter-spacing: 3px;
+      font-weight: 900;
+      background: linear-gradient(90deg, #ffffff 0%, #00f0ff 50%, #00ff9d 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      z-index: 2;
+    }
+
+    p.subtitle {
+      max-width: 780px;
+      color: #93b4c8;
+      font-size: 13px;
+      line-height: 1.45;
+      margin: 0 0 16px;
+      z-index: 2;
+    }
+
+    .section-tag {
+      width: 100%;
+      max-width: 1180px;
+      text-align: left;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: #7dd3fc;
+      margin: 6px 0 8px;
+      z-index: 2;
+    }
+
+    .upload-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+      max-width: 1180px;
+      width: 100%;
+      margin-bottom: 16px;
+      z-index: 2;
+    }
+
+    .upload-card {
+      background: rgba(7, 19, 32, 0.88);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 16px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 7px;
+      backdrop-filter: blur(10px);
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .upload-card.is-embajador-card {
+      border-color: rgba(251, 191, 36, 0.45);
+      background: linear-gradient(160deg, rgba(34, 23, 8, 0.92), rgba(7, 19, 32, 0.92));
+    }
+
+    .upload-card.is-360-card {
+      border-color: rgba(168, 85, 247, 0.45);
+      background: linear-gradient(160deg, rgba(16, 14, 38, 0.92), rgba(7, 19, 32, 0.92));
+    }
+
+    .upload-card.ready {
+      border-color: rgba(0, 255, 157, 0.65);
+      box-shadow: 0 0 20px rgba(0, 255, 157, 0.14);
+    }
+
+    .state-name {
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 1px;
+    }
+
+    .mode-pill {
+      font-size: 10px;
+      font-family: monospace;
+      letter-spacing: 0.8px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(0, 240, 255, 0.12);
+      color: #7dd3fc;
+      border: 1px solid rgba(0, 240, 255, 0.25);
+    }
+
+    .mode-pill.pill-embajador {
+      background: rgba(245, 158, 11, 0.2);
+      color: #fde68a;
+      border-color: rgba(251, 191, 36, 0.45);
+    }
+
+    .mode-pill.pill-360 {
+      background: rgba(168, 85, 247, 0.2);
+      color: #e9d5ff;
+      border-color: rgba(192, 132, 252, 0.45);
+    }
+
+    .preview-box {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #040c14;
+      border-radius: 10px;
+      border: 1px dashed rgba(0, 240, 255, 0.25);
+      overflow: hidden;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .preview-box video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .preview-placeholder {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-family: monospace;
+      color: #5c8199;
+      pointer-events: none;
+      text-align: center;
+      padding: 6px;
+    }
+
+    .native-file-input {
+      position: fixed;
+      top: -9999px;
+      left: -9999px;
+      width: 1px;
+      height: 1px;
+      opacity: 0;
+    }
+
+    .btn-upload-label {
+      display: block;
+      width: 100%;
+      padding: 9px 10px;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.12);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      cursor: pointer;
+      text-align: center;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .btn-upload-label:hover, .btn-upload-label:active {
+      background: rgba(0, 240, 255, 0.2);
+      border-color: #00f0ff;
+    }
+
+    .file-status {
+      font-size: 10.5px;
+      font-family: monospace;
+      color: #8ba8bc;
+      background: rgba(0, 0, 0, 0.4);
+      padding: 5px 8px;
+      border-radius: 8px;
+      width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .file-status.ok { color: #00ff9d; }
+    .file-status.err { color: #ff5c7c; }
+
+    .actions-row {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      justify-content: center;
+      z-index: 2;
+      margin: 8px 0;
+    }
+
+    .peer-badge {
+      font-size: 11.5px;
+      font-family: monospace;
+      color: #7dd3fc;
+      background: rgba(7, 19, 32, 0.85);
+      border: 1px solid rgba(0, 240, 255, 0.25);
+      padding: 6px 14px;
+      border-radius: 999px;
+      z-index: 2;
+      margin-bottom: 12px;
+    }
+
+    .peer-badge.ok {
+      color: #00ff9d;
+      border-color: rgba(0, 255, 157, 0.45);
+    }
+
+    button {
+      border: none;
+      padding: 13px 22px;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: transform 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    button:active { transform: scale(0.96); }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #00f0ff 0%, #00ff9d 100%);
+      color: #021218;
+      box-shadow: 0 0 26px rgba(0, 240, 255, 0.35);
+    }
+
+    .btn-secondary {
+      background: rgba(0, 240, 255, 0.12);
+      color: #00f0ff;
+      border: 1px solid rgba(0, 240, 255, 0.4);
+    }
+
+    .btn-reset {
+      background: rgba(255, 190, 11, 0.16);
+      color: #ffbe0b;
+      border: 1px solid rgba(255, 190, 11, 0.5);
+    }
+
+    #xr-overlay {
+      display: none;
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(4, 14, 24, 0.9);
+      border: 1px solid rgba(0, 240, 255, 0.4);
+      backdrop-filter: blur(12px);
+      padding: 10px 16px;
+      border-radius: 999px;
+      align-items: center;
+      gap: 8px;
+      z-index: 20;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.65);
+      white-space: nowrap;
+      max-width: 96vw;
+      overflow-x: auto;
+    }
+
+    #status-pill {
+      font-size: 12px;
+      color: #d6f8ff;
+      margin-right: 4px;
+    }
+
+    #recenter-btn, #reset-hud-btn, #exit-preview-btn {
+      padding: 8px 12px;
+      font-size: 11px;
+    }
+  </style>
+
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://unpkg.com/three@0.170.0/build/three.module.js"
+      }
+    }
+  </script>
+</head>
+<body>
+
+  <div id="landing">
+    <div id="visor-badge" class="badge">Portal Espacial · Meta Quest 3 · Visor 02</div>
+    <h1>DESTINOS VEN</h1>
+    <p class="subtitle">
+      Los videos 360° usan capa nativa WebXR de hardware (sin saltos) y los videos 2D reproducen en pantalla cine con entorno oscurecido al 78%.
+    </p>
+
+    <div class="section-tag">Destinos 2D &amp; Embajador Cultural · Cine Envolvente (Fondo 78% Oscurecido)</div>
+    <div class="upload-grid">
+      <div class="upload-card" id="card-box-tachira">
+        <div class="state-name" style="color: #00ff9d;">TÁCHIRA</div>
+        <span class="mode-pill">CINE 2D</span>
+        <div class="preview-box">
+          <video id="video-tachira" muted loop playsinline preload="metadata"></video>
+          <div class="preview-placeholder" id="ph-tachira">SIN SEÑAL</div>
+        </div>
+        <label class="btn-upload-label" for="input-tachira">
+          Cargar Táchira
+          <input type="file" id="input-tachira" class="native-file-input" />
+        </label>
+        <div class="file-status" id="status-tachira">Listo para cargar</div>
+      </div>
+
+      <div class="upload-card" id="card-box-aragua">
+        <div class="state-name" style="color: #00f0ff;">ARAGUA</div>
+        <span class="mode-pill">CINE 2D</span>
+        <div class="preview-box">
+          <video id="video-aragua" muted loop playsinline preload="metadata"></video>
+          <div class="preview-placeholder" id="ph-aragua">SIN SEÑAL</div>
+        </div>
+        <label class="btn-upload-label" for="input-aragua">
+          Cargar Aragua
+          <input type="file" id="input-aragua" class="native-file-input" />
+        </label>
+        <div class="file-status" id="status-aragua">Listo para cargar</div>
+      </div>
+
+      <div class="upload-card" id="card-box-lara">
+        <div class="state-name" style="color: #ffbe0b;">LARA</div>
+        <span class="mode-pill">CINE 2D</span>
+        <div class="preview-box">
+          <video id="video-lara" muted loop playsinline preload="metadata"></video>
+          <div class="preview-placeholder" id="ph-lara">SIN SEÑAL</div>
+        </div>
+        <label class="btn-upload-label" for="input-lara">
+          Cargar Lara
+          <input type="file" id="input-lara" class="native-file-input" />
+        </label>
+        <div class="file-status" id="status-lara">Listo para cargar</div>
+      </div>
+
+      <div class="upload-card is-embajador-card" id="card-box-teatroteresacarreno">
+        <div class="state-name" style="color: #fbbf24;">TEATRO TERESA CARREÑO</div>
+        <span class="mode-pill pill-embajador">EMBAJADOR</span>
+        <div class="preview-box">
+          <video id="video-teatroteresacarreno" muted loop playsinline preload="metadata"></video>
+          <div class="preview-placeholder" id="ph-teatroteresacarreno">SIN SEÑAL EMBAJADOR</div>
+        </div>
+        <label class="btn-upload-label" for="input-teatroteresacarreno">
+          Cargar Teresa Carreño
+          <input type="file" id="input-teatroteresacarreno" class="native-file-input" />
+        </label>
+        <div class="file-status" id="status-teatroteresacarreno">Listo para cargar</div>
+      </div>
+    </div>
+
+    <div class="section-tag">Experiencias 360° · Capa Nativa Hardware Quest 3</div>
+    <div class="upload-grid">
+      <div class="upload-card is-360-card" id="card-box-saltoangel360">
+        <div class="state-name" style="color: #38bdf8;">SALTO ÁNGEL 360°</div>
+        <span class="mode-pill pill-360">360° AÉREO</span>
+        <div class="preview-box">
+          <video id="video-saltoangel360" muted loop playsinline preload="metadata"></video>
+          <div class="preview-placeholder" id="ph-saltoangel360">SIN SEÑAL 360°</div>
+        </div>
+        <label class="btn-upload-label" for="input-saltoangel360">
+          Cargar Salto Ángel 360°
+          <input type="file" id="input-saltoangel360" class="native-file-input" />
+        </label>
+        <div class="file-status" id="status-saltoangel360">Listo para cargar</div>
+      </div>
+
+      <div class="upload-card is-360-card" id="card-box-recorrevenezuela360">
+        <div class="state-name" style="color: #e879f9;">RECORRE VENEZUELA 360°</div>
+        <span class="mode-pill pill-360">360° NACIONAL</span>
+        <div class="preview-box">
+          <video id="video-recorrevenezuela360" muted loop playsinline preload="metadata"></video>
+          <div class="preview-placeholder" id="ph-recorrevenezuela360">SIN SEÑAL 360°</div>
+        </div>
+        <label class="btn-upload-label" for="input-recorrevenezuela360">
+          Cargar Recorre Venezuela 360°
+          <input type="file" id="input-recorrevenezuela360" class="native-file-input" />
+        </label>
+        <div class="file-status" id="status-recorrevenezuela360">Listo para cargar</div>
+      </div>
+    </div>
+
+    <div class="actions-row">
+      <button id="enter-xr" class="btn-primary">Iniciar Hologramas (Quest 3)</button>
+      <button id="preview-3d" class="btn-secondary">Vista Previa en Pantalla</button>
+    </div>
+    <div id="peer-status-text" class="peer-badge">Canal operador 02: conectando...</div>
+  </div>
+
+  <div id="xr-overlay">
+    <span id="status-pill">Toca un destino o espera al operador</span>
+    <button id="reset-hud-btn" class="btn-reset">Reiniciar Pasaporte</button>
+    <button id="recenter-btn" class="btn-primary">Re-centrar</button>
+    <button id="exit-preview-btn" class="btn-secondary" style="display: none;">Salir</button>
+  </div>
+
+  <script type="module">
+    import * as THREE from 'three';
+
+    const VISOR_NUM = '2';
+    const VISOR_CHANNEL_ID = 'barbarie-destinos-ven-quest3-02';
+    const MQTT_TOPIC_CMD = `destinosven/v2/${VISOR_CHANNEL_ID}/cmd`;
+    const MQTT_TOPIC_STATE = `destinosven/v2/${VISOR_CHANNEL_ID}/state`;
+
+    const DESTINOS = [
+      {
+        id: 'tachira',
+        nombre: 'TÁCHIRA',
+        subtitulo: 'MONTAÑA · CAFÉ DE ALTURA · PÁRAMO',
+        coords: "07°46'N  72°13'W",
+        color: '#00ff9d',
+        hex: 0x00ff9d,
+        es360: false,
+        esEmbajador: false,
+        pos: new THREE.Vector3(-0.90, 1.56, -1.28)
+      },
+      {
+        id: 'aragua',
+        nombre: 'ARAGUA',
+        subtitulo: 'SELVA NUBLADA · MARACAY · COSTA',
+        coords: "10°14'N  67°35'W",
+        color: '#00f0ff',
+        hex: 0x00f0ff,
+        es360: false,
+        esEmbajador: false,
+        pos: new THREE.Vector3(-0.30, 1.56, -1.32)
+      },
+      {
+        id: 'lara',
+        nombre: 'LARA',
+        subtitulo: 'CREPÚSCULO · CULTURA · TRADICIÓN',
+        coords: "10°04'N  69°19'W",
+        color: '#ffbe0b',
+        hex: 0xffbe0b,
+        es360: false,
+        esEmbajador: false,
+        pos: new THREE.Vector3(0.30, 1.56, -1.32)
+      },
+      {
+        id: 'teatroteresacarreno',
+        nombre: 'TEATRO TERESA CARREÑO',
+        subtitulo: 'EMBAJADOR CULTURAL · CARACAS',
+        coords: "10°29'N  66°54'W",
+        color: '#fbbf24',
+        hex: 0xf59e0b,
+        es360: false,
+        esEmbajador: true,
+        pos: new THREE.Vector3(0.90, 1.56, -1.28)
+      },
+      {
+        id: 'saltoangel360',
+        nombre: 'SALTO ÁNGEL 360°',
+        subtitulo: 'AÉREO 360° · TEPUI · CAÍDA LIBRE',
+        coords: "05°58'N  62°32'W",
+        color: '#38bdf8',
+        hex: 0x38bdf8,
+        es360: true,
+        esEmbajador: false,
+        pos: new THREE.Vector3(-0.42, 1.06, -1.28)
+      },
+      {
+        id: 'recorrevenezuela360',
+        nombre: 'RECORRE VENEZUELA 360°',
+        subtitulo: '360° NACIONAL · RUTA VENEZUELA',
+        coords: "08°00'N  66°00'W",
+        color: '#e879f9',
+        hex: 0xe879f9,
+        es360: true,
+        esEmbajador: false,
+        pos: new THREE.Vector3(0.42, 1.06, -1.28)
+      }
+    ];
+
+    let camera, scene, renderer;
+    let holoRoot, previewGrid, dimDomeMesh, blackoutSphere360, sphere360Mesh, sphere360Mat;
+    let welcomePassportGroup = null;
+    let welcomePassportMesh = null;
+    let welcomePhotoMesh = null;
+    let welcomeStartBtnMesh = null;
+    let mode = 'HUB';
+    let isDesktopPreview = false;
+    let selectedCard = null;
+    let lastInteractionTime = 0;
+    let mouseNorm = { x: 0, y: 0 };
+    let targetDimOpacity = 0;
+
+    let xrSession = null;
+    let baseProjectionLayer = null;
+    let mediaBinding = null;
+    let localRefSpace = null;
+    let activeNativeEquirectLayer = null;
+    let usingNativeEquirect = false;
+
+    let mqttClient = null;
+    const cards = [];
+    const detailButtons = [];
+    const fingerTips = [];
+    let completionBanner = null;
+    let reset3dBtn = null;
+    let audioCtx = null;
+
+    init();
+    initOperatorMqttBridge();
+
+    function init() {
+      scene = new THREE.Scene();
+      camera = new THREE.PerspectiveCamera(65, window.innerWidth / window.innerHeight, 0.05, 60);
+      camera.position.set(0, 1.38, 0.25);
+
+      renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      renderer.xr.enabled = true;
+      document.body.appendChild(renderer.domElement);
+
+      previewGrid = new THREE.GridHelper(10, 24, 0x00f0ff, 0x0a2236);
+      previewGrid.position.y = 0;
+      previewGrid.visible = false;
+      scene.add(previewGrid);
+
+      dimDomeMesh = new THREE.Mesh(
+        new THREE.SphereGeometry(9.0, 32, 24),
+        new THREE.MeshBasicMaterial({
+          color: 0x010308,
+          transparent: true,
+          opacity: 0,
+          side: THREE.BackSide,
+          depthWrite: false
+        })
+      );
+      dimDomeMesh.position.set(0, 1.38, 0);
+      dimDomeMesh.renderOrder = 1;
+      dimDomeMesh.visible = false;
+      scene.add(dimDomeMesh);
+
+      blackoutSphere360 = new THREE.Mesh(
+        new THREE.SphereGeometry(22, 32, 24),
+        new THREE.MeshBasicMaterial({
+          color: 0x000000,
+          transparent: false,
+          opacity: 1,
+          side: THREE.BackSide,
+          depthWrite: true
+        })
+      );
+      blackoutSphere360.position.set(0, 1.38, 0);
+      blackoutSphere360.renderOrder = 2;
+      blackoutSphere360.visible = false;
+      scene.add(blackoutSphere360);
+
+      sphere360Mat = new THREE.MeshBasicMaterial({
+        color: 0xffffff,
+        transparent: false,
+        opacity: 1,
+        side: THREE.BackSide,
+        depthWrite: true
+      });
+      sphere360Mesh = new THREE.Mesh(
+        new THREE.SphereGeometry(20, 64, 48),
+        sphere360Mat
+      );
+      sphere360Mesh.position.set(0, 1.38, 0);
+      sphere360Mesh.scale.x = -1;
+      sphere360Mesh.rotation.y = Math.PI * 0.5;
+      sphere360Mesh.renderOrder = 3;
+      sphere360Mesh.visible = false;
+      scene.add(sphere360Mesh);
+
+      holoRoot = new THREE.Group();
+      scene.add(holoRoot);
+
+      DESTINOS.forEach((destino, idx) => {
+        const videoEl = document.getElementById(`video-${destino.id}`);
+        const card = createHologramPortal(destino, idx, videoEl);
+        holoRoot.add(card);
+        cards.push(card);
+        bindInstantLocalLoader(destino.id, card);
+      });
+
+      createWelcomePassportPanel();
+      createDetailControls();
+      createCompletionBannerAndReset();
+      setupHands();
+      setupDesktopPreviewControls();
+
+      document.getElementById('enter-xr').addEventListener('click', startXR);
+      document.getElementById('preview-3d').addEventListener('click', startDesktopPreview);
+      document.getElementById('reset-hud-btn').addEventListener('click', resetPassport);
+
+      document.getElementById('recenter-btn').addEventListener('click', () => {
+        playSciFiTone('click');
+        if (!isDesktopPreview) alignHologramsToUser();
+      });
+
+      document.getElementById('exit-preview-btn').addEventListener('click', () => {
+        pausarTodosLosVideos();
+        isDesktopPreview = false;
+        previewGrid.visible = false;
+        targetDimOpacity = 0;
+        dimDomeMesh.material.opacity = 0;
+        dimDomeMesh.visible = false;
+        blackoutSphere360.visible = false;
+        sphere360Mesh.visible = false;
+        welcomePassportGroup.visible = false;
+
+        renderer.setAnimationLoop(null);
+        document.getElementById('landing').classList.remove('hidden-layer');
+        document.getElementById('xr-overlay').style.display = 'none';
+        document.getElementById('exit-preview-btn').style.display = 'none';
+        publishVisorState();
+      });
+
+      window.addEventListener('resize', () => {
+        camera.aspect = window.innerWidth / window.innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(window.innerWidth, window.innerHeight);
+      });
+    }
+
+    function createWelcomePassportPanel() {
+      welcomePassportGroup = new THREE.Group();
+      welcomePassportGroup.visible = false;
+
+      welcomePassportMesh = new THREE.Mesh(
+        new THREE.PlaneGeometry(1.12, 0.72),
+        new THREE.MeshBasicMaterial({
+          transparent: true,
+          depthTest: false,
+          side: THREE.DoubleSide
+        })
+      );
+      welcomePassportMesh.position.set(0, 1.44, -1.16);
+      welcomePassportMesh.renderOrder = 25;
+
+      welcomePhotoMesh = new THREE.Mesh(
+        new THREE.PlaneGeometry(0.295, 0.393),
+        new THREE.MeshBasicMaterial({
+          transparent: true,
+          depthTest: false,
+          side: THREE.DoubleSide
+        })
+      );
+      welcomePhotoMesh.position.set(-0.337, 1.465, -1.152);
+      welcomePhotoMesh.renderOrder = 26;
+      welcomePhotoMesh.visible = false;
+
+      welcomeStartBtnMesh = new THREE.Mesh(
+        new THREE.PlaneGeometry(0.54, 0.115),
+        new THREE.MeshBasicMaterial({
+          map: buildButtonTexture('▶ INICIAR EXPERIENCIA', '#00ff9d', 'rgba(4, 28, 22, 0.95)'),
+          transparent: true,
+          depthTest: false,
+          side: THREE.DoubleSide
+        })
+      );
+      welcomeStartBtnMesh.position.set(0, 0.96, -1.12);
+      welcomeStartBtnMesh.renderOrder = 27;
+
+      welcomePassportGroup.add(welcomePassportMesh, welcomePhotoMesh, welcomeStartBtnMesh);
+      holoRoot.add(welcomePassportGroup);
+    }
+
+    function loadThreeTextureFromUrl(url) {
+      return new Promise((resolve, reject) => {
+        if (!url) return reject(new Error('Sin URL'));
+        const loader = new THREE.TextureLoader();
+        loader.setCrossOrigin('anonymous');
+        loader.load(
+          url,
+          (tex) => {
+            tex.colorSpace = THREE.SRGBColorSpace;
+            tex.minFilter = THREE.LinearFilter;
+            tex.magFilter = THREE.LinearFilter;
+            resolve(tex);
+          },
+          undefined,
+          () => {
+            const fallbackLoader = new THREE.TextureLoader();
+            fallbackLoader.load(
+              url,
+              (tex2) => {
+                tex2.colorSpace = THREE.SRGBColorSpace;
+                tex2.minFilter = THREE.LinearFilter;
+                tex2.magFilter = THREE.LinearFilter;
+                resolve(tex2);
+              },
+              undefined,
+              (err2) => reject(err2)
+            );
+          }
+        );
+      });
+    }
+
+    function buildWelcomePassportCardTexture(passport, hasPhotoMesh) {
+      const canvas = document.createElement('canvas');
+      canvas.width = 1120;
+      canvas.height = 720;
+      const ctx = canvas.getContext('2d');
+
+      const bgGrad = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
+      bgGrad.addColorStop(0, '#071b16');
+      bgGrad.addColorStop(0.55, '#0b2922');
+      bgGrad.addColorStop(1, '#1e1610');
+      ctx.fillStyle = bgGrad;
+      ctx.beginPath();
+      ctx.roundRect(16, 16, canvas.width - 32, canvas.height - 32, 34);
+      ctx.fill();
+
+      ctx.strokeStyle = '#00ff9d';
+      ctx.lineWidth = 5;
+      ctx.stroke();
+
+      ctx.fillStyle = 'rgba(0, 255, 157, 0.14)';
+      ctx.fillRect(36, 36, canvas.width - 72, 54);
+      ctx.fillStyle = '#00ff9d';
+      ctx.font = '800 22px monospace';
+      ctx.textAlign = 'left';
+      ctx.fillText('PASAPORTE OFICIAL · RUTA VENEZUELA FITVEN 2026', 58, 70);
+
+      ctx.textAlign = 'right';
+      ctx.fillStyle = '#ffbe0b';
+      ctx.fillText(`TICKET: ${passport.ticketCode || 'MP-0418'}`, canvas.width - 58, 70);
+      ctx.textAlign = 'left';
+
+      const photoX = 64;
+      const photoY = 122;
+      const photoW = 330;
+      const photoH = 440;
+
+      ctx.fillStyle = '#030a0f';
+      ctx.beginPath();
+      ctx.roundRect(photoX, photoY, photoW, photoH, 22);
+      ctx.fill();
+
+      if (!hasPhotoMesh) {
+        ctx.fillStyle = '#52B788';
+        ctx.font = 'bold 24px system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('VIAJERO VENEZUELA', photoX + photoW / 2, photoY + photoH / 2);
+        ctx.textAlign = 'left';
+      }
+
+      ctx.strokeStyle = '#00f0ff';
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.roundRect(photoX, photoY, photoW, photoH, 22);
+      ctx.stroke();
+
+      const infoX = 435;
+      ctx.fillStyle = '#7dd3fc';
+      ctx.font = '800 24px monospace';
+      ctx.fillText('¡BIENVENIDO/A A LA EXPERIENCIA VR!', infoX, 165);
+
+      ctx.fillStyle = '#ffffff';
+      const displayName = (passport.name || 'Visitante FITVEN').toUpperCase();
+      ctx.font = displayName.length > 22 ? '900 40px system-ui, sans-serif' : '900 48px system-ui, sans-serif';
+      ctx.fillText(displayName.slice(0, 26), infoX, 228);
+
+      ctx.fillStyle = '#00ff9d';
+      ctx.font = '700 26px monospace';
+      ctx.fillText(`CÉDULA: ${passport.docId || '—'}`, infoX, 282);
+
+      if (passport.ig) {
+        ctx.fillStyle = '#ffbe0b';
+        ctx.font = '700 24px monospace';
+        ctx.fillText(`RED SOCIAL: ${passport.ig}`, infoX, 326);
+      }
+
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.38)';
+      ctx.beginPath();
+      ctx.roundRect(infoX, 362, 620, 120, 20);
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(0, 240, 255, 0.35)';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      ctx.fillStyle = '#93b4c8';
+      ctx.font = 'bold 19px monospace';
+      ctx.fillText('PROGRESO EN TRIVIA Y PHOTO BOOTH', infoX + 24, 402);
+
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '900 32px system-ui, sans-serif';
+      ctx.fillText(
+        `${passport.score || 0} PUNTOS  ·  ${passport.stampsCount || 0} SELLOS REGIONALES`,
+        infoX + 24,
+        452
+      );
+
+      ctx.fillStyle = '#d8f3dc';
+      ctx.font = '600 21px system-ui, sans-serif';
+      ctx.fillText('Acomoda tus lentes Meta Quest 3. En breve iniciamos el recorrido.', infoX, 536);
+
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.45)';
+      ctx.fillRect(36, canvas.height - 96, canvas.width - 72, 58);
+      ctx.fillStyle = '#00f0ff';
+      ctx.font = 'bold 20px monospace';
+      ctx.fillText(`ESTADO: ${(passport.userState || 'VENEZUELA').toUpperCase()}`, 58, canvas.height - 60);
+
+      ctx.textAlign = 'right';
+      ctx.fillStyle = '#00ff9d';
+      ctx.fillText('MARCA PAÍS VENEZUELA · #FITVEN2026', canvas.width - 58, canvas.height - 60);
+      ctx.textAlign = 'left';
+
+      const tex = new THREE.CanvasTexture(canvas);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      return tex;
+    }
+
+    async function showWelcomePassport(passport) {
+      if (!passport) return;
+      mode = 'WELCOME';
+      selectedCard = null;
+      restaurarCapaProyeccionBase();
+      pausarTodosLosVideos();
+
+      targetDimOpacity = 0.72;
+      dimDomeMesh.visible = true;
+      blackoutSphere360.visible = false;
+      sphere360Mesh.visible = false;
+      completionBanner.visible = false;
+      reset3dBtn.visible = false;
+      detailButtons.forEach(btn => { btn.visible = false; });
+
+      cards.forEach(c => {
+        c.userData.targetScale = 0.001;
+      });
+
+      const candidatePhotoUrl = passport.photo || passport.photoUrl || null;
+      let loadedPhotoTex = null;
+
+      if (candidatePhotoUrl) {
+        try {
+          loadedPhotoTex = await loadThreeTextureFromUrl(candidatePhotoUrl);
+        } catch (e) {
+          loadedPhotoTex = null;
+        }
+      }
+
+      if (welcomePhotoMesh.material.map) {
+        welcomePhotoMesh.material.map.dispose();
+        welcomePhotoMesh.material.map = null;
+      }
+
+      if (loadedPhotoTex) {
+        welcomePhotoMesh.material.map = loadedPhotoTex;
+        welcomePhotoMesh.material.needsUpdate = true;
+        welcomePhotoMesh.visible = true;
+      } else {
+        welcomePhotoMesh.visible = false;
+      }
+
+      const cardTex = buildWelcomePassportCardTexture(passport, Boolean(loadedPhotoTex));
+      if (welcomePassportMesh.material.map) {
+        welcomePassportMesh.material.map.dispose();
+      }
+      welcomePassportMesh.material.map = cardTex;
+      welcomePassportMesh.material.needsUpdate = true;
+      welcomePassportGroup.visible = true;
+
+      playSciFiTone('success');
+      document.getElementById('status-pill').textContent =
+        `Bienvenido/a ${passport.name || ''} (${passport.docId || ''}) · Listo para iniciar`;
+      publishVisorState();
+    }
+
+    function startMainHubFromWelcome() {
+      welcomePassportGroup.visible = false;
+      welcomePhotoMesh.visible = false;
+      returnToHub();
+    }
+
+    function getSnapshotState() {
+      const loadedIds = cards.filter(c => c.userData.hasVideo).map(c => c.userData.destino.id);
+      const visitedIds = cards.filter(c => c.userData.visited).map(c => c.userData.destino.id);
+      const activeDestinoId = (mode === 'DETAIL' && selectedCard) ? selectedCard.userData.destino.id : null;
+      const isPlaying = Boolean(mode === 'DETAIL' && selectedCard && selectedCard.userData.hasVideo && !selectedCard.userData.video.paused);
+
+      return {
+        type: 'STATE_SYNC',
+        visorNum: VISOR_NUM,
+        visorId: VISOR_CHANNEL_ID,
+        inXR: Boolean(xrSession),
+        native360: usingNativeEquirect,
+        mode,
+        activeDestinoId,
+        isPlaying,
+        loadedIds,
+        visitedIds,
+        totalCount: cards.length,
+        ts: Date.now()
+      };
+    }
+
+    function publishVisorState() {
+      if (!mqttClient || !mqttClient.connected) return;
+      try {
+        mqttClient.publish(MQTT_TOPIC_STATE, JSON.stringify(getSnapshotState()), { qos: 0, retain: true });
+      } catch (e) {}
+    }
+
+    function initOperatorMqttBridge() {
+      const statusBadge = document.getElementById('peer-status-text');
+      if (typeof mqtt === 'undefined') {
+        statusBadge.textContent = 'Visor 02 · Sin librería MQTT';
+        return;
+      }
+
+      const clientId = `dv_visor2_${Math.random().toString(16).slice(2, 8)}`;
+      mqttClient = mqtt.connect('wss://broker.emqx.io:8084/mqtt', {
+        clientId,
+        clean: true,
+        reconnectPeriod: 2000,
+        keepalive: 25
+      });
+
+      mqttClient.on('connect', () => {
+        statusBadge.textContent = `Visor 02 conectado · Canal: ${VISOR_CHANNEL_ID}`;
+        statusBadge.classList.add('ok');
+        mqttClient.subscribe(MQTT_TOPIC_CMD);
+        publishVisorState();
+      });
+
+      mqttClient.on('reconnect', () => {
+        statusBadge.textContent = 'Visor 02 reconectando...';
+        statusBadge.classList.remove('ok');
+      });
+
+      mqttClient.on('message', (topic, payload) => {
+        if (topic !== MQTT_TOPIC_CMD) return;
+        let msg = null;
+        try { msg = JSON.parse(payload.toString()); } catch (e) { return; }
+        if (!msg || !msg.action) return;
+
+        if (msg.action === 'SHOW_WELCOME_PASSPORT' && msg.passport) {
+          if (!xrSession && document.getElementById('xr-overlay').style.display !== 'flex') {
+            startDesktopPreview();
+          }
+          showWelcomePassport(msg.passport);
+        } else if (msg.action === 'START_MAIN_HUB') {
+          if (!xrSession && document.getElementById('xr-overlay').style.display !== 'flex') {
+            startDesktopPreview();
+          }
+          startMainHubFromWelcome();
+        } else if (msg.action === 'OPEN_DESTINO' && msg.destinoId) {
+          welcomePassportGroup.visible = false;
+          welcomePhotoMesh.visible = false;
+          const targetCard = cards.find(c => c.userData.destino.id === msg.destinoId);
+          if (targetCard) {
+            if (!xrSession && document.getElementById('xr-overlay').style.display !== 'flex') {
+              startDesktopPreview();
+            }
+            enterDestination(targetCard);
+          }
+        } else if (msg.action === 'TOGGLE_PLAY_PAUSE') {
+          togglePlayPauseActual();
+        } else if (msg.action === 'PLAY_VIDEO') {
+          setPlayStateActual(true);
+        } else if (msg.action === 'PAUSE_VIDEO') {
+          setPlayStateActual(false);
+        } else if (msg.action === 'RETURN_HUB') {
+          welcomePassportGroup.visible = false;
+          welcomePhotoMesh.visible = false;
+          if (!xrSession && document.getElementById('xr-overlay').style.display !== 'flex') {
+            startDesktopPreview();
+          }
+          returnToHub();
+        } else if (msg.action === 'CHECKIN_CURRENT') {
+          if (mode === 'DETAIL' && selectedCard) {
+            handleDetailButton('CHECKIN');
+          }
+        } else if (msg.action === 'RESET_PASSPORT') {
+          resetPassport();
+        } else if (msg.action === 'RECENTER') {
+          if (!isDesktopPreview) alignHologramsToUser();
+        } else if (msg.action === 'SYNC_REQUEST') {
+          publishVisorState();
+        }
+      });
+    }
+
+    function pausarTodosLosVideos() {
+      cards.forEach(c => {
+        c.userData.video.muted = true;
+        if (c.userData.hasVideo) {
+          c.userData.video.pause();
+        }
+      });
+    }
+
+    function togglePlayPauseActual() {
+      if (mode !== 'DETAIL' || !selectedCard || !selectedCard.userData.hasVideo) return;
+      const vid = selectedCard.userData.video;
+      if (vid.paused) {
+        vid.muted = false;
+        vid.play().catch(() => {});
+      } else {
+        vid.pause();
+      }
+      setTimeout(publishVisorState, 80);
+    }
+
+    function setPlayStateActual(shouldPlay) {
+      if (mode !== 'DETAIL' || !selectedCard || !selectedCard.userData.hasVideo) return;
+      const vid = selectedCard.userData.video;
+      if (shouldPlay) {
+        vid.muted = false;
+        vid.play().catch(() => {});
+      } else {
+        vid.pause();
+      }
+      setTimeout(publishVisorState, 80);
+    }
+
+    function restaurarCapaProyeccionBase() {
+      usingNativeEquirect = false;
+      activeNativeEquirectLayer = null;
+      if (xrSession && baseProjectionLayer) {
+        try {
+          xrSession.updateRenderState({
+            layers: [baseProjectionLayer]
+          });
+        } catch (e) {}
+      }
+    }
+
+    function activarCapaNativa360EnXR(videoEl) {
+      if (!xrSession || !mediaBinding || !localRefSpace || !baseProjectionLayer) return false;
+      if (videoEl.readyState < 1) return false;
+
+      try {
+        const layer = mediaBinding.createEquirectLayer(videoEl, {
+          space: localRefSpace,
+          layout: 'mono',
+          radius: 0,
+          centralHorizontalAngle: Math.PI * 2 + 0.002,
+          upperVerticalAngle: Math.PI / 2,
+          lowerVerticalAngle: -Math.PI / 2
+        });
+
+        const halfAngle = (-90 * Math.PI / 180) / 2;
+        layer.transform = new XRRigidTransform(
+          { x: 0, y: 0, z: 0 },
+          { x: 0, y: Math.sin(halfAngle), z: 0, w: Math.cos(halfAngle) }
+        );
+
+        xrSession.updateRenderState({
+          layers: [layer, baseProjectionLayer]
+        });
+
+        activeNativeEquirectLayer = layer;
+        usingNativeEquirect = true;
+        return true;
+      } catch (e) {
+        usingNativeEquirect = false;
+        return false;
+      }
+    }
+
+    function configureVideoTexture(videoEl) {
+      const tex = new THREE.VideoTexture(videoEl);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      tex.minFilter = THREE.LinearFilter;
+      tex.magFilter = THREE.LinearFilter;
+      tex.wrapS = THREE.ClampToEdgeWrapping;
+      tex.wrapT = THREE.ClampToEdgeWrapping;
+      tex.generateMipmaps = false;
+      return tex;
+    }
+
+    function bindInstantLocalLoader(stateId, card) {
+      const inputEl = document.getElementById(`input-${stateId}`);
+      const statusEl = document.getElementById(`status-${stateId}`);
+      const cardBoxEl = document.getElementById(`card-box-${stateId}`);
+      const placeholderEl = document.getElementById(`ph-${stateId}`);
+      const video = card.userData.video;
+
+      inputEl.addEventListener('change', (event) => {
+        const file = event.target.files && event.target.files[0];
+        if (!file) return;
+
+        if (card.userData.blobUrl) {
+          URL.revokeObjectURL(card.userData.blobUrl);
+        }
+
+        const blobUrl = URL.createObjectURL(file);
+        card.userData.blobUrl = blobUrl;
+
+        video.onloadedmetadata = () => {
+          placeholderEl.style.display = 'none';
+          statusEl.textContent = `✓ ${file.name} (${video.videoWidth}x${video.videoHeight})`;
+          statusEl.className = 'file-status ok';
+          cardBoxEl.classList.add('ready');
+
+          if (card.userData.videoTexture) {
+            card.userData.videoTexture.dispose();
+            card.userData.videoTexture = null;
+          }
+
+          const tex = configureVideoTexture(video);
+          card.userData.videoTexture = tex;
+          card.userData.videoMesh.material.map = tex;
+          card.userData.videoMesh.material.needsUpdate = true;
+          card.userData.hasVideo = true;
+
+          video.pause();
+          video.currentTime = 0;
+          publishVisorState();
+        };
+
+        video.onerror = () => {
+          const code = video.error ? video.error.code : '?';
+          statusEl.textContent = `✕ Error códec (${code}): usa MP4 H.264/H.265`;
+          statusEl.className = 'file-status err';
+          cardBoxEl.classList.remove('ready');
+        };
+
+        video.muted = true;
+        video.src = blobUrl;
+        video.load();
+
+        inputEl.value = '';
+      });
+    }
+
+    function buildPlaceholderTexture(destino) {
+      const canvas = document.createElement('canvas');
+      canvas.width = 640;
+      canvas.height = 360;
+      const ctx = canvas.getContext('2d');
+
+      ctx.fillStyle = destino.es360 ? '#110824' : (destino.esEmbajador ? '#1f1405' : '#051320');
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      ctx.strokeStyle = destino.es360 ? 'rgba(232, 121, 249, 0.16)' : 'rgba(0, 240, 255, 0.12)';
+      ctx.lineWidth = 1;
+      for (let x = 0; x < canvas.width; x += 32) {
+        ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, canvas.height); ctx.stroke();
+      }
+      for (let y = 0; y < canvas.height; y += 32) {
+        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(canvas.width, y); ctx.stroke();
+      }
+
+      ctx.strokeStyle = destino.color;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(320, 150, 40, 0, Math.PI * 2);
+      ctx.stroke();
+
+      ctx.fillStyle = destino.color;
+      ctx.font = 'bold 17px monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText(destino.es360 ? '360° EN ESPERA' : (destino.esEmbajador ? 'EMBAJADOR EN ESPERA' : `PORTAL ${destino.nombre}`), 320, 224);
+
+      ctx.fillStyle = '#9db7c9';
+      ctx.font = '13px monospace';
+      ctx.fillText('CARGA VIDEO EN EL INICIO', 320, 250);
+
+      const tex = new THREE.CanvasTexture(canvas);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      return tex;
+    }
+
+    function buildHudTexture(destino, visited = false) {
+      const canvas = document.createElement('canvas');
+      canvas.width = 1024;
+      canvas.height = 576;
+      const ctx = canvas.getContext('2d');
+
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      ctx.fillStyle = 'rgba(0, 240, 255, 0.03)';
+      for (let y = 24; y < canvas.height - 24; y += 6) {
+        ctx.fillRect(24, y, canvas.width - 48, 2);
+      }
+
+      ctx.strokeStyle = destino.color;
+      ctx.lineWidth = 3;
+      ctx.globalAlpha = 0.55;
+      ctx.strokeRect(24, 24, canvas.width - 48, canvas.height - 48);
+
+      ctx.globalAlpha = 1.0;
+      ctx.lineWidth = 8;
+      const b = 50;
+      const p = 18;
+      ctx.beginPath(); ctx.moveTo(p, p + b); ctx.lineTo(p, p); ctx.lineTo(p + b, p); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(canvas.width - p - b, p); ctx.lineTo(canvas.width - p, p); ctx.lineTo(canvas.width - p, p + b); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(p, canvas.height - p - b); ctx.lineTo(p, canvas.height - p); ctx.lineTo(p + b, canvas.height - p); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(canvas.width - p - b, canvas.height - p); ctx.lineTo(canvas.width - p, canvas.height - p); ctx.lineTo(canvas.width - p, canvas.height - p - b); ctx.stroke();
+
+      ctx.fillStyle = 'rgba(3, 12, 22, 0.84)';
+      ctx.fillRect(38, 36, canvas.width - 76, 44);
+      ctx.fillStyle = destino.color;
+      ctx.font = 'bold 19px monospace';
+      const prefixTag = destino.es360 ? '360°' : (destino.esEmbajador ? 'EMBAJADOR 2D' : '2D');
+      ctx.fillText(`${prefixTag} // ${destino.coords}`, 56, 64);
+
+      ctx.textAlign = 'right';
+      ctx.fillText(visited ? '✓ SELLADO' : '● ENTRAR', canvas.width - 56, 64);
+      ctx.textAlign = 'left';
+
+      const grad = ctx.createLinearGradient(0, canvas.height - 175, 0, canvas.height - 28);
+      grad.addColorStop(0, 'rgba(3, 10, 18, 0.0)');
+      grad.addColorStop(0.35, 'rgba(3, 10, 18, 0.92)');
+      grad.addColorStop(1, 'rgba(3, 10, 18, 0.98)');
+      ctx.fillStyle = grad;
+      ctx.fillRect(28, canvas.height - 175, canvas.width - 56, 147);
+
+      ctx.fillStyle = '#ffffff';
+      const titleFontSize = destino.nombre.length > 22 ? 42 : (destino.nombre.length > 15 ? 48 : 60);
+      ctx.font = `900 ${titleFontSize}px system-ui, sans-serif`;
+      ctx.fillText(destino.nombre, 54, canvas.height - 82);
+
+      ctx.fillStyle = destino.color;
+      ctx.font = 'bold 19px monospace';
+      ctx.fillText(destino.subtitulo, 56, canvas.height - 46);
+
+      const tex = new THREE.CanvasTexture(canvas);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      return tex;
+    }
+
+    function buildButtonTexture(label, accentColor, bgColor = 'rgba(4, 16, 28, 0.92)') {
+      const canvas = document.createElement('canvas');
+      canvas.width = 560;
+      canvas.height = 128;
+      const ctx = canvas.getContext('2d');
+
+      ctx.fillStyle = bgColor;
+      ctx.beginPath();
+      ctx.roundRect(8, 8, 544, 112, 56);
+      ctx.fill();
+
+      ctx.strokeStyle = accentColor;
+      ctx.lineWidth = 6;
+      ctx.stroke();
+
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '800 28px system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(label, 280, 66);
+
+      const tex = new THREE.CanvasTexture(canvas);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      return tex;
+    }
+
+    function createHologramPortal(destino, index, videoEl) {
+      const group = new THREE.Group();
+
+      const w = destino.es360 ? 0.50 : 0.56;
+      const h = destino.es360 ? 0.28125 : 0.315;
+
+      const placeholderTex = buildPlaceholderTexture(destino);
+
+      const videoMesh = new THREE.Mesh(
+        new THREE.PlaneGeometry(w, h),
+        new THREE.MeshBasicMaterial({ map: placeholderTex, side: THREE.DoubleSide })
+      );
+      videoMesh.renderOrder = 10;
+
+      const cinemaFrame = new THREE.Mesh(
+        new THREE.PlaneGeometry(w + 0.016, h + 0.016),
+        new THREE.MeshBasicMaterial({
+          color: 0x050911,
+          transparent: true,
+          opacity: 0.92,
+          side: THREE.DoubleSide
+        })
+      );
+      cinemaFrame.position.z = -0.004;
+      cinemaFrame.renderOrder = 9;
+      cinemaFrame.visible = false;
+
+      const hudTex = buildHudTexture(destino, false);
+      const hudMesh = new THREE.Mesh(
+        new THREE.PlaneGeometry(w + 0.036, h + 0.024),
+        new THREE.MeshBasicMaterial({
+          map: hudTex,
+          transparent: true,
+          depthWrite: false,
+          side: THREE.DoubleSide
+        })
+      );
+      hudMesh.position.z = 0.014;
+      hudMesh.renderOrder = 11;
+
+      const ringInner = destino.es360 ? 0.275 : 0.315;
+      const ringOuter = destino.es360 ? 0.288 : 0.328;
+      const orbitalRing = new THREE.Mesh(
+        new THREE.RingGeometry(ringInner, ringOuter, 64, 1, 0, Math.PI * 1.35),
+        new THREE.MeshBasicMaterial({
+          color: destino.hex,
+          transparent: true,
+          opacity: destino.es360 ? 0.85 : 0.5,
+          side: THREE.DoubleSide
+        })
+      );
+      orbitalRing.position.z = -0.025;
+
+      const beamMesh = new THREE.Mesh(
+        new THREE.PlaneGeometry(destino.es360 ? 0.32 : 0.38, 0.006),
+        new THREE.MeshBasicMaterial({ color: destino.hex, transparent: true, opacity: 0.7 })
+      );
+      beamMesh.position.y = -(h * 0.5 + 0.022);
+
+      group.add(cinemaFrame, videoMesh, hudMesh, orbitalRing, beamMesh);
+
+      const hubPos = destino.pos.clone();
+      group.position.copy(hubPos);
+      group.lookAt(0, 1.36, 0);
+
+      group.userData = {
+        destino,
+        index,
+        video: videoEl,
+        videoMesh,
+        cinemaFrame,
+        videoTexture: null,
+        blobUrl: null,
+        hasVideo: false,
+        hudMesh,
+        hitTarget: hudMesh,
+        orbitalRing,
+        beamMesh,
+        hubPos: hubPos.clone(),
+        hubQuat: group.quaternion.clone(),
+        targetPos: hubPos.clone(),
+        targetScale: 1,
+        visited: false
+      };
+
+      return group;
+    }
+
+    function setCardDecorationsVisible(card, visible) {
+      card.userData.hudMesh.visible = visible;
+      card.userData.orbitalRing.visible = visible;
+      card.userData.beamMesh.visible = visible;
+      card.userData.cinemaFrame.visible = !visible;
+    }
+
+    function createDetailControls() {
+      const checkinMesh = new THREE.Mesh(
+        new THREE.PlaneGeometry(0.46, 0.105),
+        new THREE.MeshBasicMaterial({
+          map: buildButtonTexture('◈ SELLAR DESTINO', '#00ff9d'),
+          transparent: true,
+          depthTest: false,
+          side: THREE.DoubleSide
+        })
+      );
+      checkinMesh.position.set(-0.26, 0.80, -1.12);
+      checkinMesh.renderOrder = 20;
+      checkinMesh.visible = false;
+      checkinMesh.userData = { action: 'CHECKIN' };
+
+      const backMesh = new THREE.Mesh(
+        new THREE.PlaneGeometry(0.46, 0.105),
+        new THREE.MeshBasicMaterial({
+          map: buildButtonTexture('✕ VOLVER AL MAPA', '#00f0ff'),
+          transparent: true,
+          depthTest: false,
+          side: THREE.DoubleSide
+        })
+      );
+      backMesh.position.set(0.26, 0.80, -1.12);
+      backMesh.renderOrder = 20;
+      backMesh.visible = false;
+      backMesh.userData = { action: 'BACK' };
+
+      holoRoot.add(checkinMesh, backMesh);
+      detailButtons.push(checkinMesh, backMesh);
+    }
+
+    function createCompletionBannerAndReset() {
+      const canvas = document.createElement('canvas');
+      canvas.width = 1024;
+      canvas.height = 170;
+      const ctx = canvas.getContext('2d');
+
+      ctx.fillStyle = 'rgba(4, 22, 32, 0.94)';
+      ctx.beginPath();
+      ctx.roundRect(12, 12, 1000, 146, 32);
+      ctx.fill();
+
+      ctx.strokeStyle = '#00ff9d';
+      ctx.lineWidth = 5;
+      ctx.stroke();
+
+      ctx.fillStyle = '#00ff9d';
+      ctx.font = '900 34px system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('★ PASAPORTE DESTINOS VEN COMPLETADO ★', 512, 72);
+
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '600 23px monospace';
+      ctx.fillText(`${DESTINOS.length}/${DESTINOS.length} DESTINOS SELLADOS · RECLAMA TU INSIGNIA`, 512, 120);
+
+      const tex = new THREE.CanvasTexture(canvas);
+      tex.colorSpace = THREE.SRGBColorSpace;
+
+      completionBanner = new THREE.Mesh(
+        new THREE.PlaneGeometry(1.15, 0.19),
+        new THREE.MeshBasicMaterial({ map: tex, transparent: true, side: THREE.DoubleSide })
+      );
+      completionBanner.position.set(0, 1.86, -1.18);
+      completionBanner.visible = false;
+      holoRoot.add(completionBanner);
+
+      reset3dBtn = new THREE.Mesh(
+        new THREE.PlaneGeometry(0.62, 0.13),
+        new THREE.MeshBasicMaterial({
+          map: buildButtonTexture('↻ REINICIAR PASAPORTE', '#ffbe0b', 'rgba(28, 20, 4, 0.94)'),
+          transparent: true,
+          side: THREE.DoubleSide
+        })
+      );
+      reset3dBtn.position.set(0, 0.72, -1.12);
+      reset3dBtn.visible = false;
+      holoRoot.add(reset3dBtn);
+    }
+
+    function resetPassport() {
+      playSciFiTone('close');
+      restaurarCapaProyeccionBase();
+      mode = 'HUB';
+      selectedCard = null;
+      welcomePassportGroup.visible = false;
+      welcomePhotoMesh.visible = false;
+      targetDimOpacity = 0;
+      dimDomeMesh.visible = false;
+      blackoutSphere360.visible = false;
+      sphere360Mesh.visible = false;
+      completionBanner.visible = false;
+      reset3dBtn.visible = false;
+      detailButtons.forEach(btn => { btn.visible = false; });
+
+      cards.forEach(c => {
+        c.userData.visited = false;
+        c.userData.targetPos.copy(c.userData.hubPos);
+        c.userData.targetScale = 1.0;
+        setCardDecorationsVisible(c, true);
+
+        c.userData.hudMesh.material.map.dispose();
+        c.userData.hudMesh.material.map = buildHudTexture(c.userData.destino, false);
+        c.userData.hudMesh.material.needsUpdate = true;
+
+        c.userData.video.muted = true;
+        if (c.userData.hasVideo) {
+          c.userData.video.pause();
+          c.userData.video.currentTime = 0;
+        }
+      });
+
+      document.getElementById('status-pill').textContent =
+        `Pasaporte reiniciado (0/${cards.length}) · Elige un destino`;
+      publishVisorState();
+    }
+
+    function setupHands() {
+      for (let i = 0; i < 2; i++) {
+        const controller = renderer.xr.getController(i);
+        controller.addEventListener('select', () => handleRaySelect(controller));
+        scene.add(controller);
+
+        const rayGeo = new THREE.BufferGeometry().setFromPoints([
+          new THREE.Vector3(0, 0, 0),
+          new THREE.Vector3(0, 0, -1.6)
+        ]);
+        const rayLine = new THREE.Line(
+          rayGeo,
+          new THREE.LineBasicMaterial({ color: 0x00f0ff, transparent: true, opacity: 0.3 })
+        );
+        controller.add(rayLine);
+
+        const hand = renderer.xr.getHand(i);
+        scene.add(hand);
+
+        const tipCursor = new THREE.Mesh(
+          new THREE.SphereGeometry(0.012, 16, 16),
+          new THREE.MeshBasicMaterial({ color: 0x00ff9d })
+        );
+        tipCursor.visible = false;
+        scene.add(tipCursor);
+
+        fingerTips.push({ hand, tipCursor });
+      }
+    }
+
+    function handleRaySelect(controller) {
+      const now = performance.now();
+      if (now - lastInteractionTime < 600) return;
+
+      const tempMatrix = new THREE.Matrix4().identity().extractRotation(controller.matrixWorld);
+      const raycaster = new THREE.Raycaster();
+      raycaster.ray.origin.setFromMatrixPosition(controller.matrixWorld);
+      raycaster.ray.direction.set(0, 0, -1).applyMatrix4(tempMatrix);
+
+      processRayHits(raycaster, now);
+    }
+
+    function processRayHits(raycaster, now) {
+      if (mode === 'WELCOME') {
+        if (welcomePassportGroup.visible) {
+          const startHits = raycaster.intersectObject(welcomeStartBtnMesh);
+          if (startHits.length > 0) {
+            lastInteractionTime = now;
+            startMainHubFromWelcome();
+          }
+        }
+        return;
+      }
+
+      if (mode === 'HUB') {
+        if (reset3dBtn.visible) {
+          const resetHits = raycaster.intersectObject(reset3dBtn);
+          if (resetHits.length > 0) {
+            lastInteractionTime = now;
+            resetPassport();
+            return;
+          }
+        }
+
+        const targets = cards.map(c => c.userData.hitTarget);
+        const hits = raycaster.intersectObjects(targets);
+        if (hits.length > 0) {
+          lastInteractionTime = now;
+          enterDestination(hits[0].object.parent);
+        }
+      } else if (mode === 'DETAIL') {
+        const hits = raycaster.intersectObjects(detailButtons);
+        if (hits.length > 0) {
+          lastInteractionTime = now;
+          handleDetailButton(hits[0].object.userData.action);
+        }
+      }
+    }
+
+    function checkDirectFingerTouch() {
+      const now = performance.now();
+      for (const item of fingerTips) {
+        const indexJoint = item.hand.joints && item.hand.joints['index-finger-tip'];
+        if (indexJoint && indexJoint.visible) {
+          item.tipCursor.visible = true;
+          item.tipCursor.position.copy(indexJoint.position);
+
+          if (now - lastInteractionTime < 750) continue;
+
+          if (mode === 'WELCOME' && welcomePassportGroup.visible) {
+            const btnWorldPos = new THREE.Vector3();
+            welcomeStartBtnMesh.getWorldPosition(btnWorldPos);
+            if (indexJoint.position.distanceTo(btnWorldPos) < 0.16) {
+              lastInteractionTime = now;
+              startMainHubFromWelcome();
+              return;
+            }
+          } else if (mode === 'HUB') {
+            if (reset3dBtn.visible) {
+              const resetPos = new THREE.Vector3();
+              reset3dBtn.getWorldPosition(resetPos);
+              if (indexJoint.position.distanceTo(resetPos) < 0.16) {
+                lastInteractionTime = now;
+                resetPassport();
+                return;
+              }
+            }
+
+            for (const card of cards) {
+              const cardWorldPos = new THREE.Vector3();
+              card.getWorldPosition(cardWorldPos);
+              if (indexJoint.position.distanceTo(cardWorldPos) < 0.18) {
+                lastInteractionTime = now;
+                enterDestination(card);
+                return;
+              }
+            }
+          } else if (mode === 'DETAIL') {
+            for (const btn of detailButtons) {
+              if (!btn.visible) continue;
+              const btnWorldPos = new THREE.Vector3();
+              btn.getWorldPosition(btnWorldPos);
+              if (indexJoint.position.distanceTo(btnWorldPos) < 0.14) {
+                lastInteractionTime = now;
+                handleDetailButton(btn.userData.action);
+                return;
+              }
+            }
+          }
+        } else {
+          item.tipCursor.visible = false;
+        }
+      }
+    }
+
+    function setupDesktopPreviewControls() {
+      window.addEventListener('pointermove', (e) => {
+        if (!isDesktopPreview) return;
+        mouseNorm.x = (e.clientX / window.innerWidth) * 2 - 1;
+        mouseNorm.y = -(e.clientY / window.innerHeight) * 2 + 1;
+      });
+
+      window.addEventListener('pointerdown', (e) => {
+        if (!isDesktopPreview) return;
+        const pointer = new THREE.Vector2(
+          (e.clientX / window.innerWidth) * 2 - 1,
+          -(e.clientY / window.innerHeight) * 2 + 1
+        );
+        const raycaster = new THREE.Raycaster();
+        raycaster.setFromCamera(pointer, camera);
+        processRayHits(raycaster, performance.now());
+      });
+    }
+
+    function startDesktopPreview() {
+      isDesktopPreview = true;
+      previewGrid.visible = true;
+      holoRoot.position.set(0, 0, 0);
+      holoRoot.rotation.set(0, 0, 0);
+      pausarTodosLosVideos();
+
+      document.getElementById('landing').classList.add('hidden-layer');
+      document.getElementById('xr-overlay').style.display = 'flex';
+      document.getElementById('recenter-btn').style.display = 'none';
+      document.getElementById('exit-preview-btn').style.display = 'inline-block';
+      document.getElementById('status-pill').textContent =
+        'Visor 02 · Elige un destino o espera al operador';
+
+      renderer.setAnimationLoop(animateScene);
+      publishVisorState();
+    }
+
+    function activarEscena360(card) {
+      const videoEl = card.userData.video;
+
+      if (card.userData.hasVideo && xrSession) {
+        const okNativo = activarCapaNativa360EnXR(videoEl);
+        if (okNativo) {
+          blackoutSphere360.visible = false;
+          sphere360Mesh.visible = false;
+          return;
+        }
+      }
+
+      restaurarCapaProyeccionBase();
+      if (card.userData.hasVideo) {
+        if (!card.userData.videoTexture) {
+          card.userData.videoTexture = configureVideoTexture(videoEl);
+        }
+        sphere360Mat.map = card.userData.videoTexture;
+        sphere360Mat.color.setHex(0xffffff);
+      } else {
+        sphere360Mat.map = null;
+        sphere360Mat.color.setHex(0x140a29);
+      }
+      sphere360Mat.needsUpdate = true;
+
+      blackoutSphere360.visible = true;
+      sphere360Mesh.visible = true;
+    }
+
+    function enterDestination(card) {
+      mode = 'DETAIL';
+      selectedCard = card;
+      welcomePassportGroup.visible = false;
+      welcomePhotoMesh.visible = false;
+      completionBanner.visible = false;
+      reset3dBtn.visible = false;
+      playSciFiTone('open');
+
+      const es360 = Boolean(card.userData.destino.es360);
+
+      cards.forEach(c => {
+        if (c !== card) {
+          c.userData.targetScale = 0.001;
+          c.userData.video.muted = true;
+          if (c.userData.hasVideo) c.userData.video.pause();
+        }
+      });
+
+      if (es360) {
+        targetDimOpacity = 0;
+        dimDomeMesh.visible = false;
+        card.userData.targetScale = 0.001;
+
+        if (card.userData.hasVideo) {
+          card.userData.video.currentTime = 0;
+          card.userData.video.muted = false;
+          card.userData.video.play().then(() => {
+            activarEscena360(card);
+            publishVisorState();
+          }).catch(() => {
+            card.userData.video.muted = true;
+            card.userData.video.play().then(() => {
+              card.userData.video.muted = false;
+              activarEscena360(card);
+              publishVisorState();
+            }).catch(() => {});
+          });
+        } else {
+          activarEscena360(card);
+        }
+      } else {
+        restaurarCapaProyeccionBase();
+        blackoutSphere360.visible = false;
+        sphere360Mesh.visible = false;
+        targetDimOpacity = 0.78;
+        dimDomeMesh.visible = true;
+
+        setCardDecorationsVisible(card, false);
+        card.userData.targetPos.set(0, 1.40, -1.16);
+        card.userData.targetScale = 2.65;
+
+        if (card.userData.hasVideo) {
+          card.userData.video.currentTime = 0;
+          card.userData.video.muted = false;
+          card.userData.video.play().then(() => {
+            publishVisorState();
+          }).catch(() => {
+            card.userData.video.muted = true;
+            card.userData.video.play().then(() => {
+              card.userData.video.muted = false;
+              publishVisorState();
+            }).catch(() => {});
+          });
+        }
+      }
+
+      detailButtons.forEach(btn => { btn.visible = true; });
+      document.getElementById('status-pill').textContent = es360
+        ? `360° · ${card.userData.destino.nombre} · Reproduciendo`
+        : `${card.userData.destino.nombre} · Reproduciendo`;
+
+      publishVisorState();
+    }
+
+    function returnToHub() {
+      mode = 'HUB';
+      restaurarCapaProyeccionBase();
+      welcomePassportGroup.visible = false;
+      welcomePhotoMesh.visible = false;
+      targetDimOpacity = 0;
+      blackoutSphere360.visible = false;
+      sphere360Mesh.visible = false;
+      pausarTodosLosVideos();
+      playSciFiTone('close');
+
+      cards.forEach(c => {
+        setCardDecorationsVisible(c, true);
+        c.userData.targetPos.copy(c.userData.hubPos);
+        c.userData.targetScale = 1.0;
+      });
+
+      detailButtons.forEach(btn => { btn.visible = false; });
+      selectedCard = null;
+
+      const visitedCount = cards.filter(c => c.userData.visited).length;
+      if (visitedCount === cards.length) {
+        completionBanner.visible = true;
+        reset3dBtn.visible = true;
+        document.getElementById('status-pill').textContent =
+          `¡Pasaporte completado (${visitedCount}/${cards.length})!`;
+      } else {
+        completionBanner.visible = false;
+        reset3dBtn.visible = false;
+        document.getElementById('status-pill').textContent =
+          `Sellados: ${visitedCount}/${cards.length} · Elige un destino`;
+      }
+
+      publishVisorState();
+    }
+
+    function handleDetailButton(action) {
+      if (action === 'BACK') {
+        returnToHub();
+      } else if (action === 'CHECKIN' && selectedCard) {
+        playSciFiTone('success');
+        if (!selectedCard.userData.visited) {
+          selectedCard.userData.visited = true;
+          selectedCard.userData.hudMesh.material.map.dispose();
+          selectedCard.userData.hudMesh.material.map =
+            buildHudTexture(selectedCard.userData.destino, true);
+          selectedCard.userData.hudMesh.material.needsUpdate = true;
+        }
+        returnToHub();
+      }
+    }
+
+    function alignHologramsToUser() {
+      const xrCam = renderer.xr.getCamera();
+      const camPos = new THREE.Vector3();
+      const camDir = new THREE.Vector3();
+      xrCam.getWorldPosition(camPos);
+      xrCam.getWorldDirection(camDir);
+
+      const yaw = Math.atan2(-camDir.x, -camDir.z);
+      holoRoot.position.set(camPos.x, 0, camPos.z);
+      holoRoot.rotation.y = yaw;
+      dimDomeMesh.position.set(camPos.x, camPos.y || 1.38, camPos.z);
+      blackoutSphere360.position.set(camPos.x, camPos.y || 1.38, camPos.z);
+      sphere360Mesh.position.set(camPos.x, camPos.y || 1.38, camPos.z);
+    }
+
+    function playSciFiTone(type) {
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        const now = audioCtx.currentTime;
+        if (type === 'open') {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(320, now);
+          osc.frequency.exponentialRampToValueAtTime(880, now + 0.25);
+          gain.gain.setValueAtTime(0.12, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+          osc.start(now);
+          osc.stop(now + 0.28);
+        } else if (type === 'close' || type === 'click') {
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(640, now);
+          osc.frequency.exponentialRampToValueAtTime(280, now + 0.18);
+          gain.gain.setValueAtTime(0.1, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
+          osc.start(now);
+          osc.stop(now + 0.2);
+        } else if (type === 'success') {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(523.25, now);
+          osc.frequency.setValueAtTime(659.25, now + 0.1);
+          osc.frequency.setValueAtTime(1046.5, now + 0.2);
+          gain.gain.setValueAtTime(0.14, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.42);
+          osc.start(now);
+          osc.stop(now + 0.42);
+        }
+      } catch (e) {}
+    }
+
+    async function startXR() {
+      if (!navigator.xr) {
+        alert('No se detectó un visor WebXR. Usa "Vista Previa en Pantalla" en tu PC o ábrelo en el navegador de Meta Quest 3.');
+        return;
+      }
+
+      const overlay = document.getElementById('xr-overlay');
+      const session = await navigator.xr.requestSession('immersive-ar', {
+        optionalFeatures: ['hand-tracking', 'local-floor', 'dom-overlay', 'layers'],
+        domOverlay: { root: overlay }
+      });
+
+      xrSession = session;
+      renderer.xr.setReferenceSpaceType('local-floor');
+      await renderer.xr.setSession(session);
+
+      baseProjectionLayer = session.renderState.baseLayer || (session.renderState.layers && session.renderState.layers[0]) || null;
+      if (typeof XRMediaBinding !== 'undefined') {
+        try {
+          mediaBinding = new XRMediaBinding(session);
+          localRefSpace = await session.requestReferenceSpace('local');
+        } catch (e) {
+          mediaBinding = null;
+        }
+      }
+
+      pausarTodosLosVideos();
+
+      document.getElementById('landing').classList.add('hidden-layer');
+      overlay.style.display = 'flex';
+      document.getElementById('recenter-btn').style.display = 'inline-block';
+      document.getElementById('exit-preview-btn').style.display = 'none';
+
+      setTimeout(alignHologramsToUser, 300);
+
+      session.addEventListener('end', () => {
+        xrSession = null;
+        mediaBinding = null;
+        localRefSpace = null;
+        baseProjectionLayer = null;
+        usingNativeEquirect = false;
+        activeNativeEquirectLayer = null;
+
+        pausarTodosLosVideos();
+        document.getElementById('landing').classList.remove('hidden-layer');
+        overlay.style.display = 'none';
+        publishVisorState();
+      });
+
+      renderer.setAnimationLoop(animateScene);
+      publishVisorState();
+    }
+
+    function animateScene(time) {
+      const t = time * 0.001;
+
+      if (isDesktopPreview) {
+        camera.position.x = THREE.MathUtils.lerp(camera.position.x, mouseNorm.x * 0.25, 0.08);
+        camera.position.y = THREE.MathUtils.lerp(camera.position.y, 1.38 + mouseNorm.y * 0.12, 0.08);
+        camera.lookAt(0, 1.35, -1.15);
+      } else {
+        checkDirectFingerTouch();
+        const xrCam = renderer.xr.getCamera();
+        const camPos = new THREE.Vector3();
+        xrCam.getWorldPosition(camPos);
+        dimDomeMesh.position.copy(camPos);
+        blackoutSphere360.position.copy(camPos);
+        sphere360Mesh.position.copy(camPos);
+      }
+
+      dimDomeMesh.material.opacity = THREE.MathUtils.lerp(
+        dimDomeMesh.material.opacity,
+        targetDimOpacity,
+        0.12
+      );
+      if (dimDomeMesh.material.opacity < 0.005 && targetDimOpacity === 0) {
+        dimDomeMesh.visible = false;
+      }
+
+      cards.forEach((c, idx) => {
+        const floatOffset = mode === 'HUB' ? Math.sin(t * 2 + idx) * 0.016 : 0;
+        const desiredPos = c.userData.targetPos.clone();
+        desiredPos.y += floatOffset;
+
+        c.position.lerp(desiredPos, 0.12);
+
+        const s = THREE.MathUtils.lerp(c.scale.x, c.userData.targetScale, 0.14);
+        c.scale.set(s, s, s);
+        c.visible = s > 0.02;
+
+        c.userData.orbitalRing.rotation.z = t * (idx % 2 === 0 ? 0.45 : -0.45);
+
+        if (mode === 'DETAIL' && c === selectedCard) {
+          c.quaternion.slerp(new THREE.Quaternion(), 0.14);
+        } else {
+          c.quaternion.slerp(c.userData.hubQuat, 0.14);
+        }
+      });
+
+      renderer.render(scene, camera);
+    }
+  </script>
+</body>
+</html>
