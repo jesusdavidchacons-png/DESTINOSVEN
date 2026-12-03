@@ -624,8 +624,8 @@
         sphere360Mat
       );
       sphere360Mesh.position.set(0, 1.38, 0);
-      sphere360Mesh.scale.x = -1;
-      sphere360Mesh.rotation.y = Math.PI * 0.5;
+      sphere360Mesh.scale.set(-1, 1, 1);
+      sphere360Mesh.rotation.y = -Math.PI * 0.5;
       sphere360Mesh.renderOrder = 3;
       sphere360Mesh.visible = false;
       scene.add(sphere360Mesh);
@@ -1090,7 +1090,7 @@
 
     function activarCapaNativa360EnXR(videoEl) {
       if (!xrSession || !mediaBinding || !localRefSpace || !baseProjectionLayer) return false;
-      if (videoEl.readyState < 1) return false;
+      if (videoEl.readyState < 2 || videoEl.videoWidth === 0) return false;
 
       try {
         const layer = mediaBinding.createEquirectLayer(videoEl, {
