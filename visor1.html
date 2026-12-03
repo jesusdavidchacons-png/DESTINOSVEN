@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Destinos Ven — Portal Holográfico WebXR</title>
+  <title>Destinos Ven — Visor 01</title>
   <script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
   <style>
     * { box-sizing: border-box; user-select: none; }
@@ -98,7 +98,7 @@
 
     .upload-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
       gap: 12px;
       max-width: 1180px;
       width: 100%;
@@ -117,6 +117,11 @@
       gap: 7px;
       backdrop-filter: blur(10px);
       transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .upload-card.is-embajador-card {
+      border-color: rgba(251, 191, 36, 0.45);
+      background: linear-gradient(160deg, rgba(34, 23, 8, 0.92), rgba(7, 19, 32, 0.92));
     }
 
     .upload-card.is-360-card {
@@ -144,6 +149,12 @@
       background: rgba(0, 240, 255, 0.12);
       color: #7dd3fc;
       border: 1px solid rgba(0, 240, 255, 0.25);
+    }
+
+    .mode-pill.pill-embajador {
+      background: rgba(245, 158, 11, 0.2);
+      color: #fde68a;
+      border-color: rgba(251, 191, 36, 0.45);
     }
 
     .mode-pill.pill-360 {
@@ -336,7 +347,6 @@
 </head>
 <body>
 
-  <!-- PANTALLA DE INICIO -->
   <div id="landing">
     <div id="visor-badge" class="badge">Portal Espacial · Meta Quest 3 · Visor 01</div>
     <h1>DESTINOS VEN</h1>
@@ -344,7 +354,7 @@
       Los videos 360° usan capa nativa WebXR de hardware (sin saltos) y los videos 2D reproducen en pantalla cine con entorno oscurecido al 78%.
     </p>
 
-    <div class="section-tag">Videos 2D · Cine Envolvente (Fondo 78% Oscurecido)</div>
+    <div class="section-tag">Destinos 2D &amp; Embajador Cultural · Cine Envolvente (Fondo 78% Oscurecido)</div>
     <div class="upload-grid">
       <div class="upload-card" id="card-box-tachira">
         <div class="state-name" style="color: #00ff9d;">TÁCHIRA</div>
@@ -387,6 +397,20 @@
         </label>
         <div class="file-status" id="status-lara">Listo para cargar</div>
       </div>
+
+      <div class="upload-card is-embajador-card" id="card-box-teatroteresacarreno">
+        <div class="state-name" style="color: #fbbf24;">TEATRO TERESA CARREÑO</div>
+        <span class="mode-pill pill-embajador">EMBAJADOR</span>
+        <div class="preview-box">
+          <video id="video-teatroteresacarreno" muted loop playsinline preload="metadata"></video>
+          <div class="preview-placeholder" id="ph-teatroteresacarreno">SIN SEÑAL EMBAJADOR</div>
+        </div>
+        <label class="btn-upload-label" for="input-teatroteresacarreno">
+          Cargar Teresa Carreño
+          <input type="file" id="input-teatroteresacarreno" class="native-file-input" />
+        </label>
+        <div class="file-status" id="status-teatroteresacarreno">Listo para cargar</div>
+      </div>
     </div>
 
     <div class="section-tag">Experiencias 360° · Capa Nativa Hardware Quest 3</div>
@@ -405,60 +429,18 @@
         <div class="file-status" id="status-saltoangel360">Listo para cargar</div>
       </div>
 
-      <div class="upload-card is-360-card" id="card-box-barquisimeto360">
-        <div class="state-name" style="color: #f472b6;">MONUMENTOS BARQUISIMETO 360°</div>
-        <span class="mode-pill pill-360">360° CULTURAL</span>
+      <div class="upload-card is-360-card" id="card-box-recorrevenezuela360">
+        <div class="state-name" style="color: #e879f9;">RECORRE VENEZUELA 360°</div>
+        <span class="mode-pill pill-360">360° NACIONAL</span>
         <div class="preview-box">
-          <video id="video-barquisimeto360" muted loop playsinline preload="metadata"></video>
-          <div class="preview-placeholder" id="ph-barquisimeto360">SIN SEÑAL 360°</div>
+          <video id="video-recorrevenezuela360" muted loop playsinline preload="metadata"></video>
+          <div class="preview-placeholder" id="ph-recorrevenezuela360">SIN SEÑAL 360°</div>
         </div>
-        <label class="btn-upload-label" for="input-barquisimeto360">
-          Cargar Barquisimeto 360°
-          <input type="file" id="input-barquisimeto360" class="native-file-input" />
+        <label class="btn-upload-label" for="input-recorrevenezuela360">
+          Cargar Recorre Venezuela 360°
+          <input type="file" id="input-recorrevenezuela360" class="native-file-input" />
         </label>
-        <div class="file-status" id="status-barquisimeto360">Listo para cargar</div>
-      </div>
-
-      <div class="upload-card is-360-card" id="card-box-morros360">
-        <div class="state-name" style="color: #fbbf24;">SAN JUAN DE LOS MORROS 360°</div>
-        <span class="mode-pill pill-360">360° GEOLÓGICO</span>
-        <div class="preview-box">
-          <video id="video-morros360" muted loop playsinline preload="metadata"></video>
-          <div class="preview-placeholder" id="ph-morros360">SIN SEÑAL 360°</div>
-        </div>
-        <label class="btn-upload-label" for="input-morros360">
-          Cargar San Juan 360°
-          <input type="file" id="input-morros360" class="native-file-input" />
-        </label>
-        <div class="file-status" id="status-morros360">Listo para cargar</div>
-      </div>
-
-      <div class="upload-card is-360-card" id="card-box-coloniatovar">
-        <div class="state-name" style="color: #e879f9;">COLONIA TOVAR 360°</div>
-        <span class="mode-pill pill-360">VUELO 360°</span>
-        <div class="preview-box">
-          <video id="video-coloniatovar" muted loop playsinline preload="metadata"></video>
-          <div class="preview-placeholder" id="ph-coloniatovar">SIN SEÑAL 360°</div>
-        </div>
-        <label class="btn-upload-label" for="input-coloniatovar">
-          Cargar Colonia Tovar 360°
-          <input type="file" id="input-coloniatovar" class="native-file-input" />
-        </label>
-        <div class="file-status" id="status-coloniatovar">Listo para cargar</div>
-      </div>
-
-      <div class="upload-card is-360-card" id="card-box-chichiriviche360">
-        <div class="state-name" style="color: #2dd4bf;">BUCEO 360° CHICHIRIVICHE</div>
-        <span class="mode-pill pill-360">BUCEO 360°</span>
-        <div class="preview-box">
-          <video id="video-chichiriviche360" muted loop playsinline preload="metadata"></video>
-          <div class="preview-placeholder" id="ph-chichiriviche360">SIN SEÑAL 360°</div>
-        </div>
-        <label class="btn-upload-label" for="input-chichiriviche360">
-          Cargar Buceo Chichiriviche 360°
-          <input type="file" id="input-chichiriviche360" class="native-file-input" />
-        </label>
-        <div class="file-status" id="status-chichiriviche360">Listo para cargar</div>
+        <div class="file-status" id="status-recorrevenezuela360">Listo para cargar</div>
       </div>
     </div>
 
@@ -466,10 +448,9 @@
       <button id="enter-xr" class="btn-primary">Iniciar Hologramas (Quest 3)</button>
       <button id="preview-3d" class="btn-secondary">Vista Previa en Pantalla</button>
     </div>
-    <div id="peer-status-text" class="peer-badge">Canal operador: conectando...</div>
+    <div id="peer-status-text" class="peer-badge">Canal operador 01: conectando...</div>
   </div>
 
-  <!-- BARRA FLOTANTE INFERIOR -->
   <div id="xr-overlay">
     <span id="status-pill">Toca un destino o espera al operador</span>
     <button id="reset-hud-btn" class="btn-reset">Reiniciar Pasaporte</button>
@@ -480,14 +461,10 @@
   <script type="module">
     import * as THREE from 'three';
 
-    const params = new URLSearchParams(window.location.search);
-    const visorNum = (params.get('visor') === '2') ? '2' : '1';
-    const VISOR_CHANNEL_ID = `barbarie-destinos-ven-quest3-0${visorNum}`;
+    const VISOR_NUM = '1';
+    const VISOR_CHANNEL_ID = 'barbarie-destinos-ven-quest3-01';
     const MQTT_TOPIC_CMD = `destinosven/v2/${VISOR_CHANNEL_ID}/cmd`;
     const MQTT_TOPIC_STATE = `destinosven/v2/${VISOR_CHANNEL_ID}/state`;
-
-    document.title = `Destinos Ven — Visor 0${visorNum}`;
-    document.getElementById('visor-badge').textContent = `Portal Espacial · Meta Quest 3 · Visor 0${visorNum}`;
 
     const DESTINOS = [
       {
@@ -498,7 +475,8 @@
         color: '#00ff9d',
         hex: 0x00ff9d,
         es360: false,
-        pos: new THREE.Vector3(-0.68, 1.56, -1.28)
+        esEmbajador: false,
+        pos: new THREE.Vector3(-0.90, 1.56, -1.28)
       },
       {
         id: 'aragua',
@@ -508,7 +486,8 @@
         color: '#00f0ff',
         hex: 0x00f0ff,
         es360: false,
-        pos: new THREE.Vector3(0.0, 1.56, -1.32)
+        esEmbajador: false,
+        pos: new THREE.Vector3(-0.30, 1.56, -1.32)
       },
       {
         id: 'lara',
@@ -518,7 +497,19 @@
         color: '#ffbe0b',
         hex: 0xffbe0b,
         es360: false,
-        pos: new THREE.Vector3(0.68, 1.56, -1.28)
+        esEmbajador: false,
+        pos: new THREE.Vector3(0.30, 1.56, -1.32)
+      },
+      {
+        id: 'teatroteresacarreno',
+        nombre: 'TEATRO TERESA CARREÑO',
+        subtitulo: 'EMBAJADOR CULTURAL · CARACAS',
+        coords: "10°29'N  66°54'W",
+        color: '#fbbf24',
+        hex: 0xf59e0b,
+        es360: false,
+        esEmbajador: true,
+        pos: new THREE.Vector3(0.90, 1.56, -1.28)
       },
       {
         id: 'saltoangel360',
@@ -528,47 +519,19 @@
         color: '#38bdf8',
         hex: 0x38bdf8,
         es360: true,
-        pos: new THREE.Vector3(-0.96, 1.06, -1.24)
+        esEmbajador: false,
+        pos: new THREE.Vector3(-0.42, 1.06, -1.28)
       },
       {
-        id: 'barquisimeto360',
-        nombre: 'MONUMENTOS BARQUISIMETO 360°',
-        subtitulo: '360° CULTURAL · LARA · ARQUITECTURA',
-        coords: "10°04'N  69°20'W",
-        color: '#f472b6',
-        hex: 0xf472b6,
-        es360: true,
-        pos: new THREE.Vector3(-0.48, 1.06, -1.28)
-      },
-      {
-        id: 'morros360',
-        nombre: 'SAN JUAN DE LOS MORROS 360°',
-        subtitulo: '360° GEOLÓGICO · GUÁRICO · FORMACIONES',
-        coords: "09°54'N  67°21'W",
-        color: '#fbbf24',
-        hex: 0xfbbf24,
-        es360: true,
-        pos: new THREE.Vector3(0.0, 1.06, -1.30)
-      },
-      {
-        id: 'coloniatovar',
-        nombre: 'COLONIA TOVAR 360°',
-        subtitulo: 'VUELO 360° · MONTAÑA · ARQUITECTURA',
-        coords: "10°24'N  67°17'W",
+        id: 'recorrevenezuela360',
+        nombre: 'RECORRE VENEZUELA 360°',
+        subtitulo: '360° NACIONAL · RUTA VENEZUELA',
+        coords: "08°00'N  66°00'W",
         color: '#e879f9',
         hex: 0xe879f9,
         es360: true,
-        pos: new THREE.Vector3(0.48, 1.06, -1.28)
-      },
-      {
-        id: 'chichiriviche360',
-        nombre: 'BUCEO 360° CHICHIRIVICHE',
-        subtitulo: 'BUCEO 360° · INMERSIÓN · ARRECIFE',
-        coords: "10°56'N  68°16'W",
-        color: '#2dd4bf',
-        hex: 0x2dd4bf,
-        es360: true,
-        pos: new THREE.Vector3(0.96, 1.06, -1.24)
+        esEmbajador: false,
+        pos: new THREE.Vector3(0.42, 1.06, -1.28)
       }
     ];
 
@@ -578,7 +541,7 @@
     let welcomePassportMesh = null;
     let welcomePhotoMesh = null;
     let welcomeStartBtnMesh = null;
-    let mode = 'HUB'; // 'HUB' | 'DETAIL' | 'WELCOME'
+    let mode = 'HUB';
     let isDesktopPreview = false;
     let selectedCard = null;
     let lastInteractionTime = 0;
@@ -733,7 +696,6 @@
       welcomePassportMesh.position.set(0, 1.44, -1.16);
       welcomePassportMesh.renderOrder = 25;
 
-      // Plano 3D dedicado para la foto del visitante (funciona incluso si la imagen externa no expone CORS al canvas)
       welcomePhotoMesh = new THREE.Mesh(
         new THREE.PlaneGeometry(0.295, 0.393),
         new THREE.MeshBasicMaterial({
@@ -777,7 +739,6 @@
           },
           undefined,
           () => {
-            // Reintenta sin crossOrigin si el servidor no envía cabecera CORS
             const fallbackLoader = new THREE.TextureLoader();
             fallbackLoader.load(
               url,
@@ -981,7 +942,7 @@
 
       return {
         type: 'STATE_SYNC',
-        visorNum,
+        visorNum: VISOR_NUM,
         visorId: VISOR_CHANNEL_ID,
         inXR: Boolean(xrSession),
         native360: usingNativeEquirect,
@@ -1005,11 +966,11 @@
     function initOperatorMqttBridge() {
       const statusBadge = document.getElementById('peer-status-text');
       if (typeof mqtt === 'undefined') {
-        statusBadge.textContent = `Visor 0${visorNum} · Sin librería MQTT`;
+        statusBadge.textContent = 'Visor 01 · Sin librería MQTT';
         return;
       }
 
-      const clientId = `dv_visor_${visorNum}_${Math.random().toString(16).slice(2, 8)}`;
+      const clientId = `dv_visor1_${Math.random().toString(16).slice(2, 8)}`;
       mqttClient = mqtt.connect('wss://broker.emqx.io:8084/mqtt', {
         clientId,
         clean: true,
@@ -1018,14 +979,14 @@
       });
 
       mqttClient.on('connect', () => {
-        statusBadge.textContent = `Visor 0${visorNum} conectado · Canal: ${VISOR_CHANNEL_ID}`;
+        statusBadge.textContent = `Visor 01 conectado · Canal: ${VISOR_CHANNEL_ID}`;
         statusBadge.classList.add('ok');
         mqttClient.subscribe(MQTT_TOPIC_CMD);
         publishVisorState();
       });
 
       mqttClient.on('reconnect', () => {
-        statusBadge.textContent = `Visor 0${visorNum} reconectando...`;
+        statusBadge.textContent = 'Visor 01 reconectando...';
         statusBadge.classList.remove('ok');
       });
 
@@ -1232,7 +1193,7 @@
       canvas.height = 360;
       const ctx = canvas.getContext('2d');
 
-      ctx.fillStyle = destino.es360 ? '#110824' : '#051320';
+      ctx.fillStyle = destino.es360 ? '#110824' : (destino.esEmbajador ? '#1f1405' : '#051320');
       ctx.fillRect(0, 0, canvas.width, canvas.height);
 
       ctx.strokeStyle = destino.es360 ? 'rgba(232, 121, 249, 0.16)' : 'rgba(0, 240, 255, 0.12)';
@@ -1253,7 +1214,7 @@
       ctx.fillStyle = destino.color;
       ctx.font = 'bold 17px monospace';
       ctx.textAlign = 'center';
-      ctx.fillText(destino.es360 ? '360° EN ESPERA' : `PORTAL ${destino.nombre}`, 320, 224);
+      ctx.fillText(destino.es360 ? '360° EN ESPERA' : (destino.esEmbajador ? 'EMBAJADOR EN ESPERA' : `PORTAL ${destino.nombre}`), 320, 224);
 
       ctx.fillStyle = '#9db7c9';
       ctx.font = '13px monospace';
@@ -1295,7 +1256,8 @@
       ctx.fillRect(38, 36, canvas.width - 76, 44);
       ctx.fillStyle = destino.color;
       ctx.font = 'bold 19px monospace';
-      ctx.fillText(destino.es360 ? `360° // ${destino.coords}` : `2D // ${destino.coords}`, 56, 64);
+      const prefixTag = destino.es360 ? '360°' : (destino.esEmbajador ? 'EMBAJADOR 2D' : '2D');
+      ctx.fillText(`${prefixTag} // ${destino.coords}`, 56, 64);
 
       ctx.textAlign = 'right';
       ctx.fillText(visited ? '✓ SELLADO' : '● ENTRAR', canvas.width - 56, 64);
@@ -1351,8 +1313,8 @@
     function createHologramPortal(destino, index, videoEl) {
       const group = new THREE.Group();
 
-      const w = destino.es360 ? 0.44 : 0.62;
-      const h = destino.es360 ? 0.2475 : 0.34875;
+      const w = destino.es360 ? 0.50 : 0.56;
+      const h = destino.es360 ? 0.28125 : 0.315;
 
       const placeholderTex = buildPlaceholderTexture(destino);
 
@@ -1388,8 +1350,8 @@
       hudMesh.position.z = 0.014;
       hudMesh.renderOrder = 11;
 
-      const ringInner = destino.es360 ? 0.245 : 0.345;
-      const ringOuter = destino.es360 ? 0.255 : 0.358;
+      const ringInner = destino.es360 ? 0.275 : 0.315;
+      const ringOuter = destino.es360 ? 0.288 : 0.328;
       const orbitalRing = new THREE.Mesh(
         new THREE.RingGeometry(ringInner, ringOuter, 64, 1, 0, Math.PI * 1.35),
         new THREE.MeshBasicMaterial({
@@ -1402,7 +1364,7 @@
       orbitalRing.position.z = -0.025;
 
       const beamMesh = new THREE.Mesh(
-        new THREE.PlaneGeometry(destino.es360 ? 0.28 : 0.42, 0.006),
+        new THREE.PlaneGeometry(destino.es360 ? 0.32 : 0.38, 0.006),
         new THREE.MeshBasicMaterial({ color: destino.hex, transparent: true, opacity: 0.7 })
       );
       beamMesh.position.y = -(h * 0.5 + 0.022);
@@ -1727,7 +1689,7 @@
       document.getElementById('recenter-btn').style.display = 'none';
       document.getElementById('exit-preview-btn').style.display = 'inline-block';
       document.getElementById('status-pill').textContent =
-        `Visor 0${visorNum} · Elige un destino o espera al operador`;
+        'Visor 01 · Elige un destino o espera al operador';
 
       renderer.setAnimationLoop(animateScene);
       publishVisorState();
