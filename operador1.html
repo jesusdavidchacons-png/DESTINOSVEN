@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Operador Remoto (2 Visores + Pasaporte) — Destinos Ven</title>
+  <title>Operador 01 (Visor 01 + Pasaporte) — Destinos Ven</title>
   <script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
   <style>
     * { box-sizing: border-box; }
@@ -41,17 +41,6 @@
       border-top: 1px solid rgba(255, 255, 255, 0.08);
     }
 
-    .visor-switch {
-      display: flex;
-      gap: 8px;
-    }
-
-    .visor-btn.active {
-      background: linear-gradient(135deg, #00f0ff 0%, #00ff9d 100%);
-      color: #021218;
-      border-color: transparent;
-    }
-
     .status {
       display: inline-flex;
       align-items: center;
@@ -67,7 +56,6 @@
       color: #00ff9d;
     }
 
-    /* MÓDULO PASAPORTE POR CÉDULA */
     .passport-box {
       background: linear-gradient(155deg, rgba(10, 34, 28, 0.92), rgba(7, 19, 32, 0.95));
       border: 1px solid rgba(0, 255, 157, 0.35);
@@ -138,11 +126,9 @@
       gap: 8px;
     }
 
-    /* VISTA DE REFERENCIA IDÉNTICA A LO QUE VE EL USUARIO EN EL VISOR */
     .ref-stage {
       position: relative;
-      background:
-        radial-gradient(circle at 50% 35%, rgba(0, 240, 255, 0.12), rgba(2, 7, 14, 0.96) 75%);
+      background: radial-gradient(circle at 50% 35%, rgba(0, 240, 255, 0.12), rgba(2, 7, 14, 0.96) 75%);
       border: 1px solid rgba(0, 240, 255, 0.25);
       border-radius: 16px;
       padding: 18px;
@@ -180,23 +166,23 @@
 
     .ref-grid-2d {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(4, 1fr);
       gap: 10px;
       margin-bottom: 14px;
     }
 
     .ref-grid-360 {
       display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      gap: 9px;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
       margin-bottom: 14px;
     }
 
     @media (max-width: 820px) {
-      .ref-grid-360 { grid-template-columns: repeat(2, 1fr); }
+      .ref-grid-2d { grid-template-columns: repeat(2, 1fr); }
     }
     @media (max-width: 560px) {
-      .ref-grid-2d { grid-template-columns: 1fr; }
+      .ref-grid-2d, .ref-grid-360 { grid-template-columns: 1fr; }
     }
 
     .ref-card {
@@ -221,6 +207,11 @@
     .ref-card.is-360 {
       border-color: rgba(192, 132, 252, 0.35);
       background: rgba(16, 11, 34, 0.92);
+    }
+
+    .ref-card.is-embajador {
+      border-color: rgba(251, 191, 36, 0.45);
+      background: rgba(28, 19, 6, 0.92);
     }
 
     .ref-card.is-playing {
@@ -310,24 +301,18 @@
 <body>
   <div class="wrap">
     <div class="box">
-      <h1>Operador Remoto · Destinos Ven</h1>
-      <p class="sub">Control instantáneo para dos visores Meta Quest 3 con recepción personalizada de Pasaporte por Cédula.</p>
+      <h1>Operador 01 · Destinos Ven (Visor 01 Dedicado)</h1>
+      <p class="sub">Control exclusivo para Visor 01 (Meta Quest 3) con recepción personalizada de Pasaporte por Cédula.</p>
 
       <div class="top-bar">
-        <div class="visor-switch">
-          <button type="button" id="btnVisor1" class="visor-btn active" onclick="switchVisor('1')">Visor 01</button>
-          <button type="button" id="btnVisor2" class="visor-btn" onclick="switchVisor('2')">Visor 02</button>
-        </div>
-
         <div id="status" class="status">Conectando canal MQTT...</div>
         <button type="button" onclick="requestSyncNow()">↻ Sincronizar Estado</button>
       </div>
     </div>
 
-    <!-- MÓDULO DE BIENVENIDA CON PASAPORTE POR CÉDULA -->
     <div class="passport-box">
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
-        <strong style="color:#00ff9d; font-size:0.92rem;">1. Recepción Personalizada · Buscar Pasaporte por Cédula</strong>
+        <strong style="color:#00ff9d; font-size:0.92rem;">1. Recepción Personalizada · Buscar Pasaporte por Cédula (Visor 01)</strong>
         <span style="font-size:0.74rem; color:#93b4c8;">Muestra su foto y pasaporte en los lentes y pulsa Iniciar al estar listos</span>
       </div>
 
@@ -354,17 +339,16 @@
       </div>
     </div>
 
-    <!-- VISTA DE REFERENCIA DEL VISOR ACTIVO -->
     <div class="box ref-stage">
       <div class="ref-header">
         <span id="targetLabel">Canal: barbarie-destinos-ven-quest3-01</span>
-        <span id="visorLiveState" class="ref-live-pill">Vista: HUB · Sellados: 0/8</span>
+        <span id="visorLiveState" class="ref-live-pill">Vista: HUB · Sellados: 0/6</span>
       </div>
 
-      <div class="ref-row-label">Referencia Fila Superior · Videos 2D (Fondo 78% Oscurecido)</div>
+      <div class="ref-row-label">Fila Superior · Destinos 2D &amp; Embajador Cultural</div>
       <div id="grid2d" class="ref-grid-2d"></div>
 
-      <div class="ref-row-label">Referencia Fila Inferior · Experiencias 360° (Capa Nativa Hardware)</div>
+      <div class="ref-row-label">Fila Inferior · Experiencias 360° (Capa Nativa Hardware)</div>
       <div id="grid360" class="ref-grid-360"></div>
 
       <div class="ref-hud-bar">
@@ -376,27 +360,26 @@
       </div>
     </div>
 
-    <div id="log">Iniciando conexión de operador...</div>
+    <div id="log">Iniciando conexión de operador 01...</div>
   </div>
 
   <script>
     const WORKER_URL = 'https://barbarieentertainment.jesusdavid-chacons.workers.dev';
+    const VISOR_NUM = '1';
+    const TARGET_CHANNEL_ID = 'barbarie-destinos-ven-quest3-01';
+    const CMD_TOPIC = `destinosven/v2/${TARGET_CHANNEL_ID}/cmd`;
+    const STATE_TOPIC = `destinosven/v2/${TARGET_CHANNEL_ID}/state`;
 
     const DESTINOS_REF = [
-      { id: 'tachira', nombre: 'TÁCHIRA', sub: 'CINE 2D · 78% OSCURO', color: '#00ff9d', es360: false },
-      { id: 'aragua', nombre: 'ARAGUA', sub: 'CINE 2D · 78% OSCURO', color: '#00f0ff', es360: false },
-      { id: 'lara', nombre: 'LARA', sub: 'CINE 2D · 78% OSCURO', color: '#ffbe0b', es360: false },
+      { id: 'tachira', nombre: 'TÁCHIRA', sub: 'CINE 2D · 78% OSCURO', color: '#00ff9d', es360: false, esEmbajador: false },
+      { id: 'aragua', nombre: 'ARAGUA', sub: 'CINE 2D · 78% OSCURO', color: '#00f0ff', es360: false, esEmbajador: false },
+      { id: 'lara', nombre: 'LARA', sub: 'CINE 2D · 78% OSCURO', color: '#ffbe0b', es360: false, esEmbajador: false },
+      { id: 'teatroteresacarreno', nombre: 'TEATRO TERESA CARREÑO', sub: 'EMBAJADOR CULTURAL · 2D', color: '#f59e0b', es360: false, esEmbajador: true },
 
-      { id: 'saltoangel360', nombre: 'SALTO ÁNGEL 360°', sub: '360° AÉREO', color: '#38bdf8', es360: true },
-      { id: 'barquisimeto360', nombre: 'MONUMENTOS BARQUISIMETO 360°', sub: '360° CULTURAL', color: '#f472b6', es360: true },
-      { id: 'morros360', nombre: 'SAN JUAN DE LOS MORROS 360°', sub: '360° GEOLÓGICO', color: '#fbbf24', es360: true },
-      { id: 'coloniatovar', nombre: 'COLONIA TOVAR 360°', sub: 'VUELO 360°', color: '#e879f9', es360: true },
-      { id: 'chichiriviche360', nombre: 'BUCEO 360° CHICHIRIVICHE', sub: 'BUCEO 360°', color: '#2dd4bf', es360: true }
+      { id: 'saltoangel360', nombre: 'SALTO ÁNGEL 360°', sub: '360° AÉREO', color: '#38bdf8', es360: true, esEmbajador: false },
+      { id: 'recorrevenezuela360', nombre: 'RECORRE VENEZUELA 360°', sub: '360° NACIONAL', color: '#e879f9', es360: true, esEmbajador: false }
     ];
 
-    const params = new URLSearchParams(window.location.search);
-    let currentVisor = (params.get('visor') === '2') ? '2' : '1';
-    let targetChannelId = `barbarie-destinos-ven-quest3-0${currentVisor}`;
     let loadedPassport = null;
 
     let visorSnapshot = {
@@ -412,19 +395,9 @@
 
     const statusEl = document.getElementById('status');
     const logEl = document.getElementById('log');
-    const targetLabelEl = document.getElementById('targetLabel');
     const visorLiveStateEl = document.getElementById('visorLiveState');
 
     let mqttClient = null;
-    let subscribedStateTopic = '';
-
-    function getCmdTopic() {
-      return `destinosven/v2/${targetChannelId}/cmd`;
-    }
-
-    function getStateTopic() {
-      return `destinosven/v2/${targetChannelId}/state`;
-    }
 
     function getTodayKey() {
       const d = new Date();
@@ -533,15 +506,16 @@
           : (isLoaded ? '✓ CARGADO' : 'SIN ARCHIVO');
 
         const estadoClass = isLoaded ? 'tag-loaded' : 'tag-unloaded';
+        const tipoBadge = d.es360 ? '360°' : (d.esEmbajador ? 'EMBAJADOR' : '2D');
 
         return `
           <button
             type="button"
-            class="ref-card ${d.es360 ? 'is-360' : ''} ${isActive ? 'is-playing' : ''}"
+            class="ref-card ${d.es360 ? 'is-360' : ''} ${d.esEmbajador ? 'is-embajador' : ''} ${isActive ? 'is-playing' : ''}"
             onclick="send({ action: 'OPEN_DESTINO', destinoId: '${d.id}' })"
           >
             <div class="ref-card-top">
-              <span style="color:${d.color}; font-weight:900;">${d.es360 ? '360°' : '2D'}</span>
+              <span style="color:${d.color}; font-weight:900;">${tipoBadge}</span>
               <span class="${estadoClass}">${estadoTexto}</span>
             </div>
             <div class="ref-card-title">${d.nombre}</div>
@@ -566,39 +540,7 @@
 
       const xrTxt = visorSnapshot.inXR ? ' · EN LENTES XR' : '';
       visorLiveStateEl.textContent =
-        `Visor 0${currentVisor}${xrTxt} · ${modoTxt} · Sellados: ${visorSnapshot.visitedIds.length}/${visorSnapshot.totalCount}`;
-    }
-
-    function subscribeToVisorChannel() {
-      if (!mqttClient || !mqttClient.connected) return;
-      if (subscribedStateTopic) {
-        mqttClient.unsubscribe(subscribedStateTopic);
-      }
-      subscribedStateTopic = getStateTopic();
-      mqttClient.subscribe(subscribedStateTopic);
-      requestSyncNow();
-    }
-
-    function switchVisor(num) {
-      currentVisor = num === '2' ? '2' : '1';
-      targetChannelId = `barbarie-destinos-ven-quest3-0${currentVisor}`;
-      targetLabelEl.textContent = `Canal: ${targetChannelId}`;
-
-      document.getElementById('btnVisor1').classList.toggle('active', currentVisor === '1');
-      document.getElementById('btnVisor2').classList.toggle('active', currentVisor === '2');
-
-      visorSnapshot = {
-        inXR: false,
-        native360: false,
-        mode: 'HUB',
-        activeDestinoId: null,
-        isPlaying: false,
-        loadedIds: [],
-        visitedIds: [],
-        totalCount: DESTINOS_REF.length
-      };
-      renderReferenceBoard();
-      subscribeToVisorChannel();
+        `Visor 0${VISOR_NUM}${xrTxt} · ${modoTxt} · Sellados: ${visorSnapshot.visitedIds.length}/${visorSnapshot.totalCount}`;
     }
 
     function initMqttOperator() {
@@ -608,7 +550,7 @@
         return;
       }
 
-      const clientId = `dv_op_${Math.random().toString(16).slice(2, 10)}`;
+      const clientId = `dv_op1_${Math.random().toString(16).slice(2, 10)}`;
       mqttClient = mqtt.connect('wss://broker.emqx.io:8084/mqtt', {
         clientId,
         clean: true,
@@ -617,10 +559,11 @@
       });
 
       mqttClient.on('connect', () => {
-        statusEl.textContent = `En línea · Controlando Visor 0${currentVisor}`;
+        statusEl.textContent = 'En línea · Controlando Visor 01';
         statusEl.className = 'status ok';
-        logEl.textContent = `Canal MQTT activo para ${targetChannelId}`;
-        subscribeToVisorChannel();
+        logEl.textContent = `Canal MQTT activo para ${TARGET_CHANNEL_ID}`;
+        mqttClient.subscribe(STATE_TOPIC);
+        requestSyncNow();
       });
 
       mqttClient.on('reconnect', () => {
@@ -629,12 +572,12 @@
       });
 
       mqttClient.on('message', (topic, payload) => {
-        if (topic !== getStateTopic()) return;
+        if (topic !== STATE_TOPIC) return;
         try {
           const data = JSON.parse(payload.toString());
           if (data && data.type === 'STATE_SYNC') {
             visorSnapshot = { ...visorSnapshot, ...data };
-            statusEl.textContent = `Conectado · Visor 0${currentVisor} ${data.inXR ? '(XR Activo)' : '(Listo)'}`;
+            statusEl.textContent = `Conectado · Visor 01 ${data.inXR ? '(XR Activo)' : '(Listo)'}`;
             statusEl.className = 'status ok';
             renderReferenceBoard();
           }
@@ -651,13 +594,10 @@
         logEl.textContent = 'Esperando conexión MQTT...';
         return;
       }
-      mqttClient.publish(getCmdTopic(), JSON.stringify({ ...payload, ts: Date.now() }), { qos: 0 });
-      logEl.textContent = `Enviado a Visor 0${currentVisor}: ` + JSON.stringify(payload);
+      mqttClient.publish(CMD_TOPIC, JSON.stringify({ ...payload, ts: Date.now() }), { qos: 0 });
+      logEl.textContent = 'Enviado a Visor 01: ' + JSON.stringify(payload);
     }
 
-    document.getElementById('btnVisor1').classList.toggle('active', currentVisor === '1');
-    document.getElementById('btnVisor2').classList.toggle('active', currentVisor === '2');
-    targetLabelEl.textContent = `Canal: ${targetChannelId}`;
     renderReferenceBoard();
     initMqttOperator();
   </script>
