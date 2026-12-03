@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Operador 02 (Visor 02 + Pasaporte) — Destinos Ven</title>
+  <script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: #03070c;
+      color: #e6f7ff;
+      font-family: system-ui, -apple-system, sans-serif;
+      padding: 18px;
+    }
+    .wrap {
+      max-width: 1020px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .box {
+      background: #071320;
+      border: 1px solid rgba(0, 240, 255, 0.25);
+      border-radius: 16px;
+      padding: 18px;
+    }
+    h1 { margin: 0 0 4px; font-size: 1.25rem; color: #00f0ff; }
+    .sub { margin: 0; color: #93b4c8; font-size: 0.84rem; }
+
+    .top-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .status {
+      display: inline-flex;
+      align-items: center;
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      background: rgba(255, 190, 11, 0.16);
+      color: #ffbe0b;
+    }
+    .status.ok {
+      background: rgba(0, 255, 157, 0.16);
+      color: #00ff9d;
+    }
+
+    .passport-box {
+      background: linear-gradient(155deg, rgba(10, 34, 28, 0.92), rgba(7, 19, 32, 0.95));
+      border: 1px solid rgba(0, 255, 157, 0.35);
+      border-radius: 16px;
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .passport-search-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+    .passport-search-row input {
+      flex: 1;
+      min-width: 210px;
+      padding: 11px 14px;
+      border-radius: 11px;
+      border: 1px solid rgba(0, 255, 157, 0.4);
+      background: rgba(2, 8, 16, 0.9);
+      color: #fff;
+      font-size: 0.92rem;
+      font-weight: 700;
+      outline: none;
+    }
+    .passport-preview-card {
+      display: none;
+      align-items: center;
+      gap: 14px;
+      background: rgba(3, 12, 22, 0.85);
+      border: 1px solid rgba(0, 255, 157, 0.35);
+      border-radius: 14px;
+      padding: 12px;
+      flex-wrap: wrap;
+    }
+    .passport-preview-card.visible {
+      display: flex;
+    }
+    .passport-preview-card img {
+      width: 66px;
+      height: 88px;
+      object-fit: cover;
+      object-position: center top;
+      border-radius: 10px;
+      border: 2px solid #00ff9d;
+      background: #040c14;
+    }
+    .passport-meta {
+      flex: 1;
+      min-width: 200px;
+    }
+    .passport-meta h3 {
+      margin: 0 0 3px;
+      font-size: 1rem;
+      color: #fff;
+    }
+    .passport-meta p {
+      margin: 0;
+      font-size: 0.78rem;
+      color: #93b4c8;
+      font-family: monospace;
+    }
+    .passport-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .ref-stage {
+      position: relative;
+      background: radial-gradient(circle at 50% 35%, rgba(0, 240, 255, 0.12), rgba(2, 7, 14, 0.96) 75%);
+      border: 1px solid rgba(0, 240, 255, 0.25);
+      border-radius: 16px;
+      padding: 18px;
+      overflow: hidden;
+    }
+
+    .ref-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 14px;
+      font-size: 0.78rem;
+      color: #93b4c8;
+      font-family: monospace;
+    }
+
+    .ref-live-pill {
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(0, 240, 255, 0.14);
+      color: #00f0ff;
+      font-weight: 800;
+    }
+
+    .ref-row-label {
+      font-size: 0.7rem;
+      font-weight: 800;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: #7dd3fc;
+      margin: 4px 0 8px;
+    }
+
+    .ref-grid-2d {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .ref-grid-360 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    @media (max-width: 820px) {
+      .ref-grid-2d { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 560px) {
+      .ref-grid-2d, .ref-grid-360 { grid-template-columns: 1fr; }
+    }
+
+    .ref-card {
+      background: rgba(6, 17, 30, 0.92);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 12px;
+      padding: 11px;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 6px;
+      transition: transform 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease;
+    }
+
+    .ref-card:hover {
+      transform: translateY(-2px);
+      border-color: #00f0ff;
+    }
+
+    .ref-card.is-360 {
+      border-color: rgba(192, 132, 252, 0.35);
+      background: rgba(16, 11, 34, 0.92);
+    }
+
+    .ref-card.is-embajador {
+      border-color: rgba(251, 191, 36, 0.45);
+      background: rgba(28, 19, 6, 0.92);
+    }
+
+    .ref-card.is-playing {
+      border-color: #00ff9d !important;
+      box-shadow: 0 0 18px rgba(0, 255, 157, 0.3);
+      background: rgba(6, 34, 28, 0.95);
+    }
+
+    .ref-card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.65rem;
+      font-family: monospace;
+      color: #93b4c8;
+    }
+
+    .ref-card-title {
+      font-size: 0.82rem;
+      font-weight: 900;
+      color: #fff;
+      line-height: 1.2;
+    }
+
+    .ref-card-sub {
+      font-size: 0.66rem;
+      color: #7dd3fc;
+      font-family: monospace;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .ref-card-foot {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.65rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      margin-top: 2px;
+    }
+
+    .tag-loaded { color: #00ff9d; }
+    .tag-unloaded { color: #fbbf24; }
+    .tag-visited { color: #38bdf8; }
+
+    .ref-hud-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: center;
+      padding-top: 10px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    button {
+      padding: 10px 14px;
+      border-radius: 11px;
+      border: 1px solid rgba(0, 240, 255, 0.3);
+      background: rgba(0, 240, 255, 0.09);
+      color: #fff;
+      font-weight: 800;
+      font-size: 0.78rem;
+      cursor: pointer;
+    }
+    button:hover { background: rgba(0, 240, 255, 0.2); }
+    button.play {
+      background: linear-gradient(135deg, #00f0ff 0%, #00ff9d 100%);
+      color: #021218;
+      border-color: transparent;
+    }
+    button.green-outline { border-color: rgba(0, 255, 157, 0.5); color: #4ade80; }
+    button.warn { border-color: rgba(255, 190, 11, 0.5); color: #ffbe0b; }
+
+    #log {
+      font-size: 0.78rem;
+      font-family: monospace;
+      color: #7dd3fc;
+      background: rgba(0, 0, 0, 0.38);
+      padding: 10px 12px;
+      border-radius: 10px;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="box">
+      <h1>Operador 02 · Destinos Ven (Visor 02 Dedicado)</h1>
+      <p class="sub">Control exclusivo para Visor 02 (Meta Quest 3) con recepción personalizada de Pasaporte por Cédula.</p>
+
+      <div class="top-bar">
+        <div id="status" class="status">Conectando canal MQTT...</div>
+        <button type="button" onclick="requestSyncNow()">↻ Sincronizar Estado</button>
+      </div>
+    </div>
+
+    <div class="passport-box">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
+        <strong style="color:#00ff9d; font-size:0.92rem;">1. Recepción Personalizada · Buscar Pasaporte por Cédula (Visor 02)</strong>
+        <span style="font-size:0.74rem; color:#93b4c8;">Muestra su foto y pasaporte en los lentes y pulsa Iniciar al estar listos</span>
+      </div>
+
+      <form class="passport-search-row" onsubmit="lookupPassportByCedula(event)">
+        <input
+          type="text"
+          id="inpCedulaSearch"
+          placeholder="Escribe la cédula (ej. 20123456)..."
+          required
+        />
+        <button type="submit" class="green-outline">🔍 Buscar y Mostrar Bienvenida</button>
+      </form>
+
+      <div id="passportPreviewCard" class="passport-preview-card">
+        <img id="opPassportPhoto" alt="Foto Pasaporte" />
+        <div class="passport-meta">
+          <h3 id="opPassportName">Nombre Visitante</h3>
+          <p id="opPassportInfo">Cédula: — · Ticket: — · 0 pts</p>
+        </div>
+        <div class="passport-actions">
+          <button type="button" class="green-outline" onclick="resendWelcomePassport()">👁 Reenviar Bienvenida</button>
+          <button type="button" class="play" onclick="startExperienceAfterWelcome()">▶ Iniciar Experiencia (Quitar Pasaporte)</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="box ref-stage">
+      <div class="ref-header">
+        <span id="targetLabel">Canal: barbarie-destinos-ven-quest3-02</span>
+        <span id="visorLiveState" class="ref-live-pill">Vista: HUB · Sellados: 0/6</span>
+      </div>
+
+      <div class="ref-row-label">Fila Superior · Destinos 2D &amp; Embajador Cultural</div>
+      <div id="grid2d" class="ref-grid-2d"></div>
+
+      <div class="ref-row-label">Fila Inferior · Experiencias 360° (Capa Nativa Hardware)</div>
+      <div id="grid360" class="ref-grid-360"></div>
+
+      <div class="ref-hud-bar">
+        <button class="green-outline" onclick="send({ action: 'TOGGLE_PLAY_PAUSE' })">⏯ Pausa / Reproducir</button>
+        <button onclick="send({ action: 'CHECKIN_CURRENT' })">◈ Sellar Destino</button>
+        <button onclick="send({ action: 'RETURN_HUB' })">✕ Volver al Mapa</button>
+        <button onclick="send({ action: 'RECENTER' })">Re-centrar</button>
+        <button class="warn" onclick="send({ action: 'RESET_PASSPORT' })">↻ Reiniciar Pasaporte</button>
+      </div>
+    </div>
+
+    <div id="log">Iniciando conexión de operador 02...</div>
+  </div>
+
+  <script>
+    const WORKER_URL = 'https://barbarieentertainment.jesusdavid-chacons.workers.dev';
+    const VISOR_NUM = '2';
+    const TARGET_CHANNEL_ID = 'barbarie-destinos-ven-quest3-02';
+    const CMD_TOPIC = `destinosven/v2/${TARGET_CHANNEL_ID}/cmd`;
+    const STATE_TOPIC = `destinosven/v2/${TARGET_CHANNEL_ID}/state`;
+
+    const DESTINOS_REF = [
+      { id: 'tachira', nombre: 'TÁCHIRA', sub: 'CINE 2D · 78% OSCURO', color: '#00ff9d', es360: false, esEmbajador: false },
+      { id: 'aragua', nombre: 'ARAGUA', sub: 'CINE 2D · 78% OSCURO', color: '#00f0ff', es360: false, esEmbajador: false },
+      { id: 'lara', nombre: 'LARA', sub: 'CINE 2D · 78% OSCURO', color: '#ffbe0b', es360: false, esEmbajador: false },
+      { id: 'teatroteresacarreno', nombre: 'TEATRO TERESA CARREÑO', sub: 'EMBAJADOR CULTURAL · 2D', color: '#f59e0b', es360: false, esEmbajador: true },
+
+      { id: 'saltoangel360', nombre: 'SALTO ÁNGEL 360°', sub: '360° AÉREO', color: '#38bdf8', es360: true, esEmbajador: false },
+      { id: 'recorrevenezuela360', nombre: 'RECORRE VENEZUELA 360°', sub: '360° NACIONAL', color: '#e879f9', es360: true, esEmbajador: false }
+    ];
+
+    let loadedPassport = null;
+
+    let visorSnapshot = {
+      inXR: false,
+      native360: false,
+      mode: 'HUB',
+      activeDestinoId: null,
+      isPlaying: false,
+      loadedIds: [],
+      visitedIds: [],
+      totalCount: DESTINOS_REF.length
+    };
+
+    const statusEl = document.getElementById('status');
+    const logEl = document.getElementById('log');
+    const visorLiveStateEl = document.getElementById('visorLiveState');
+
+    let mqttClient = null;
+
+    function getTodayKey() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    async function lookupPassportByCedula(e) {
+      e.preventDefault();
+      const raw = document.getElementById('inpCedulaSearch').value.trim();
+      const normDoc = raw.replace(/[^a-zA-Z0-9]/g, '').toUpperCase();
+      if (!normDoc) return;
+
+      logEl.textContent = `Buscando pasaporte para cédula ${normDoc}...`;
+
+      try {
+        let passport = null;
+        const res = await fetch(`${WORKER_URL}/passport?cedula=${encodeURIComponent(normDoc)}&day=${encodeURIComponent(getTodayKey())}`);
+        if (res.ok) {
+          const data = await res.json();
+          if (data.ok && data.passport) passport = data.passport;
+        }
+
+        if (!passport) {
+          const tRes = await fetch(`${WORKER_URL}/tickets?day=${encodeURIComponent(getTodayKey())}`);
+          if (tRes.ok) {
+            const tData = await tRes.json();
+            if (Array.isArray(tData.tickets)) {
+              passport = tData.tickets.find(t =>
+                (t.normDoc || (t.docId || '').replace(/[^a-zA-Z0-9]/g, '').toUpperCase()) === normDoc
+              ) || null;
+            }
+          }
+        }
+
+        if (!passport) {
+          const localRaw = localStorage.getItem(`fitven_daily_${getTodayKey()}`);
+          const localList = localRaw ? JSON.parse(localRaw) : [];
+          passport = localList.find(t =>
+            (t.normDoc || (t.docId || '').replace(/[^a-zA-Z0-9]/g, '').toUpperCase()) === normDoc
+          ) || null;
+        }
+
+        if (!passport) {
+          logEl.textContent = `No se encontró pasaporte registrado hoy para la cédula ${normDoc}.`;
+          return;
+        }
+
+        loadedPassport = passport;
+        const card = document.getElementById('passportPreviewCard');
+        const photoEl = document.getElementById('opPassportPhoto');
+
+        document.getElementById('opPassportName').textContent = passport.name || 'Visitante FITVEN';
+        document.getElementById('opPassportInfo').textContent =
+          `Cédula: ${passport.docId || normDoc} · Ticket: ${passport.ticketCode || 'MP-0000'} · ${passport.score || 0} pts · ${passport.stampsCount || 0} Sellos`;
+
+        if (passport.photo) {
+          photoEl.src = passport.photo;
+          photoEl.style.display = 'block';
+        } else {
+          photoEl.style.display = 'none';
+        }
+
+        card.classList.add('visible');
+
+        send({
+          action: 'SHOW_WELCOME_PASSPORT',
+          passport: {
+            name: passport.name,
+            docId: passport.docId || normDoc,
+            ig: passport.ig || '',
+            ticketCode: passport.ticketCode || 'MP-0418',
+            score: passport.score || 0,
+            stampsCount: passport.stampsCount || 0,
+            userState: passport.userState || 'Venezuela',
+            photo: passport.photo || null
+          }
+        });
+      } catch (err) {
+        logEl.textContent = 'Error consultando pasaporte: ' + err.message;
+      }
+    }
+
+    function resendWelcomePassport() {
+      if (!loadedPassport) return;
+      send({
+        action: 'SHOW_WELCOME_PASSPORT',
+        passport: loadedPassport
+      });
+    }
+
+    function startExperienceAfterWelcome() {
+      send({ action: 'START_MAIN_HUB' });
+    }
+
+    function renderReferenceBoard() {
+      const grid2d = document.getElementById('grid2d');
+      const grid360 = document.getElementById('grid360');
+
+      const buildCardHtml = (d) => {
+        const isLoaded = visorSnapshot.loadedIds.includes(d.id);
+        const isVisited = visorSnapshot.visitedIds.includes(d.id);
+        const isActive = visorSnapshot.mode === 'DETAIL' && visorSnapshot.activeDestinoId === d.id;
+
+        const estadoTexto = isActive
+          ? (visorSnapshot.isPlaying ? '▶ AL AIRE' : '⏸ PAUSADO')
+          : (isLoaded ? '✓ CARGADO' : 'SIN ARCHIVO');
+
+        const estadoClass = isLoaded ? 'tag-loaded' : 'tag-unloaded';
+        const tipoBadge = d.es360 ? '360°' : (d.esEmbajador ? 'EMBAJADOR' : '2D');
+
+        return `
+          <button
+            type="button"
+            class="ref-card ${d.es360 ? 'is-360' : ''} ${d.esEmbajador ? 'is-embajador' : ''} ${isActive ? 'is-playing' : ''}"
+            onclick="send({ action: 'OPEN_DESTINO', destinoId: '${d.id}' })"
+          >
+            <div class="ref-card-top">
+              <span style="color:${d.color}; font-weight:900;">${tipoBadge}</span>
+              <span class="${estadoClass}">${estadoTexto}</span>
+            </div>
+            <div class="ref-card-title">${d.nombre}</div>
+            <div class="ref-card-sub">${d.sub}</div>
+            <div class="ref-card-foot">
+              <span style="color:${d.color};">LANZAR →</span>
+              <span class="tag-visited">${isVisited ? '✓ SELLADO' : ''}</span>
+            </div>
+          </button>
+        `;
+      };
+
+      grid2d.innerHTML = DESTINOS_REF.filter(d => !d.es360).map(buildCardHtml).join('');
+      grid360.innerHTML = DESTINOS_REF.filter(d => d.es360).map(buildCardHtml).join('');
+
+      let modoTxt = 'VISTA: MAPA (HUB)';
+      if (visorSnapshot.mode === 'WELCOME') {
+        modoTxt = 'VISTA: BIENVENIDA PASAPORTE';
+      } else if (visorSnapshot.mode === 'DETAIL' && visorSnapshot.activeDestinoId) {
+        modoTxt = `REPRODUCIENDO: ${visorSnapshot.activeDestinoId.toUpperCase()}${visorSnapshot.native360 ? ' (NATIVO)' : ''}`;
+      }
+
+      const xrTxt = visorSnapshot.inXR ? ' · EN LENTES XR' : '';
+      visorLiveStateEl.textContent =
+        `Visor 0${VISOR_NUM}${xrTxt} · ${modoTxt} · Sellados: ${visorSnapshot.visitedIds.length}/${visorSnapshot.totalCount}`;
+    }
+
+    function initMqttOperator() {
+      if (typeof mqtt === 'undefined') {
+        statusEl.textContent = 'Error: MQTT no cargó';
+        logEl.textContent = 'Revisa la conexión a internet.';
+        return;
+      }
+
+      const clientId = `dv_op2_${Math.random().toString(16).slice(2, 10)}`;
+      mqttClient = mqtt.connect('wss://broker.emqx.io:8084/mqtt', {
+        clientId,
+        clean: true,
+        reconnectPeriod: 2000,
+        keepalive: 25
+      });
+
+      mqttClient.on('connect', () => {
+        statusEl.textContent = 'En línea · Controlando Visor 02';
+        statusEl.className = 'status ok';
+        logEl.textContent = `Canal MQTT activo para ${TARGET_CHANNEL_ID}`;
+        mqttClient.subscribe(STATE_TOPIC);
+        requestSyncNow();
+      });
+
+      mqttClient.on('reconnect', () => {
+        statusEl.textContent = 'Reconectando canal MQTT...';
+        statusEl.className = 'status';
+      });
+
+      mqttClient.on('message', (topic, payload) => {
+        if (topic !== STATE_TOPIC) return;
+        try {
+          const data = JSON.parse(payload.toString());
+          if (data && data.type === 'STATE_SYNC') {
+            visorSnapshot = { ...visorSnapshot, ...data };
+            statusEl.textContent = `Conectado · Visor 02 ${data.inXR ? '(XR Activo)' : '(Listo)'}`;
+            statusEl.className = 'status ok';
+            renderReferenceBoard();
+          }
+        } catch (e) {}
+      });
+    }
+
+    function requestSyncNow() {
+      send({ action: 'SYNC_REQUEST' });
+    }
+
+    function send(payload) {
+      if (!mqttClient || !mqttClient.connected) {
+        logEl.textContent = 'Esperando conexión MQTT...';
+        return;
+      }
+      mqttClient.publish(CMD_TOPIC, JSON.stringify({ ...payload, ts: Date.now() }), { qos: 0 });
+      logEl.textContent = 'Enviado a Visor 02: ' + JSON.stringify(payload);
+    }
+
+    renderReferenceBoard();
+    initMqttOperator();
+  </script>
+</body>
+</html>
