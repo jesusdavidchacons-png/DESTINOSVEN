@@ -598,7 +598,7 @@
       scene.add(dimDomeMesh);
 
       blackoutSphere360 = new THREE.Mesh(
-        new THREE.SphereGeometry(22, 32, 24),
+        new THREE.SphereGeometry(22, 48, 36),
         new THREE.MeshBasicMaterial({
           color: 0x000000,
           transparent: false,
@@ -624,8 +624,8 @@
         sphere360Mat
       );
       sphere360Mesh.position.set(0, 1.38, 0);
-      sphere360Mesh.scale.x = -1;
-      sphere360Mesh.rotation.y = Math.PI * 0.5;
+      sphere360Mesh.scale.set(-1, 1, 1);
+      sphere360Mesh.rotation.y = Math.PI;
       sphere360Mesh.renderOrder = 3;
       sphere360Mesh.visible = false;
       scene.add(sphere360Mesh);
@@ -1090,23 +1090,19 @@
 
     function activarCapaNativa360EnXR(videoEl) {
       if (!xrSession || !mediaBinding || !localRefSpace || !baseProjectionLayer) return false;
-      if (videoEl.readyState < 1) return false;
+      if (videoEl.readyState < 2 || videoEl.videoWidth === 0) return false;
 
       try {
         const layer = mediaBinding.createEquirectLayer(videoEl, {
           space: localRefSpace,
           layout: 'mono',
           radius: 0,
-          centralHorizontalAngle: Math.PI * 2 + 0.002,
-          upperVerticalAngle: Math.PI / 2,
-          lowerVerticalAngle: -Math.PI / 2
+          centralHorizontalAngle: Math.PI * 2,
+          upperVerticalAngle: Math.PI * 0.5,
+          lowerVerticalAngle: -Math.PI * 0.5
         });
 
-        const halfAngle = (-90 * Math.PI / 180) / 2;
-        layer.transform = new XRRigidTransform(
-          { x: 0, y: 0, z: 0 },
-          { x: 0, y: Math.sin(halfAngle), z: 0, w: Math.cos(halfAngle) }
-        );
+        layer.transform = new XRRigidTransform({ x: 0, y: 0, z: 0 }, { x: 0, y: 0, z: 0, w: 1 });
 
         xrSession.updateRenderState({
           layers: [layer, baseProjectionLayer]
@@ -1736,10 +1732,12 @@
       const es360 = Boolean(card.userData.destino.es360);
 
       cards.forEach(c => {
+        c.userData.video.muted = true;
+        if (c.userData.hasVideo) {
+          c.userData.video.pause();
+        }
         if (c !== card) {
           c.userData.targetScale = 0.001;
-          c.userData.video.muted = true;
-          if (c.userData.hasVideo) c.userData.video.pause();
         }
       });
 
@@ -1749,15 +1747,16 @@
         card.userData.targetScale = 0.001;
 
         if (card.userData.hasVideo) {
-          card.userData.video.currentTime = 0;
-          card.userData.video.muted = false;
-          card.userData.video.play().then(() => {
+          const vid = card.userData.video;
+          vid.currentTime = 0;
+          vid.muted = false;
+          vid.play().then(() => {
             activarEscena360(card);
             publishVisorState();
           }).catch(() => {
-            card.userData.video.muted = true;
-            card.userData.video.play().then(() => {
-              card.userData.video.muted = false;
+            vid.muted = true;
+            vid.play().then(() => {
+              vid.muted = false;
               activarEscena360(card);
               publishVisorState();
             }).catch(() => {});
@@ -1777,14 +1776,15 @@
         card.userData.targetScale = 2.65;
 
         if (card.userData.hasVideo) {
-          card.userData.video.currentTime = 0;
-          card.userData.video.muted = false;
-          card.userData.video.play().then(() => {
+          const vid = card.userData.video;
+          vid.currentTime = 0;
+          vid.muted = false;
+          vid.play().then(() => {
             publishVisorState();
           }).catch(() => {
-            card.userData.video.muted = true;
-            card.userData.video.play().then(() => {
-              card.userData.video.muted = false;
+            vid.muted = true;
+            vid.play().then(() => {
+              vid.muted = false;
               publishVisorState();
             }).catch(() => {});
           });
