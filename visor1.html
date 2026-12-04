@@ -1745,6 +1745,7 @@
         targetDimOpacity = 0;
         dimDomeMesh.visible = false;
         card.userData.targetScale = 0.001;
+        detailButtons.forEach(btn => { btn.visible = false; });
 
         if (card.userData.hasVideo) {
           card.userData.video.currentTime = 0;
@@ -1773,6 +1774,7 @@
         setCardDecorationsVisible(card, false);
         card.userData.targetPos.set(0, 1.40, -1.16);
         card.userData.targetScale = 2.65;
+        detailButtons.forEach(btn => { btn.visible = true; });
 
         if (card.userData.hasVideo) {
           card.userData.video.currentTime = 0;
@@ -1789,7 +1791,6 @@
         }
       }
 
-      detailButtons.forEach(btn => { btn.visible = true; });
       document.getElementById('status-pill').textContent = es360
         ? `360° · ${card.userData.destino.nombre} · Reproduciendo`
         : `${card.userData.destino.nombre} · Reproduciendo`;
