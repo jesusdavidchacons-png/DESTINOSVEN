@@ -598,7 +598,7 @@
       scene.add(dimDomeMesh);
 
       blackoutSphere360 = new THREE.Mesh(
-        new THREE.SphereGeometry(22, 32, 24),
+        new THREE.SphereGeometry(22, 48, 36),
         new THREE.MeshBasicMaterial({
           color: 0x000000,
           transparent: false,
@@ -624,8 +624,8 @@
         sphere360Mat
       );
       sphere360Mesh.position.set(0, 1.38, 0);
-      sphere360Mesh.scale.x = -1;
-      sphere360Mesh.rotation.y = Math.PI * 0.5;
+      sphere360Mesh.scale.set(-1, 1, 1);
+      sphere360Mesh.rotation.y = -Math.PI * 0.5;
       sphere360Mesh.renderOrder = 3;
       sphere360Mesh.visible = false;
       scene.add(sphere360Mesh);
@@ -1090,23 +1090,19 @@
 
     function activarCapaNativa360EnXR(videoEl) {
       if (!xrSession || !mediaBinding || !localRefSpace || !baseProjectionLayer) return false;
-      if (videoEl.readyState < 1) return false;
+      if (videoEl.readyState < 2 || videoEl.videoWidth === 0) return false;
 
       try {
         const layer = mediaBinding.createEquirectLayer(videoEl, {
           space: localRefSpace,
           layout: 'mono',
           radius: 0,
-          centralHorizontalAngle: Math.PI * 2 + 0.002,
-          upperVerticalAngle: Math.PI / 2,
-          lowerVerticalAngle: -Math.PI / 2
+          centralHorizontalAngle: Math.PI * 2,
+          upperVerticalAngle: Math.PI * 0.5,
+          lowerVerticalAngle: -Math.PI * 0.5
         });
 
-        const halfAngle = (-90 * Math.PI / 180) / 2;
-        layer.transform = new XRRigidTransform(
-          { x: 0, y: 0, z: 0 },
-          { x: 0, y: Math.sin(halfAngle), z: 0, w: Math.cos(halfAngle) }
-        );
+        layer.transform = new XRRigidTransform({ x: 0, y: 0, z: 0 }, { x: 0, y: 0, z: 0, w: 1 });
 
         xrSession.updateRenderState({
           layers: [layer, baseProjectionLayer]
@@ -1284,26 +1280,26 @@
       return tex;
     }
 
-    function buildButtonTexture(label, accentColor, bgColor = 'rgba(4, 16, 28, 0.92)') {
+    function buildButtonTexture(label, accentColor, bgColor = 'rgba(4, 16, 28, 0.72)') {
       const canvas = document.createElement('canvas');
-      canvas.width = 560;
-      canvas.height = 128;
+      canvas.width = 520;
+      canvas.height = 110;
       const ctx = canvas.getContext('2d');
 
       ctx.fillStyle = bgColor;
       ctx.beginPath();
-      ctx.roundRect(8, 8, 544, 112, 56);
+      ctx.roundRect(6, 6, 508, 98, 49);
       ctx.fill();
 
       ctx.strokeStyle = accentColor;
-      ctx.lineWidth = 6;
+      ctx.lineWidth = 4;
       ctx.stroke();
 
       ctx.fillStyle = '#ffffff';
-      ctx.font = '800 28px system-ui, sans-serif';
+      ctx.font = '700 22px system-ui, sans-serif';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillText(label, 280, 66);
+      ctx.fillText(label, 260, 56);
 
       const tex = new THREE.CanvasTexture(canvas);
       tex.colorSpace = THREE.SRGBColorSpace;
@@ -1407,29 +1403,31 @@
 
     function createDetailControls() {
       const checkinMesh = new THREE.Mesh(
-        new THREE.PlaneGeometry(0.46, 0.105),
+        new THREE.PlaneGeometry(0.34, 0.072),
         new THREE.MeshBasicMaterial({
-          map: buildButtonTexture('◈ SELLAR DESTINO', '#00ff9d'),
+          map: buildButtonTexture('◈ SELLAR DESTINO', 'rgba(0, 255, 157, 0.75)', 'rgba(4, 16, 28, 0.68)'),
           transparent: true,
+          opacity: 0.88,
           depthTest: false,
           side: THREE.DoubleSide
         })
       );
-      checkinMesh.position.set(-0.26, 0.80, -1.12);
+      checkinMesh.position.set(-0.20, 0.56, -1.16);
       checkinMesh.renderOrder = 20;
       checkinMesh.visible = false;
       checkinMesh.userData = { action: 'CHECKIN' };
 
       const backMesh = new THREE.Mesh(
-        new THREE.PlaneGeometry(0.46, 0.105),
+        new THREE.PlaneGeometry(0.34, 0.072),
         new THREE.MeshBasicMaterial({
-          map: buildButtonTexture('✕ VOLVER AL MAPA', '#00f0ff'),
+          map: buildButtonTexture('✕ VOLVER AL MAPA', 'rgba(0, 240, 255, 0.75)', 'rgba(4, 16, 28, 0.68)'),
           transparent: true,
+          opacity: 0.88,
           depthTest: false,
           side: THREE.DoubleSide
         })
       );
-      backMesh.position.set(0.26, 0.80, -1.12);
+      backMesh.position.set(0.20, 0.56, -1.16);
       backMesh.renderOrder = 20;
       backMesh.visible = false;
       backMesh.userData = { action: 'BACK' };
@@ -1645,7 +1643,7 @@
               if (!btn.visible) continue;
               const btnWorldPos = new THREE.Vector3();
               btn.getWorldPosition(btnWorldPos);
-              if (indexJoint.position.distanceTo(btnWorldPos) < 0.14) {
+              if (indexJoint.position.distanceTo(btnWorldPos) < 0.12) {
                 lastInteractionTime = now;
                 handleDetailButton(btn.userData.action);
                 return;
@@ -1747,6 +1745,7 @@
         targetDimOpacity = 0;
         dimDomeMesh.visible = false;
         card.userData.targetScale = 0.001;
+        detailButtons.forEach(btn => { btn.visible = false; });
 
         if (card.userData.hasVideo) {
           card.userData.video.currentTime = 0;
@@ -1775,6 +1774,7 @@
         setCardDecorationsVisible(card, false);
         card.userData.targetPos.set(0, 1.40, -1.16);
         card.userData.targetScale = 2.65;
+        detailButtons.forEach(btn => { btn.visible = true; });
 
         if (card.userData.hasVideo) {
           card.userData.video.currentTime = 0;
@@ -1791,7 +1791,6 @@
         }
       }
 
-      detailButtons.forEach(btn => { btn.visible = true; });
       document.getElementById('status-pill').textContent = es360
         ? `360° · ${card.userData.destino.nombre} · Reproduciendo`
         : `${card.userData.destino.nombre} · Reproduciendo`;
