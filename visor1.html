@@ -624,8 +624,9 @@
         sphere360Mat
       );
       sphere360Mesh.position.set(0, 1.38, 0);
+      // Orientación equirectangular estándar vista desde el interior (-Z es el centro del mapa UV)
       sphere360Mesh.scale.set(-1, 1, 1);
-      sphere360Mesh.rotation.y = Math.PI;
+      sphere360Mesh.rotation.y = -Math.PI * 0.5;
       sphere360Mesh.renderOrder = 3;
       sphere360Mesh.visible = false;
       scene.add(sphere360Mesh);
@@ -1732,12 +1733,10 @@
       const es360 = Boolean(card.userData.destino.es360);
 
       cards.forEach(c => {
-        c.userData.video.muted = true;
-        if (c.userData.hasVideo) {
-          c.userData.video.pause();
-        }
         if (c !== card) {
           c.userData.targetScale = 0.001;
+          c.userData.video.muted = true;
+          if (c.userData.hasVideo) c.userData.video.pause();
         }
       });
 
@@ -1747,16 +1746,15 @@
         card.userData.targetScale = 0.001;
 
         if (card.userData.hasVideo) {
-          const vid = card.userData.video;
-          vid.currentTime = 0;
-          vid.muted = false;
-          vid.play().then(() => {
+          card.userData.video.currentTime = 0;
+          card.userData.video.muted = false;
+          card.userData.video.play().then(() => {
             activarEscena360(card);
             publishVisorState();
           }).catch(() => {
-            vid.muted = true;
-            vid.play().then(() => {
-              vid.muted = false;
+            card.userData.video.muted = true;
+            card.userData.video.play().then(() => {
+              card.userData.video.muted = false;
               activarEscena360(card);
               publishVisorState();
             }).catch(() => {});
@@ -1776,15 +1774,14 @@
         card.userData.targetScale = 2.65;
 
         if (card.userData.hasVideo) {
-          const vid = card.userData.video;
-          vid.currentTime = 0;
-          vid.muted = false;
-          vid.play().then(() => {
+          card.userData.video.currentTime = 0;
+          card.userData.video.muted = false;
+          card.userData.video.play().then(() => {
             publishVisorState();
           }).catch(() => {
-            vid.muted = true;
-            vid.play().then(() => {
-              vid.muted = false;
+            card.userData.video.muted = true;
+            card.userData.video.play().then(() => {
+              card.userData.video.muted = false;
               publishVisorState();
             }).catch(() => {});
           });
