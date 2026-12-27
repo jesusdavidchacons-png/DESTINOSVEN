@@ -16,17 +16,15 @@
 </head>
 <body class="min-h-screen flex flex-col items-center justify-center p-5 relative overflow-hidden">
 
-  <!-- Sutil brillo ambiental de fondo -->
   <div class="pointer-events-none fixed -top-40 -left-40 w-96 h-96 rounded-full bg-emerald-500/10 blur-[120px]"></div>
   <div class="pointer-events-none fixed -bottom-40 -right-40 w-96 h-96 rounded-full bg-white/5 blur-[120px]"></div>
 
   <main class="w-full max-w-md flex flex-col gap-6 relative z-10">
 
-    <!-- Marca -->
     <header class="text-center flex flex-col items-center gap-2">
       <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/5 border border-white/10 text-[11px] font-medium text-white/70">
         <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
-        <span>Servicio privado en línea</span>
+        <span>Plataforma en línea</span>
       </div>
       <h1 class="font-display text-6xl leading-none text-white mt-2">DESTINOSVEN</h1>
       <p class="text-sm text-white/55 max-w-xs">
@@ -34,48 +32,50 @@
       </p>
     </header>
 
-    <!-- Selector de Rol -->
     <div class="flex flex-col gap-3.5 mt-2">
 
-      <!-- Opción Pasajero -->
       <a href="pasajero.html"
          class="group p-5 rounded-3xl bg-[#111111] border border-white/10 hover:border-emerald-400/60 hover:bg-[#151515] active:scale-[0.99] transition flex items-center gap-4">
-        <div class="w-14 h-14 rounded-2xl bg-emerald-500/10 border border-emerald-400/20 flex items-center justify-center text-2xl shrink-0 group-hover:bg-emerald-500/20 transition">
+        <div class="w-14 h-14 rounded-2xl bg-emerald-500/10 border border-emerald-400/20 flex items-center justify-center text-2xl shrink-0">
           🚗
         </div>
         <div class="flex-1 min-w-0">
           <div class="text-base font-bold text-white flex items-center justify-between">
             <span>Soy Pasajero</span>
-            <span class="text-white/30 group-hover:text-emerald-400 group-hover:translate-x-0.5 transition">→</span>
+            <span class="text-white/30 group-hover:text-emerald-400 transition">→</span>
           </div>
           <p class="text-xs text-white/55 mt-0.5">
-            Pide un auto o camioneta desde tu ubicación GPS y sigue la tarifa en vivo.
+            Busca tu destino, elige carro pequeño, camioneta o SUV y pide en vivo.
           </p>
         </div>
       </a>
 
-      <!-- Opción Conductor -->
       <a href="conductor.html"
          class="group p-5 rounded-3xl bg-[#111111] border border-white/10 hover:border-white/40 hover:bg-[#151515] active:scale-[0.99] transition flex items-center gap-4">
-        <div class="w-14 h-14 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center text-2xl shrink-0 group-hover:bg-white/10 transition">
+        <div class="w-14 h-14 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center text-2xl shrink-0">
           🛞
         </div>
         <div class="flex-1 min-w-0">
           <div class="text-base font-bold text-white flex items-center justify-between">
             <span>Soy Conductor</span>
-            <span class="text-white/30 group-hover:text-white group-hover:translate-x-0.5 transition">→</span>
+            <span class="text-white/30 group-hover:text-white transition">→</span>
           </div>
           <p class="text-xs text-white/55 mt-0.5">
-            Recibe solicitudes de viaje al instante, revisa el mapa y acepta carreras.
+            Registra tu perfil y vehículo, transmite tu GPS y acepta carreras.
           </p>
         </div>
       </a>
 
+      <a href="admin.html"
+         class="mt-1 py-3 px-4 rounded-2xl bg-white/5 border border-white/10 hover:border-emerald-400/40 text-xs font-semibold text-white/70 hover:text-white flex items-center justify-between transition">
+        <span>Panel Administrador (Aprobar conductores)</span>
+        <span class="text-emerald-400">Abrir →</span>
+      </a>
+
     </div>
 
-    <!-- Pie -->
     <footer class="text-center text-[11px] text-white/35 mt-2">
-      destinosven.org · Piloto de movilidad privada
+      destinosven.org · Movilidad privada en tiempo real
     </footer>
 
   </main>
