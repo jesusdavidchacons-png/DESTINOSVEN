@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Conductores — DESTINOSVEN</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    * { font-family: 'Inter', sans-serif; -webkit-tap-highlight-color: transparent; }
+    body { background: #0a0a0a; color: #f5f5f5; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col items-center p-4 pb-12">
+
+  <div class="w-full max-w-2xl flex flex-col gap-5">
+
+    <header class="bg-[#141414] border border-white/10 rounded-3xl p-5 flex items-center justify-between">
+      <div>
+        <h1 class="text-lg font-bold tracking-tight">Panel de Conductores</h1>
+        <p class="text-xs text-white/50">Aprueba, pausa o bloquea unidades en tiempo real.</p>
+      </div>
+      <div class="flex items-center gap-3">
+        <a href="index.html" class="text-[11px] text-white/50 hover:text-white">← Inicio</a>
+        <div class="flex items-center gap-1.5">
+          <span id="fb-dot" class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
+          <span class="text-[11px] font-semibold text-white/70" id="total-drivers">0 total</span>
+        </div>
+      </div>
+    </header>
+
+    <div class="grid grid-cols-4 gap-2 text-xs font-semibold">
+      <button onclick="setFilter('all')" id="flt-all" class="py-2.5 rounded-2xl bg-white text-black transition">Todos</button>
+      <button onclick="setFilter('pending')" id="flt-pending" class="py-2.5 rounded-2xl bg-[#161616] text-white/60 border border-white/10 transition">Pendientes</button>
+      <button onclick="setFilter('approved')" id="flt-approved" class="py-2.5 rounded-2xl bg-[#161616] text-white/60 border border-white/10 transition">Aprobados</button>
+      <button onclick="setFilter('blocked')" id="flt-blocked" class="py-2.5 rounded-2xl bg-[#161616] text-white/60 border border-white/10 transition">Bloqueados</button>
+    </div>
+
+    <div id="drivers-list" class="flex flex-col gap-3">
+      <div class="p-8 border border-dashed border-white/10 rounded-3xl text-center text-xs text-white/50">
+        Cargando conductores...
+      </div>
+    </div>
+
+  </div>
+
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+  <script>
+    const firebaseConfig = {
+      apiKey: 'AIzaSyBdbb01WDK2kZ-iwOGErWxwlqEepFVBHdY',
+      authDomain: 'haaru-d3516.firebaseapp.com',
+      databaseURL: 'https://haaru-d3516-default-rtdb.firebaseio.com',
+      projectId: 'haaru-d3516',
+      appId: '1:824924470805:web:8afec2047325d53f58581c'
+    };
+
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.database();
+    const driversRef = db.ref('drivers');
+
+    const typeLabels = { pequeno: '🚗 Carro pequeño', camioneta: '🚙 Camioneta', suv: '🚐 SUV' };
+    let allDrivers = {}, currentFilter = 'all';
+
+    db.ref('.info/connected').on('value', (s) => {
+      document.getElementById('fb-dot').className = s.val()
+        ? 'w-2.5 h-2.5 rounded-full bg-emerald-400'
+        : 'w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse';
+    });
+
+    driversRef.on('value', (snap) => {
+      allDrivers = snap.val() || {};
+      render();
+    });
+
+    function setFilter(f) {
+      currentFilter = f;
+      ['all', 'pending', 'approved', 'blocked'].forEach((k) => {
+        document.getElementById(`flt-${k}`).className = k === f
+          ? 'py-2.5 rounded-2xl bg-white text-black transition'
+          : 'py-2.5 rounded-2xl bg-[#161616] text-white/60 border border-white/10 transition';
+      });
+      render();
+    }
+
+    function updateStatus(id, status) {
+      driversRef.child(id).update({
+        status,
+        approved: status === 'approved',
+        online: status === 'approved' ? (allDrivers[id]?.online || false) : false,
+        reviewedAt: Date.now()
+      });
+    }
+
+    function render() {
+      const entries = Object.entries(allDrivers);
+      document.getElementById('total-drivers').textContent = `${entries.length} total`;
+
+      const filtered = entries.filter(([_, d]) => {
+        const st = d.status || (d.approved ? 'approved' : 'pending');
+        return currentFilter === 'all' ? true : st === currentFilter;
+      }).reverse();
+
+      const list = document.getElementById('drivers-list');
+      if (!filtered.length) {
+        list.innerHTML = '<div class="p-8 border border-dashed border-white/10 rounded-3xl text-center text-xs text-white/50">No hay conductores en esta categoría.</div>';
+        return;
+      }
+
+      list.innerHTML = filtered.map(([id, d]) => {
+        const st = d.status || (d.approved ? 'approved' : 'pending');
+        const badge = st === 'approved'
+          ? '<span class="px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 text-[10px] font-bold">APROBADO</span>'
+          : st === 'blocked'
+            ? '<span class="px-2.5 py-0.5 rounded-full bg-red-500/20 text-red-400 text-[10px] font-bold">BLOQUEADO</span>'
+            : '<span class="px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-400 text-[10px] font-bold">PENDIENTE</span>';
+
+        const phoneClean = (d.phone || '').replace(/\D/g, '');
+        const waLink = phoneClean ? `https://wa.me/${phoneClean}` : '#';
+        const onlineDot = d.online ? '<span class="text-emerald-400">● En línea</span>' : '<span class="text-white/40">● Desconectado</span>';
+
+        return `
+          <div class="bg-[#141414] border border-white/10 rounded-3xl p-4 flex flex-col gap-3">
+            <div class="flex items-start gap-3">
+              <img src="${d.photo || ''}" alt="" class="w-16 h-16 rounded-2xl object-cover bg-white/10 border border-white/10 shrink-0" />
+              <div class="flex-1 min-w-0 text-xs flex flex-col gap-0.5">
+                <div class="flex items-center justify-between gap-2">
+                  <strong class="text-sm truncate">${d.name || 'Sin nombre'}</strong>
+                  ${badge}
+                </div>
+                <div class="text-white/60">Cédula: <strong class="text-white">${d.cedula || '-'}</strong> · ${onlineDot}</div>
+                <div class="text-white/60">${typeLabels[d.vtype] || d.vtype || '-'} · ${d.model || '-'} · <strong class="text-white">${d.plate || '-'}</strong></div>
+                <div class="text-white/60">WhatsApp: <a href="${waLink}" target="_blank" class="text-emerald-400 underline">${d.phone || '-'}</a></div>
+              </div>
+            </div>
+            <div class="grid grid-cols-3 gap-2 text-xs font-bold pt-1">
+              <button onclick="updateStatus('${id}','approved')" class="py-2.5 rounded-2xl bg-emerald-500 text-black hover:bg-emerald-400 transition">Aprobar</button>
+              <button onclick="updateStatus('${id}','pending')" class="py-2.5 rounded-2xl bg-white/10 text-white hover:bg-white/15 transition">Pausar</button>
+              <button onclick="updateStatus('${id}','blocked')" class="py-2.5 rounded-2xl bg-red-500/20 text-red-400 hover:bg-red-500/30 transition">Bloquear</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+  </script>
+</body>
+</html>
