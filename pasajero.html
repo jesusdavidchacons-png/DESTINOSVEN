@@ -11,14 +11,6 @@
   <style>
     * { font-family: 'Inter', sans-serif; -webkit-tap-highlight-color: transparent; }
     body { background: #0a0a0a; color: #f5f5f5; }
-    .pac-container {
-      background-color: #161616 !important;
-      border: 1px solid rgba(255,255,255,0.12) !important;
-      border-radius: 14px !important;
-      z-index: 9999 !important;
-    }
-    .pac-item { border-top: 1px solid rgba(255,255,255,0.06) !important; color: #e5e5e5 !important; padding: 10px 12px !important; }
-    .pac-item:hover { background-color: #242424 !important; }
   </style>
 </head>
 <body class="min-h-screen flex flex-col items-center justify-center p-0 sm:p-4">
@@ -39,7 +31,7 @@
         </div>
       </div>
 
-      <button onclick="centerGPS()" class="absolute bottom-4 right-4 w-11 h-11 rounded-full bg-black/85 border border-white/15 flex items-center justify-center text-emerald-400 z-10">◎</button>
+      <button onclick="centerGPS()" title="Mi ubicación" class="absolute bottom-4 right-4 w-11 h-11 rounded-full bg-black/85 border border-white/15 flex items-center justify-center text-emerald-400 z-10 active:scale-95 transition">◎</button>
       <div id="route-pill" class="hidden absolute bottom-4 left-4 px-3 py-1.5 rounded-full bg-emerald-500 text-black text-xs font-bold z-10">0 km</div>
     </div>
 
@@ -49,13 +41,19 @@
       <div id="step-booking" class="flex flex-col gap-3">
         <div class="flex items-center justify-between">
           <h1 class="text-lg font-bold">¿A dónde vamos?</h1>
-          <span class="text-[11px] text-emerald-400">Toca el mapa para destino</span>
+          <span class="text-[11px] text-emerald-400 font-medium">Toca el mapa para destino</span>
         </div>
 
         <div class="flex flex-col gap-2 bg-[#1a1a1a] p-3 rounded-2xl border border-white/5">
-          <input id="input-origin" type="text" placeholder="Buscando tu ubicación GPS..." class="bg-transparent text-sm text-white focus:outline-none" />
-          <div class="h-px bg-white/10"></div>
-          <input id="input-dest" type="text" placeholder="Escribe o toca el mapa..." class="bg-transparent text-sm text-white focus:outline-none" />
+          <div class="flex items-center gap-2.5">
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 shrink-0"></span>
+            <input id="input-origin" type="text" placeholder="Buscando tu ubicación GPS..." class="w-full bg-transparent text-sm text-white placeholder-white/40 focus:outline-none" />
+          </div>
+          <div class="h-px bg-white/10 ml-5"></div>
+          <div class="flex items-center gap-2.5">
+            <span class="w-2.5 h-2.5 rounded-sm bg-white shrink-0"></span>
+            <input id="input-dest" type="text" placeholder="Toca el mapa o escribe referencia..." class="w-full bg-transparent text-sm text-white placeholder-white/40 focus:outline-none" />
+          </div>
         </div>
 
         <div class="grid grid-cols-3 gap-2">
@@ -86,7 +84,7 @@
           </select>
         </div>
 
-        <button onclick="requestRide()" class="w-full py-3.5 rounded-2xl bg-white text-black font-bold text-sm">
+        <button onclick="requestRide()" class="w-full py-3.5 rounded-2xl bg-white text-black font-bold text-sm active:scale-[0.98] transition">
           Pedir carrera <span id="cta-total" class="text-black/60">· $2.70</span>
         </button>
       </div>
@@ -119,13 +117,13 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
   <script>
-    const MAPS_KEY = 'AIzaSyB__NEBREyhJOL5zxBb-hD94VgZYNmd--g'; // Clave de Google Maps[span_15](start_span)[span_15](end_span)
+    const MAPS_KEY = 'AIzaSyB__NEBREyhJOL5zxBb-hD94VgZYNmd--g';
     const firebaseConfig = {
-      apiKey: 'AIzaSyBdbb01WDK2kZ-iwOGErWxwlqEepFVBHdY', // Firebase apiKey[span_16](start_span)[span_16](end_span)
-      authDomain: 'haaru-d3516.firebaseapp.com', //[span_17](start_span)[span_17](end_span)
-      databaseURL: 'https://haaru-d3516-default-rtdb.firebaseio.com', //[span_18](start_span)[span_18](end_span)
-      projectId: 'haaru-d3516', //[span_19](start_span)[span_19](end_span)
-      appId: '1:824924470805:web:8afec2047325d53f58581c' // Firebase appId[span_20](start_span)[span_20](end_span)[span_21](start_span)[span_21](end_span)
+      apiKey: 'AIzaSyBdbb01WDK2kZ-iwOGErWxwlqEepFVBHdY',
+      authDomain: 'haaru-d3516.firebaseapp.com',
+      databaseURL: 'https://haaru-d3516-default-rtdb.firebaseio.com',
+      projectId: 'haaru-d3516',
+      appId: '1:824924470805:web:8afec2047325d53f58581c'
     };
 
     firebase.initializeApp(firebaseConfig);
@@ -150,7 +148,7 @@
       { featureType: 'poi', elementType: 'labels', stylers: [{ visibility: 'off' }] }
     ];
 
-    let map, directionsService, directionsRenderer, userMarker, destMarker, geocoder;
+    let map, userMarker, destMarker, routeLine, geocoder;
     let originCoords = DEFAULT_CENTER, destPlace = null, distanceKm = 1.0, selectedVehicle = 'auto';
     let activeRideId = null, activeListener = null;
 
@@ -160,17 +158,23 @@
       return R * 2 * Math.atan2(Math.sqrt(h), Math.sqrt(1 - h)) * 1.35;
     }
 
-    function setDest(latLng, label = 'Destino en mapa') {
-      destPlace = typeof latLng.lat === 'function' ? { lat: latLng.lat(), lng: latLng.lng() } : latLng;
+    function setDest(latLng) {
+      destPlace = typeof latLng.lat === 'function'
+        ? { lat: latLng.lat(), lng: latLng.lng() }
+        : { lat: latLng.lat, lng: latLng.lng };
+
       if (!destMarker) destMarker = new google.maps.Marker({ map, label: 'B' });
       destMarker.setPosition(destPlace);
-      document.getElementById('input-dest').value = label;
-      if (geocoder && label === 'Destino en mapa') {
+
+      document.getElementById('input-dest').value = 'Buscando dirección...';
+      if (geocoder) {
         geocoder.geocode({ location: destPlace }, (res, st) => {
-          if (st === 'OK' && res[0]) document.getElementById('input-dest').value = res[0].formatted_address;
+          document.getElementById('input-dest').value = (st === 'OK' && res[0])
+            ? res[0].formatted_address
+            : `${destPlace.lat.toFixed(5)}, ${destPlace.lng.toFixed(5)}`;
         });
       }
-      calcRoute();
+      calcRouteNewAPI();
     }
 
     window.gm_authFailure = () => {
@@ -180,26 +184,28 @@
 
     window.initMap = function () {
       map = new google.maps.Map(document.getElementById('map'), {
-        center: DEFAULT_CENTER, zoom: 15, styles: darkStyle, disableDefaultUI: true, gestureHandling: 'greedy'
+        center: DEFAULT_CENTER,
+        zoom: 15,
+        styles: darkStyle,
+        disableDefaultUI: true,
+        gestureHandling: 'greedy'
       });
+
       geocoder = new google.maps.Geocoder();
-      directionsService = new google.maps.DirectionsService();
-      directionsRenderer = new google.maps.DirectionsRenderer({ map, polylineOptions: { strokeColor: '#10b981', strokeWeight: 5 } });
-      userMarker = new google.maps.Marker({ position: DEFAULT_CENTER, map });
-
-      map.addListener('click', (e) => setDest(e.latLng, 'Destino en mapa'));
-
-      const acOpts = { componentRestrictions: { country: 've' }, fields: ['geometry', 'formatted_address'] };
-      const oAC = new google.maps.places.Autocomplete(document.getElementById('input-origin'), acOpts);
-      const dAC = new google.maps.places.Autocomplete(document.getElementById('input-dest'), acOpts);
-      oAC.addListener('place_changed', () => {
-        const p = oAC.getPlace();
-        if (p.geometry) { originCoords = p.geometry.location; map.panTo(originCoords); userMarker.setPosition(originCoords); calcRoute(); }
+      userMarker = new google.maps.Marker({
+        position: DEFAULT_CENTER,
+        map,
+        title: 'Tu ubicación'
       });
-      dAC.addListener('place_changed', () => {
-        const p = dAC.getPlace();
-        if (p.geometry) setDest(p.geometry.location, p.formatted_address || 'Destino');
+
+      routeLine = new google.maps.Polyline({
+        map,
+        strokeColor: '#10b981',
+        strokeWeight: 5,
+        strokeOpacity: 0.9
       });
+
+      map.addListener('click', (e) => setDest(e.latLng));
       centerGPS();
     };
 
@@ -215,29 +221,59 @@
             if (st === 'OK' && res[0]) document.getElementById('input-origin').value = res[0].formatted_address;
           });
         }
-        if (destPlace) calcRoute();
+        if (destPlace) calcRouteNewAPI();
       }, () => {
         document.getElementById('gps-dot').className = 'w-2 h-2 rounded-full bg-red-500';
         document.getElementById('gps-status').textContent = 'GPS sin permiso';
       }, { enableHighAccuracy: true });
     }
 
-    function calcRoute() {
+    // Usa la nueva Routes API (sin DirectionsService legacy) con respaldo local
+    async function calcRouteNewAPI() {
       if (!destPlace) return;
       const pill = document.getElementById('route-pill');
-      directionsService.route({ origin: originCoords, destination: destPlace, travelMode: google.maps.TravelMode.DRIVING }, (res, st) => {
-        if (st === 'OK' && res.routes[0]) {
-          directionsRenderer.setDirections(res);
-          const leg = res.routes[0].legs[0];
-          distanceKm = leg.distance.value / 1000;
-          pill.textContent = `${distanceKm.toFixed(1)} km · ${leg.duration.text}`;
-        } else {
-          distanceKm = Math.max(0.8, approxKm(originCoords, destPlace));
-          pill.textContent = `~${distanceKm.toFixed(1)} km`;
+
+      try {
+        const res = await fetch('https://routes.googleapis.com/directions/v2:computeRoutes', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'X-Goog-Api-Key': MAPS_KEY,
+            'X-Goog-FieldMask': 'routes.distanceMeters,routes.duration,routes.polyline.encodedPolyline'
+          },
+          body: JSON.stringify({
+            origin: { location: { latLng: { latitude: originCoords.lat, longitude: originCoords.lng } } },
+            destination: { location: { latLng: { latitude: destPlace.lat, longitude: destPlace.lng } } },
+            travelMode: 'DRIVE'
+          })
+        });
+
+        const data = await res.json();
+        const route = data.routes && data.routes[0];
+        if (route) {
+          distanceKm = Math.max(0.5, route.distanceMeters / 1000);
+          const mins = Math.max(1, Math.round(parseInt(route.duration || '60s', 10) / 60));
+          pill.textContent = `${distanceKm.toFixed(1)} km · ${mins} min`;
+
+          if (route.polyline && route.polyline.encodedPolyline && google.maps.geometry) {
+            const path = google.maps.geometry.encoding.decodePath(route.polyline.encodedPolyline);
+            routeLine.setPath(path);
+          } else {
+            routeLine.setPath([originCoords, destPlace]);
+          }
+          pill.classList.remove('hidden');
+          updatePrices();
+          return;
         }
-        pill.classList.remove('hidden');
-        updatePrices();
-      });
+      } catch (e) {
+        // Si Routes API no responde, cae al respaldo local
+      }
+
+      distanceKm = Math.max(0.8, approxKm(originCoords, destPlace));
+      routeLine.setPath([originCoords, destPlace]);
+      pill.textContent = `~${distanceKm.toFixed(1)} km`;
+      pill.classList.remove('hidden');
+      updatePrices();
     }
 
     function getPrice(t) { return Math.max(BASE_FARE, BASE_FARE + distanceKm * PRICE_PER_KM) * multipliers[t]; }
@@ -313,8 +349,9 @@
 
     updatePrices();
     const s = document.createElement('script');
-    s.async = true; s.defer = true;
-    s.src = `https://maps.googleapis.com/maps/api/js?key=${MAPS_KEY}&libraries=places&callback=initMap`;
+    s.async = true;
+    s.defer = true;
+    s.src = `https://maps.googleapis.com/maps/api/js?key=${MAPS_KEY}&libraries=geometry&callback=initMap`;
     document.body.appendChild(s);
   </script>
 </body>
