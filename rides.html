@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Movilidad Privada — Tiempo Real</title>
+  <title>Movilidad Privada — Piloto</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -36,19 +36,22 @@
 </head>
 <body class="min-h-screen flex flex-col items-center justify-center p-0 sm:p-4">
 
-  <!-- Switcher Superior (Pasajero / Conductor) -->
+  <!-- Barra superior -->
   <div class="w-full max-w-md flex items-center justify-between px-4 py-3 sm:mb-3 sm:rounded-2xl bg-[#141414] border-b sm:border border-white/10">
     <div class="flex items-center gap-2">
       <div id="fb-dot" class="w-2.5 h-2.5 rounded-full bg-amber-400"></div>
-      <span class="font-bold tracking-tight text-sm">MOVILIDAD <span class="text-white/50 font-medium">EN VIVO</span></span>
+      <span class="font-bold tracking-tight text-sm">MOVILIDAD <span class="text-white/50 font-medium">PILOTO</span></span>
     </div>
-    <div class="flex bg-black p-1 rounded-xl border border-white/10 text-xs font-semibold">
-      <button id="tab-passenger" onclick="switchMode('passenger')" class="px-3 py-1.5 rounded-lg bg-white text-black transition">Pasajero</button>
-      <button id="tab-driver" onclick="switchMode('driver')" class="px-3 py-1.5 rounded-lg text-white/60 hover:text-white transition">Conductor</button>
+    <div class="flex items-center gap-1.5">
+      <button onclick="openConfigModal()" class="px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/15 text-[11px] font-semibold transition">Claves</button>
+      <div class="flex bg-black p-1 rounded-xl border border-white/10 text-xs font-semibold">
+        <button id="tab-passenger" onclick="switchMode('passenger')" class="px-2.5 py-1 rounded-lg bg-white text-black transition">Pasajero</button>
+        <button id="tab-driver" onclick="switchMode('driver')" class="px-2.5 py-1 rounded-lg text-white/60 hover:text-white transition">Conductor</button>
+      </div>
     </div>
   </div>
 
-  <!-- Contenedor Principal -->
+  <!-- Contenedor principal -->
   <div class="relative w-full max-w-md h-[calc(100vh-56px)] sm:h-[780px] bg-[#0f0f0f] sm:rounded-[32px] overflow-hidden sm:border border-white/10 shadow-2xl flex flex-col">
 
     <!-- ================= VISTA PASAJERO ================= -->
@@ -56,9 +59,9 @@
       <div class="relative flex-1 bg-[#141619]">
         <div id="map" class="w-full h-full"></div>
 
-        <!-- Barra Superior GPS + Tasa -->
+        <!-- Barra superior GPS + Tasa -->
         <div class="absolute top-4 left-4 right-4 flex items-center justify-between pointer-events-none z-10">
-          <div id="gps-badge" class="pointer-events-auto px-3 py-1.5 rounded-full bg-black/80 backdrop-blur-md border border-white/10 text-[11px] font-medium flex items-center gap-2">
+          <div class="pointer-events-auto px-3 py-1.5 rounded-full bg-black/80 backdrop-blur-md border border-white/10 text-[11px] font-medium flex items-center gap-2">
             <span id="gps-dot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
             <span id="gps-status-text">Activando GPS...</span>
           </div>
@@ -67,28 +70,29 @@
           </div>
         </div>
 
-        <!-- Re-centrar GPS -->
+        <!-- Botón re-centrar GPS -->
         <button onclick="centerOnUserGPS()" title="Mi ubicación actual"
-          class="absolute bottom-4 right-4 w-11 h-11 rounded-full bg-black/85 backdrop-blur-md border border-white/15 shadow-lg flex items-center justify-center text-white hover:bg-black active:scale-95 transition z-10">
-          <svg class="w-5 h-5 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          class="absolute bottom-4 right-4 w-11 h-11 rounded-full bg-black/85 backdrop-blur-md border border-white/15 shadow-lg flex items-center justify-center text-emerald-400 hover:bg-black active:scale-95 transition z-10">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M12 2v2m0 16v2m10-10h-2M4 12H2m15.364 0a5.364 5.364 0 11-10.728 0 5.364 5.364 0 0110.728 0z"/>
             <circle cx="12" cy="12" r="2" fill="currentColor"/>
           </svg>
         </button>
 
+        <!-- Distancia/tiempo -->
         <div id="route-pill" class="hidden absolute bottom-4 left-4 px-3 py-1.5 rounded-full bg-emerald-500 text-black text-xs font-bold shadow-lg z-10">
-          0 km · 0 min
+          0 km
         </div>
       </div>
 
-      <!-- Panel Inferior -->
+      <!-- Panel inferior -->
       <div class="bg-[#121212] border-t border-white/10 rounded-t-[28px] p-5 flex flex-col gap-3.5 z-20 max-h-[60%] overflow-y-auto">
 
         <!-- Paso 1: Solicitar -->
-        <div id="step-booking" class="flex flex-col gap-3.5">
+        <div id="step-booking" class="flex flex-col gap-3">
           <div class="flex items-center justify-between">
             <h2 class="text-lg font-bold tracking-tight">¿A dónde vamos?</h2>
-            <span class="text-[11px] text-white/40">Autos y camionetas</span>
+            <span class="text-[11px] text-emerald-400/90 font-medium">Toca el mapa para destino</span>
           </div>
 
           <div class="flex flex-col gap-2 bg-[#1a1a1a] p-3 rounded-2xl border border-white/5">
@@ -100,7 +104,7 @@
             <div class="h-px bg-white/10 ml-5"></div>
             <div class="flex items-center gap-3">
               <span class="w-2.5 h-2.5 rounded-sm bg-white shrink-0"></span>
-              <input id="input-dest" type="text" placeholder="Escribe tu destino o calle..."
+              <input id="input-dest" type="text" placeholder="Escribe o toca el mapa..."
                 class="w-full bg-transparent text-sm text-white placeholder-white/40 focus:outline-none" />
             </div>
           </div>
@@ -147,7 +151,7 @@
           <div class="w-12 h-12 rounded-full border-4 border-white/10 border-t-emerald-400 animate-spin"></div>
           <div>
             <h3 class="text-base font-bold">Buscando conductor cercano...</h3>
-            <p class="text-xs text-white/50 mt-1">Tu solicitud ya fue enviada en tiempo real a los conductores disponibles.</p>
+            <p class="text-xs text-white/50 mt-1">Tu solicitud ya fue enviada en tiempo real.</p>
           </div>
           <button onclick="cancelRide()" class="mt-2 px-5 py-2 rounded-xl bg-white/10 hover:bg-white/15 text-xs font-semibold">Cancelar solicitud</button>
         </div>
@@ -157,7 +161,7 @@
           <div class="flex items-center justify-between">
             <div>
               <span class="text-[10px] font-bold uppercase tracking-wider text-emerald-400">Conductor en camino</span>
-              <h3 class="text-lg font-bold" id="assigned-eta">Unidad asignada</h3>
+              <h3 class="text-lg font-bold">Unidad asignada</h3>
             </div>
             <div class="text-right">
               <div class="text-sm font-bold" id="assigned-price">$2.70</div>
@@ -168,8 +172,8 @@
           <div class="p-4 rounded-2xl bg-[#1a1a1a] border border-white/10 flex items-center gap-3">
             <div class="w-12 h-12 rounded-2xl bg-white/10 flex items-center justify-center text-xl">👨‍✈️</div>
             <div>
-              <div class="font-bold text-sm" id="assigned-driver-name">Conductor disponible</div>
-              <div class="text-xs text-white/60" id="assigned-vehicle-info">Toyota Corolla · Plata</div>
+              <div class="font-bold text-sm" id="assigned-driver-name">Carlos Méndez</div>
+              <div class="text-xs text-white/60" id="assigned-vehicle-info">Toyota Corolla · Plata · AB123CD</div>
             </div>
           </div>
 
@@ -208,46 +212,28 @@
 
   </div>
 
-  <!-- Firebase SDK (Compat v10 para usar fácilmente en un solo HTML) -->
+  <!-- Modal para pegar claves en el teléfono (no quedan en GitHub) -->
+  <div id="config-modal" class="hidden fixed inset-0 bg-black/80 z-50 flex items-center justify-center p-4">
+    <div class="w-full max-w-sm bg-[#161616] border border-white/15 rounded-3xl p-5 flex flex-col gap-3">
+      <h3 class="text-base font-bold">Claves de prueba (solo este equipo)</h3>
+      <p class="text-xs text-white/60">Se guardan en <code>localStorage</code> de tu teléfono para no exponerlas en GitHub.</p>
+      <input id="cfg-maps-key" type="password" placeholder="Google Maps API Key" class="bg-black border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white" />
+      <input id="cfg-fb-key" type="password" placeholder="Firebase apiKey" class="bg-black border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white" />
+      <input id="cfg-fb-db" type="text" placeholder="Firebase databaseURL" class="bg-black border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white" />
+      <input id="cfg-fb-appid" type="text" placeholder="Firebase appId" class="bg-black border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white" />
+      <div class="grid grid-cols-2 gap-2 pt-1">
+        <button onclick="closeConfigModal()" class="py-2.5 rounded-xl bg-white/10 text-xs font-semibold">Cerrar</button>
+        <button onclick="saveConfigAndBoot()" class="py-2.5 rounded-xl bg-emerald-500 text-black text-xs font-bold">Guardar y activar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Firebase SDK -->
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 
   <script>
-    // ======= CONFIGURACIÓN FIREBASE =======
-    const firebaseConfig = {
-      apiKey: "AIzaSyBdbb01WDK2kZ-iwOGErWxwlqEepFVBHdY",
-      authDomain: "haaru-d3516.firebaseapp.com",
-      databaseURL: "https://haaru-d3516-default-rtdb.firebaseio.com",
-      projectId: "haaru-d3516",
-      storageBucket: "haaru-d3516.firebasestorage.app",
-      messagingSenderId: "824924470805",
-      appId: "1:824924470805:web:8afec2047325d53f58581c",
-      measurementId: "G-WH1PRLCL6S"
-    };
-
-    firebase.initializeApp(firebaseConfig);
-    const db = firebase.database();
-    const ridesRef = db.ref('rides');
-
-    // Indicador de conexión Firebase en vivo
-    db.ref('.info/connected').on('value', (snap) => {
-      const dot = document.getElementById('fb-dot');
-      if (snap.val() === true) {
-        dot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400';
-      } else {
-        dot.className = 'w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse';
-      }
-    });
-
-    // Detector de errores de Google Maps
-    window.gm_authFailure = function () {
-      const dot = document.getElementById('gps-dot');
-      const txt = document.getElementById('gps-status-text');
-      if (dot) dot.className = 'w-2 h-2 rounded-full bg-red-500';
-      if (txt) txt.textContent = 'Error API Key / Dominio Google Maps';
-    };
-
-    // Tarifas
+    const STORAGE_KEY = 'destinosven_rides_pilot_v1';
     const RATE_BS = 50;
     const BASE_FARE = 2.00;
     const PRICE_PER_KM = 0.70;
@@ -257,17 +243,7 @@
       camioneta: 'Ford Explorer · Negra · CD456EF',
       vip: 'Toyota Fortuner · Blanca · EF789GH'
     };
-
     const DEFAULT_CENTER = { lat: 7.8548, lng: -72.1816 };
-
-    let map, directionsService, directionsRenderer, userMarker, geocoder;
-    let originCoords = DEFAULT_CENTER;
-    let destPlace = null;
-    let distanceKm = 1.0;
-    let durationText = '4 min';
-    let selectedVehicle = 'auto';
-    let activeRideId = null;
-    let activeRideListener = null;
 
     const darkMapStyle = [
       { elementType: "geometry", stylers: [{ color: "#141619" }] },
@@ -280,7 +256,136 @@
       { featureType: "poi", elementType: "labels", stylers: [{ visibility: "off" }] }
     ];
 
-    function initMap() {
+    let map, directionsService, directionsRenderer, userMarker, destMarker, geocoder, ridesRef;
+    let originCoords = DEFAULT_CENTER;
+    let destPlace = null;
+    let distanceKm = 1.0;
+    let selectedVehicle = 'auto';
+    let activeRideId = null;
+    let activeRideListener = null;
+
+    function getCfg() {
+      try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); } catch { return {}; }
+    }
+
+    function openConfigModal() {
+      const cfg = getCfg();
+      document.getElementById('cfg-maps-key').value = cfg.mapsKey || '';
+      document.getElementById('cfg-fb-key').value = cfg.fbKey || '';
+      document.getElementById('cfg-fb-db').value = cfg.fbDb || 'https://haaru-d3516-default-rtdb.firebaseio.com';
+      document.getElementById('cfg-fb-appid').value = cfg.fbAppId || '';
+      document.getElementById('config-modal').classList.remove('hidden');
+    }
+
+    function closeConfigModal() {
+      document.getElementById('config-modal').classList.add('hidden');
+    }
+
+    function saveConfigAndBoot() {
+      const cfg = {
+        mapsKey: document.getElementById('cfg-maps-key').value.trim(),
+        fbKey: document.getElementById('cfg-fb-key').value.trim(),
+        fbDb: document.getElementById('cfg-fb-db').value.trim(),
+        fbAppId: document.getElementById('cfg-fb-appid').value.trim()
+      };
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(cfg));
+      closeConfigModal();
+      location.reload();
+    }
+
+    function initFirebase(cfg) {
+      if (!cfg.fbKey || !cfg.fbDb || !cfg.fbAppId) return;
+      if (!firebase.apps.length) {
+        firebase.initializeApp({
+          apiKey: cfg.fbKey,
+          databaseURL: cfg.fbDb,
+          projectId: 'haaru-d3516',
+          appId: cfg.fbAppId
+        });
+      }
+      const db = firebase.database();
+      ridesRef = db.ref('rides');
+
+      db.ref('.info/connected').on('value', (snap) => {
+        document.getElementById('fb-dot').className = snap.val()
+          ? 'w-2.5 h-2.5 rounded-full bg-emerald-400'
+          : 'w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse';
+      });
+
+      ridesRef.orderByChild('status').equalTo('searching').on('value', (snap) => {
+        const listEl = document.getElementById('driver-list');
+        const val = snap.val();
+        if (!val) {
+          document.getElementById('drv-count').textContent = '0';
+          listEl.innerHTML = `
+            <div class="flex-1 flex flex-col items-center justify-center text-center p-6 border border-dashed border-white/10 rounded-3xl">
+              <span class="text-3xl mb-2">📡</span>
+              <div class="text-sm font-semibold">Esperando carreras...</div>
+              <p class="text-xs text-white/40 mt-1">Cuando un pasajero pida una carrera desde otro teléfono, aparecerá aquí al instante.</p>
+            </div>`;
+          return;
+        }
+        const entries = Object.entries(val).reverse();
+        document.getElementById('drv-count').textContent = entries.length;
+        listEl.innerHTML = entries.map(([id, r]) => `
+          <div class="bg-[#1a1a1a] p-5 rounded-3xl border border-emerald-500/40 shadow-lg flex flex-col gap-3 text-xs">
+            <div class="flex items-center justify-between">
+              <span class="px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-400 text-[10px] font-bold uppercase">Nueva solicitud</span>
+              <span class="text-lg font-extrabold text-white">$${Number(r.total).toFixed(2)}</span>
+            </div>
+            <div class="flex flex-col gap-1.5">
+              <div><span class="text-white/50">Origen:</span> <strong class="text-white">${r.origin}</strong></div>
+              <div><span class="text-white/50">Destino:</span> <strong class="text-white">${r.dest}</strong></div>
+              <div><span class="text-white/50">Unidad:</span> <strong class="text-white capitalize">${r.type}</strong> · <span class="text-white/50">Distancia:</span> <strong class="text-emerald-400">${r.dist || '-'}</strong></div>
+              <div><span class="text-white/50">Pago:</span> <strong class="text-white">${r.pay}</strong></div>
+            </div>
+            <div class="grid grid-cols-2 gap-2 pt-1">
+              <button onclick="driverReject('${id}')" class="py-3 rounded-2xl bg-white/10 text-white font-bold hover:bg-white/15">Rechazar</button>
+              <button onclick="driverAccept('${id}','${r.type}')" class="py-3 rounded-2xl bg-emerald-500 text-black font-bold hover:bg-emerald-400">Aceptar carrera</button>
+            </div>
+          </div>
+        `).join('');
+      });
+    }
+
+    window.gm_authFailure = () => {
+      document.getElementById('gps-dot').className = 'w-2 h-2 rounded-full bg-red-500';
+      document.getElementById('gps-status-text').textContent = 'Error API Key Google Maps';
+    };
+
+    function approxKm(a, b) {
+      const R = 6371;
+      const dLat = (b.lat - a.lat) * Math.PI / 180;
+      const dLng = (b.lng - a.lng) * Math.PI / 180;
+      const h = Math.sin(dLat / 2) ** 2 +
+        Math.cos(a.lat * Math.PI / 180) * Math.cos(b.lat * Math.PI / 180) * Math.sin(dLng / 2) ** 2;
+      return R * 2 * Math.atan2(Math.sqrt(h), Math.sqrt(1 - h)) * 1.35;
+    }
+
+    function setDestinationCoords(latLng, labelText = 'Destino en mapa') {
+      destPlace = typeof latLng.lat === 'function'
+        ? { lat: latLng.lat(), lng: latLng.lng() }
+        : { lat: latLng.lat, lng: latLng.lng };
+
+      if (!destMarker) {
+        destMarker = new google.maps.Marker({ map, label: 'B' });
+      }
+      destMarker.setPosition(destPlace);
+
+      const destInput = document.getElementById('input-dest');
+      if (destInput && labelText) destInput.value = labelText;
+
+      if (geocoder && labelText === 'Destino en mapa') {
+        geocoder.geocode({ location: destPlace }, (res, status) => {
+          if (status === 'OK' && res && res[0] && destInput) {
+            destInput.value = res[0].formatted_address;
+          }
+        });
+      }
+      calculateRoute();
+    }
+
+    window.initMap = function () {
       map = new google.maps.Map(document.getElementById('map'), {
         center: DEFAULT_CENTER,
         zoom: 15,
@@ -292,14 +397,14 @@
       geocoder = new google.maps.Geocoder();
       directionsService = new google.maps.DirectionsService();
       directionsRenderer = new google.maps.DirectionsRenderer({
-        map: map,
+        map,
         suppressMarkers: false,
         polylineOptions: { strokeColor: '#10b981', strokeWeight: 5, strokeOpacity: 0.9 }
       });
 
       userMarker = new google.maps.Marker({
         position: DEFAULT_CENTER,
-        map: map,
+        map,
         title: 'Tu ubicación',
         icon: {
           path: google.maps.SymbolPath.CIRCLE,
@@ -311,39 +416,38 @@
         }
       });
 
-      const originInput = document.getElementById('input-origin');
-      const destInput = document.getElementById('input-dest');
+      // Tocar el mapa para fijar el destino
+      map.addListener('click', (e) => {
+        setDestinationCoords(e.latLng, 'Destino en mapa');
+      });
 
-      const acOptions = { componentRestrictions: { country: 've' }, fields: ['geometry', 'formatted_address', 'name'] };
-      const originAC = new google.maps.places.Autocomplete(originInput, acOptions);
-      const destAC = new google.maps.places.Autocomplete(destInput, acOptions);
+      const acOpts = { componentRestrictions: { country: 've' }, fields: ['geometry', 'formatted_address', 'name'] };
+      const oAC = new google.maps.places.Autocomplete(document.getElementById('input-origin'), acOpts);
+      const dAC = new google.maps.places.Autocomplete(document.getElementById('input-dest'), acOpts);
 
-      originAC.addListener('place_changed', () => {
-        const place = originAC.getPlace();
-        if (place.geometry) {
-          originCoords = { lat: place.geometry.location.lat(), lng: place.geometry.location.lng() };
+      oAC.addListener('place_changed', () => {
+        const p = oAC.getPlace();
+        if (p.geometry) {
+          originCoords = { lat: p.geometry.location.lat(), lng: p.geometry.location.lng() };
           userMarker.setPosition(originCoords);
           map.panTo(originCoords);
           calculateRoute();
         }
       });
 
-      destAC.addListener('place_changed', () => {
-        const place = destAC.getPlace();
-        if (place.geometry) {
-          destPlace = { lat: place.geometry.location.lat(), lng: place.geometry.location.lng() };
-          calculateRoute();
+      dAC.addListener('place_changed', () => {
+        const p = dAC.getPlace();
+        if (p.geometry) {
+          setDestinationCoords(p.geometry.location, p.formatted_address || p.name || 'Destino seleccionado');
         }
       });
 
       centerOnUserGPS();
-      updatePrices();
-    }
+    };
 
     function centerOnUserGPS() {
       const dot = document.getElementById('gps-dot');
       const txt = document.getElementById('gps-status-text');
-
       if (!navigator.geolocation) {
         dot.className = 'w-2 h-2 rounded-full bg-red-500';
         txt.textContent = 'GPS no soportado';
@@ -356,19 +460,20 @@
       navigator.geolocation.getCurrentPosition(
         (pos) => {
           originCoords = { lat: pos.coords.latitude, lng: pos.coords.longitude };
-          map.panTo(originCoords);
-          map.setZoom(16);
-          userMarker.setPosition(originCoords);
-
           dot.className = 'w-2 h-2 rounded-full bg-emerald-400';
           txt.textContent = 'GPS activo';
-
-          geocoder.geocode({ location: originCoords }, (results, status) => {
-            if (status === 'OK' && results[0]) {
-              document.getElementById('input-origin').value = results[0].formatted_address;
-            }
-          });
-
+          if (map) {
+            map.panTo(originCoords);
+            map.setZoom(16);
+            userMarker.setPosition(originCoords);
+          }
+          if (geocoder) {
+            geocoder.geocode({ location: originCoords }, (res, st) => {
+              if (st === 'OK' && res[0]) {
+                document.getElementById('input-origin').value = res[0].formatted_address;
+              }
+            });
+          }
           if (destPlace) calculateRoute();
         },
         () => {
@@ -381,43 +486,44 @@
 
     function calculateRoute() {
       if (!originCoords || !destPlace) return;
+      const pill = document.getElementById('route-pill');
+
+      if (!directionsService) {
+        distanceKm = Math.max(0.8, approxKm(originCoords, destPlace));
+        pill.textContent = `~${distanceKm.toFixed(1)} km`;
+        pill.classList.remove('hidden');
+        updatePrices();
+        return;
+      }
 
       directionsService.route(
-        {
-          origin: originCoords,
-          destination: destPlace,
-          travelMode: google.maps.TravelMode.DRIVING
-        },
+        { origin: originCoords, destination: destPlace, travelMode: google.maps.TravelMode.DRIVING },
         (result, status) => {
-          if (status === 'OK') {
+          if (status === 'OK' && result.routes[0]) {
             directionsRenderer.setDirections(result);
             const leg = result.routes[0].legs[0];
             distanceKm = leg.distance.value / 1000;
-            durationText = leg.duration.text;
-
-            const pill = document.getElementById('route-pill');
-            pill.textContent = `${distanceKm.toFixed(1)} km · ${durationText}`;
-            pill.classList.remove('hidden');
-
-            updatePrices();
+            pill.textContent = `${distanceKm.toFixed(1)} km · ${leg.duration.text}`;
+          } else {
+            distanceKm = Math.max(0.8, approxKm(originCoords, destPlace));
+            pill.textContent = `~${distanceKm.toFixed(1)} km (est.)`;
           }
+          pill.classList.remove('hidden');
+          updatePrices();
         }
       );
     }
 
     function getPrice(type) {
-      const base = Math.max(BASE_FARE, BASE_FARE + (distanceKm * PRICE_PER_KM));
-      return base * multipliers[type];
+      return Math.max(BASE_FARE, BASE_FARE + (distanceKm * PRICE_PER_KM)) * multipliers[type];
     }
 
     function updatePrices() {
-      document.getElementById('price-auto').textContent = `$${getPrice('auto').toFixed(2)}`;
-      document.getElementById('price-camioneta').textContent = `$${getPrice('camioneta').toFixed(2)}`;
-      document.getElementById('price-vip').textContent = `$${getPrice('vip').toFixed(2)}`;
-
+      ['auto', 'camioneta', 'vip'].forEach(t => {
+        document.getElementById(`price-${t}`).textContent = `$${getPrice(t).toFixed(2)}`;
+      });
       const total = getPrice(selectedVehicle);
-      const bs = (total * RATE_BS).toFixed(0);
-      document.getElementById('cta-total').textContent = `· $${total.toFixed(2)} (Bs ${bs})`;
+      document.getElementById('cta-total').textContent = `· $${total.toFixed(2)} (Bs ${(total * RATE_BS).toFixed(0)})`;
     }
 
     function selectVehicle(type) {
@@ -445,36 +551,32 @@
         pView.classList.remove('hidden');
         dView.classList.add('hidden');
         dView.classList.remove('flex');
-        pTab.className = 'px-3 py-1.5 rounded-lg bg-white text-black transition';
-        dTab.className = 'px-3 py-1.5 rounded-lg text-white/60 hover:text-white transition';
+        pTab.className = 'px-2.5 py-1 rounded-lg bg-white text-black transition';
+        dTab.className = 'px-2.5 py-1 rounded-lg text-white/60 hover:text-white transition';
       } else {
         pView.classList.add('hidden');
         dView.classList.remove('hidden');
         dView.classList.add('flex');
-        dTab.className = 'px-3 py-1.5 rounded-lg bg-white text-black transition';
-        pTab.className = 'px-3 py-1.5 rounded-lg text-white/60 hover:text-white transition';
+        dTab.className = 'px-2.5 py-1 rounded-lg bg-white text-black transition';
+        pTab.className = 'px-2.5 py-1 rounded-lg text-white/60 hover:text-white transition';
       }
     }
 
-    // ======= PASAJERO: CREAR CARRERA EN FIREBASE =======
     function requestRide() {
+      if (!ridesRef) return openConfigModal();
       const origin = document.getElementById('input-origin').value.trim() || 'Ubicación GPS';
       const dest = document.getElementById('input-dest').value.trim();
-      if (!dest) {
-        document.getElementById('input-dest').focus();
-        return;
-      }
+      if (!dest) return document.getElementById('input-dest').focus();
 
-      const total = getPrice(selectedVehicle);
+      const total = Number(getPrice(selectedVehicle).toFixed(2));
       const pay = document.getElementById('payment-method').value;
+      const ref = ridesRef.push();
+      activeRideId = ref.key;
 
-      const newRideRef = ridesRef.push();
-      activeRideId = newRideRef.key;
-
-      const rideData = {
+      ref.set({
         origin,
         dest,
-        total: Number(total.toFixed(2)),
+        total,
         pay,
         type: selectedVehicle,
         dist: `${distanceKm.toFixed(1)} km`,
@@ -482,19 +584,15 @@
         lng: originCoords.lng,
         status: 'searching',
         createdAt: Date.now()
-      };
-
-      newRideRef.set(rideData);
+      });
 
       document.getElementById('step-booking').classList.add('hidden');
       document.getElementById('step-searching').classList.remove('hidden');
 
-      // Escuchar cambios en ESTA carrera en tiempo real
       if (activeRideListener) ridesRef.child(activeRideId).off('value', activeRideListener);
-      activeRideListener = newRideRef.on('value', (snap) => {
+      activeRideListener = ref.on('value', (snap) => {
         const data = snap.val();
         if (!data) return;
-
         if (data.status === 'assigned') {
           document.getElementById('step-searching').classList.add('hidden');
           document.getElementById('step-assigned').classList.remove('hidden');
@@ -502,11 +600,8 @@
           document.getElementById('assigned-payment').textContent = data.pay;
           document.getElementById('assigned-driver-name').textContent = data.driverName || 'Carlos Méndez';
           document.getElementById('assigned-vehicle-info').textContent = data.vehicleInfo || vehicleLabels[data.type];
-
           const mapsLink = `https://www.google.com/maps/search/?api=1&query=${data.lat},${data.lng}`;
-          const msg = encodeURIComponent(
-            `Carrera confirmada 🚗\nOrigen: ${data.origin}\nDestino: ${data.dest}\nDistancia: ${data.dist}\nUnidad: ${data.type.toUpperCase()}\nTarifa: $${Number(data.total).toFixed(2)} (${data.pay})\nGPS: ${mapsLink}`
-          );
+          const msg = encodeURIComponent(`Carrera confirmada 🚗\nOrigen: ${data.origin}\nDestino: ${data.dest}\nDistancia: ${data.dist}\nUnidad: ${data.type.toUpperCase()}\nTarifa: $${Number(data.total).toFixed(2)} (${data.pay})\nGPS: ${mapsLink}`);
           document.getElementById('wa-share-btn').href = `https://wa.me/?text=${msg}`;
         } else if (data.status === 'cancelled' || data.status === 'rejected') {
           resetPassengerUI();
@@ -515,7 +610,7 @@
     }
 
     function cancelRide() {
-      if (activeRideId) {
+      if (activeRideId && ridesRef) {
         ridesRef.child(activeRideId).update({ status: 'cancelled' });
         ridesRef.child(activeRideId).off('value', activeRideListener);
         activeRideId = null;
@@ -529,52 +624,8 @@
       document.getElementById('step-booking').classList.remove('hidden');
     }
 
-    // ======= CONDUCTOR: ESCUCHAR TODAS LAS CARRERAS EN VIVO =======
-    ridesRef.orderByChild('status').equalTo('searching').on('value', (snap) => {
-      const listEl = document.getElementById('driver-list');
-      const countEl = document.getElementById('drv-count');
-      const val = snap.val();
-
-      if (!val) {
-        countEl.textContent = '0';
-        listEl.innerHTML = `
-          <div class="flex-1 flex flex-col items-center justify-center text-center p-6 border border-dashed border-white/10 rounded-3xl">
-            <span class="text-3xl mb-2">📡</span>
-            <div class="text-sm font-semibold">Esperando carreras...</div>
-            <p class="text-xs text-white/40 mt-1">Cuando un pasajero pida una carrera desde otro teléfono, aparecerá aquí al instante.</p>
-          </div>`;
-        return;
-      }
-
-      const entries = Object.entries(val).reverse();
-      countEl.textContent = entries.length;
-
-      listEl.innerHTML = entries.map(([id, r]) => `
-        <div class="flex flex-col gap-3 bg-[#1a1a1a] p-5 rounded-3xl border border-emerald-500/40 shadow-lg">
-          <div class="flex items-center justify-between">
-            <span class="px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-400 text-[10px] font-bold uppercase">Nueva solicitud</span>
-            <span class="text-lg font-extrabold text-white">$${Number(r.total).toFixed(2)}</span>
-          </div>
-          <div class="flex flex-col gap-1.5 text-xs">
-            <div><span class="text-white/50">Origen:</span> <strong class="text-white">${r.origin}</strong></div>
-            <div><span class="text-white/50">Destino:</span> <strong class="text-white">${r.dest}</strong></div>
-            <div class="mt-1">
-              <span class="text-white/50">Unidad:</span> <strong class="text-white capitalize">${r.type}</strong>
-              <span class="text-white/30"> • </span>
-              <span class="text-white/50">Distancia:</span> <strong class="text-emerald-400">${r.dist}</strong>
-            </div>
-            <div><span class="text-white/50">Pago:</span> <strong class="text-white">${r.pay}</strong></div>
-          </div>
-          <div class="grid grid-cols-2 gap-2 pt-1">
-            <button onclick="driverReject('${id}')" class="py-3 rounded-2xl bg-white/10 text-white text-xs font-bold hover:bg-white/15">Rechazar</button>
-            <button onclick="driverAccept('${id}', '${r.type}')" class="py-3 rounded-2xl bg-emerald-500 text-black text-xs font-bold hover:bg-emerald-400">Aceptar carrera</button>
-          </div>
-        </div>
-      `).join('');
-    });
-
-    function driverAccept(rideId, type) {
-      ridesRef.child(rideId).update({
+    function driverAccept(id, type) {
+      ridesRef.child(id).update({
         status: 'assigned',
         driverName: 'Carlos Méndez',
         vehicleInfo: vehicleLabels[type] || vehicleLabels.auto,
@@ -582,13 +633,23 @@
       });
     }
 
-    function driverReject(rideId) {
-      ridesRef.child(rideId).update({ status: 'rejected' });
+    function driverReject(id) {
+      ridesRef.child(id).update({ status: 'rejected' });
     }
-  </script>
 
-  <script async defer
-    src="https://maps.googleapis.com/maps/api/js?key=AIzaSyB__NEBREyhJOL5zxBb-hD94VgZYNmd--g&libraries=places&callback=initMap">
+    // Arranque
+    updatePrices();
+    const cfg = getCfg();
+    initFirebase(cfg);
+    if (cfg.mapsKey) {
+      const s = document.createElement('script');
+      s.async = true;
+      s.defer = true;
+      s.src = `https://maps.googleapis.com/maps/api/js?key=${encodeURIComponent(cfg.mapsKey)}&libraries=places&callback=initMap`;
+      document.body.appendChild(s);
+    } else {
+      document.getElementById('gps-status-text').textContent = 'Toca "Claves" para activar';
+    }
   </script>
 </body>
 </html>
