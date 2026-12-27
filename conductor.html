@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Panel Conductor — En Vivo</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>* { font-family: 'Inter', sans-serif; } body { background: #0a0a0a; color: #f5f5f5; }</style>
+</head>
+<body class="min-h-screen flex flex-col items-center p-4">
+
+  <div class="w-full max-w-md flex flex-col gap-4">
+    <div class="bg-[#141414] border border-white/10 rounded-3xl p-4 flex flex-col gap-3">
+      <div class="flex items-center justify-between">
+        <div>
+          <div class="text-[11px] text-white/50">Unidad activa</div>
+          <div id="conn-badge" class="text-sm font-bold text-amber-400">Conectando...</div>
+        </div>
+        <div class="text-right">
+          <div class="text-[11px] text-white/50">Pendientes</div>
+          <div id="pending-count" class="text-lg font-extrabold">0</div>
+        </div>
+      </div>
+      <div class="grid grid-cols-2 gap-2">
+        <input id="driver-name" type="text" value="Carlos Méndez" placeholder="Nombre del chofer" class="bg-black/60 border border-white/10 rounded-xl px-3 py-2 text-xs" />
+        <input id="vehicle-info" type="text" value="Toyota Corolla · Plata" placeholder="Auto o camioneta / placa" class="bg-black/60 border border-white/10 rounded-xl px-3 py-2 text-xs" />
+      </div>
+    </div>
+
+    <div id="rides-list" class="flex flex-col gap-3">
+      <div class="p-8 border border-dashed border-white/10 rounded-3xl text-center text-xs text-white/50">Esperando carreras...</div>
+    </div>
+  </div>
+
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+  <script>
+    const firebaseConfig = {
+      apiKey: 'AIzaSyBdbb01WDK2kZ-iwOGErWxwlqEepFVBHdY', // Firebase apiKey[span_25](start_span)[span_25](end_span)
+      authDomain: 'haaru-d3516.firebaseapp.com', //[span_26](start_span)[span_26](end_span)
+      databaseURL: 'https://haaru-d3516-default-rtdb.firebaseio.com', //[span_27](start_span)[span_27](end_span)
+      projectId: 'haaru-d3516', //[span_28](start_span)[span_28](end_span)
+      appId: '1:824924470805:web:8afec2047325d53f58581c' // Firebase appId[span_29](start_span)[span_29](end_span)[span_30](start_span)[span_30](end_span)
+    };
+
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.database();
+    const ridesRef = db.ref('rides');
+
+    db.ref('.info/connected').on('value', (s) => {
+      const b = document.getElementById('conn-badge');
+      b.textContent = s.val() ? '● En línea y escuchando' : '● Reconectando...';
+      b.className = s.val() ? 'text-sm font-bold text-emerald-400' : 'text-sm font-bold text-amber-400';
+    });
+
+    ridesRef.orderByChild('status').equalTo('searching').on('value', (snap) => {
+      const list = document.getElementById('rides-list');
+      const val = snap.val();
+      if (!val) {
+        document.getElementById('pending-count').textContent = '0';
+        list.innerHTML = '<div class="p-8 border border-dashed border-white/10 rounded-3xl text-center text-xs text-white/50">Esperando carreras...</div>';
+        return;
+      }
+      const entries = Object.entries(val).reverse();
+      document.getElementById('pending-count').textContent = entries.length;
+      list.innerHTML = entries.map(([id, r]) => `
+        <div class="bg-[#161616] border border-emerald-500/40 rounded-3xl p-5 flex flex-col gap-2.5 text-xs">
+          <div class="flex justify-between items-center">
+            <span class="px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-400 font-bold uppercase text-[10px]">${r.type || 'auto'}</span>
+            <strong class="text-lg text-white">$${Number(r.total || 0).toFixed(2)}</strong>
+          </div>
+          <div><span class="text-white/50">Origen:</span> <strong>${r.origin || ''}</strong></div>
+          <div><span class="text-white/50">Destino:</span> <strong>${r.dest || ''}</strong></div>
+          <div><span class="text-white/50">Distancia:</span> <strong class="text-emerald-400">${r.dist || '-'}</strong> · <span class="text-white/50">Pago:</span> <strong>${r.pay || ''}</strong></div>
+          <a href="https://www.google.com/maps/search/?api=1&query=${r.lat},${r.lng}" target="_blank" class="text-emerald-400 underline">Abrir GPS del pasajero</a>
+          <div class="grid grid-cols-2 gap-2 pt-2">
+            <button onclick="rejectRide('${id}')" class="py-3 rounded-2xl bg-white/10 font-bold">Rechazar</button>
+            <button onclick="acceptRide('${id}')" class="py-3 rounded-2xl bg-emerald-500 text-black font-bold">Aceptar carrera</button>
+          </div>
+        </div>
+      `).join('');
+    });
+
+    function acceptRide(id) {
+      ridesRef.child(id).update({
+        status: 'assigned',
+        driverName: document.getElementById('driver-name').value.trim() || 'Conductor',
+        vehicleInfo: document.getElementById('vehicle-info').value.trim() || 'Unidad privada',
+        acceptedAt: Date.now()
+      });
+    }
+
+    function rejectRide(id) {
+      ridesRef.child(id).update({ status: 'rejected' });
+    }
+  </script>
+</body>
+</html>
