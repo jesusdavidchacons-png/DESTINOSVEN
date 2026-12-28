@@ -30,7 +30,7 @@
           <p class="text-xs text-white/50">Completa tus datos para enviar tu solicitud.</p>
         </div>
         <div class="flex items-center gap-2 shrink-0">
-          <a href="app.html" class="text-[11px] text-white/45 hover:text-white px-2 py-1">← Inicio</a>
+          <a href="app.html" class="px-3 py-1.5 rounded-full bg-white/10 text-[11px] font-semibold text-white hover:bg-white/20">← Inicio</a>
           <button id="btn-cancel-edit" onclick="showDashboard()" class="hidden text-xs text-white/60 hover:text-white">Cerrar</button>
         </div>
       </div>
@@ -80,8 +80,8 @@
     <section id="view-dashboard" class="hidden flex-col gap-4">
 
       <div class="bg-[#141414] border border-white/10 rounded-3xl p-4 flex flex-col gap-3">
-        <div class="flex items-center justify-between px-1">
-          <a href="app.html" class="text-[11px] text-white/45 hover:text-white transition">← Inicio</a>
+        <div class="flex items-center justify-between">
+          <a href="app.html" class="px-3 py-1 rounded-full bg-white/10 text-[11px] font-semibold text-white hover:bg-white/20 transition">← Inicio</a>
           <span class="text-[10px] uppercase tracking-wider text-white/35">Panel Conductor</span>
         </div>
 
@@ -100,7 +100,7 @@
             <span id="gps-label" class="text-white/70 truncate">Verificando estado...</span>
           </div>
           <div class="flex items-center gap-1.5 shrink-0">
-            <button onclick="playNewRideAlert()" class="px-2.5 py-1 rounded-full bg-white/10 text-white/80 font-semibold text-[11px] hover:bg-white/20 transition">🔔 Probar</button>
+            <button onclick="requestAlertPermissionAndTest()" class="px-2.5 py-1 rounded-full bg-white/10 text-white/80 font-semibold text-[11px] hover:bg-white/20 transition">🔔 Probar</button>
             <button id="btn-toggle-online" onclick="toggleOnline()" class="hidden px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-400 font-bold text-[11px]">EN LÍNEA</button>
           </div>
         </div>
@@ -135,6 +135,9 @@
         <button id="btn-finish" onclick="finishTrip()" class="hidden w-full py-3.5 rounded-2xl bg-white text-black font-bold text-sm">
           Finalizar carrera
         </button>
+        <button onclick="openCancelModal()" class="w-full py-2.5 rounded-2xl bg-red-500/15 border border-red-500/25 text-xs text-red-400 font-bold">
+          Cancelar carrera
+        </button>
       </div>
 
       <div id="requests-section" class="hidden flex-col gap-3">
@@ -161,6 +164,35 @@
 
     </section>
 
+  </div>
+
+  <div id="cancel-modal" class="hidden fixed inset-0 bg-black/85 backdrop-blur-sm z-50 items-center justify-center p-4">
+    <div class="w-full max-w-sm bg-[#141414] border border-white/15 rounded-3xl p-5 flex flex-col gap-3">
+      <div class="flex items-center justify-between">
+        <strong class="text-base text-white">¿Por qué cancelas?</strong>
+        <button onclick="closeCancelModal()" class="text-white/50 hover:text-white text-lg px-2">✕</button>
+      </div>
+      <p class="text-xs text-white/60">Selecciona un motivo para cerrar la carrera:</p>
+
+      <div class="flex flex-col gap-2 text-xs">
+        <button onclick="selectCancelReason('El pasajero no responde o no está en el punto')" class="cancel-opt text-left p-3.5 rounded-2xl bg-black/50 border border-white/10 hover:border-red-400/50 transition">
+          El pasajero no responde o no está en el punto
+        </button>
+        <button onclick="selectCancelReason('Tráfico fuerte / Imposible llegar a tiempo')" class="cancel-opt text-left p-3.5 rounded-2xl bg-black/50 border border-white/10 hover:border-red-400/50 transition">
+          Tráfico fuerte / Imposible llegar a tiempo
+        </button>
+        <button onclick="selectCancelReason('Falla mecánica o inconveniente personal')" class="cancel-opt text-left p-3.5 rounded-2xl bg-black/50 border border-white/10 hover:border-red-400/50 transition">
+          Falla mecánica o inconveniente personal
+        </button>
+      </div>
+
+      <p id="cancel-error" class="hidden text-xs text-red-400 font-medium">Elige un motivo para confirmar.</p>
+
+      <div class="grid grid-cols-2 gap-2 pt-1">
+        <button onclick="closeCancelModal()" class="py-3 rounded-2xl bg-white/10 text-xs font-semibold">Volver</button>
+        <button onclick="confirmCancelRide()" class="py-3 rounded-2xl bg-red-500 text-white text-xs font-bold">Confirmar</button>
+      </div>
+    </div>
   </div>
 
   <div id="chat-modal" class="hidden fixed inset-0 bg-black/80 backdrop-blur-sm z-50 items-center justify-center p-4">
@@ -200,6 +232,7 @@
     const driversRef = db.ref('drivers');
 
     const PROFILE_KEY = 'destinosven_driver_profile_v1';
+    const ACTIVE_RIDE_KEY = 'destinosven_active_ride_driver';
     const typeLabels = {
       moto: '🏍️ Moto',
       carro: '🚗 Carro pequeño',
@@ -207,8 +240,9 @@
     };
 
     let profile = null, photoDataUrl = '', isOnline = true, isApproved = false;
-    let gpsWatchId = null, lastCoords = null, activeRideId = null, activeRideData = null, chatListener = null;
+    let gpsWatchId = null, lastCoords = null, activeRideId = null, activeRideData = null, activeRideListener = null, chatListener = null;
     let latestRidesSnapshot = {}, maxRadiusKm = 6, audioCtx = null, knownRideIds = new Set();
+    let selectedCancelReason = '';
 
     function unlockAudio() {
       if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
@@ -231,6 +265,31 @@
         });
       } catch (e) {}
       if (navigator.vibrate) navigator.vibrate([250, 100, 250]);
+    }
+
+    async function notifyNewRideSystem(ride) {
+      if (!('Notification' in window)) return;
+      if (Notification.permission === 'default') {
+        await Notification.requestPermission().catch(() => {});
+      }
+      if (Notification.permission !== 'granted') return;
+
+      const title = 'Nueva carrera — DESTINOSVEN';
+      const body = `${ride.origin || 'Origen'} → ${ride.dest || 'Destino'} · $${Number(ride.total || 0).toFixed(2)}`;
+
+      if ('serviceWorker' in navigator) {
+        const reg = await navigator.serviceWorker.ready.catch(() => null);
+        if (reg && reg.showNotification) {
+          reg.showNotification(title, { body, tag: 'dv-new-ride', renotify: true, vibrate: [250, 100, 250] });
+          return;
+        }
+      }
+      new Notification(title, { body });
+    }
+
+    async function requestAlertPermissionAndTest() {
+      playNewRideAlert();
+      await notifyNewRideSystem({ origin: 'Prueba de alerta', dest: 'Cordero', total: 2.65 });
     }
 
     if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
@@ -325,8 +384,8 @@
       driversRef.child(profile.id).on('value', (snap) => {
         const d = snap.val() || {};
         isApproved = d.status === 'approved' || d.approved === true;
-        document.getElementById('requests-section').classList.toggle('hidden', !isApproved);
-        document.getElementById('requests-section').classList.toggle('flex', isApproved);
+        document.getElementById('requests-section').classList.toggle('hidden', !isApproved || !!activeRideId);
+        document.getElementById('requests-section').classList.toggle('flex', isApproved && !activeRideId);
         document.getElementById('btn-toggle-online').classList.toggle('hidden', !isApproved);
 
         if (!isApproved) {
@@ -335,12 +394,16 @@
         } else {
           startGPS();
           listenRides();
+          restoreActiveRide();
         }
       });
     }
 
     function toggleOnline() {
       isOnline = !isOnline;
+      if (isOnline && 'Notification' in window && Notification.permission === 'default') {
+        Notification.requestPermission().catch(() => {});
+      }
       const btn = document.getElementById('btn-toggle-online');
       btn.textContent = isOnline ? 'EN LÍNEA' : 'DESCONECTADO';
       btn.className = isOnline ? 'px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-400 font-bold text-[11px]' : 'px-3 py-1 rounded-full bg-white/10 text-white/60 font-bold text-[11px]';
@@ -396,7 +459,10 @@
 
       let hasNewRide = false;
       entries.forEach(({ id }) => { if (!knownRideIds.has(id)) { knownRideIds.add(id); hasNewRide = true; } });
-      if (hasNewRide && isOnline && !activeRideId) playNewRideAlert();
+      if (hasNewRide && isOnline && !activeRideId) {
+        playNewRideAlert();
+        notifyNewRideSystem(entries[0].r);
+      }
 
       if (!entries.length) {
         const extra = hiddenByRadius > 0 ? `<div class="mt-1 text-white/40">(${hiddenByRadius} fuera de tu radio de ${maxRadiusKm} km)</div>` : '';
@@ -425,6 +491,40 @@
       }).join('');
     }
 
+    function attachActiveRide(id, initialData) {
+      activeRideId = id;
+      activeRideData = initialData;
+      localStorage.setItem(ACTIVE_RIDE_KEY, id);
+      listenChat(id);
+      renderActiveRide(initialData.status || 'assigned');
+
+      const ref = ridesRef.child(id);
+      if (activeRideListener) ref.off('value', activeRideListener);
+      activeRideListener = ref.on('value', (snap) => {
+        const d = snap.val();
+        if (!d || d.status === 'cancelled' || d.status === 'completed') {
+          if (d && d.status === 'cancelled' && d.cancelledBy === 'passenger') {
+            alert(`El pasajero canceló la carrera.\nMotivo: ${d.cancelReason || 'No especificado'}`);
+          }
+          clearActiveRide();
+        }
+      });
+    }
+
+    function restoreActiveRide() {
+      if (activeRideId) return;
+      const savedId = localStorage.getItem(ACTIVE_RIDE_KEY);
+      if (!savedId) return;
+      ridesRef.child(savedId).once('value', (snap) => {
+        const d = snap.val();
+        if (d && (d.status === 'assigned' || d.status === 'in_progress') && d.driverId === profile.id) {
+          attachActiveRide(savedId, d);
+        } else {
+          localStorage.removeItem(ACTIVE_RIDE_KEY);
+        }
+      });
+    }
+
     function acceptRide(id) {
       const rideRef = ridesRef.child(id);
       rideRef.transaction((current) => {
@@ -437,9 +537,7 @@
         };
       }, (error, committed, snap) => {
         if (error || !committed) { alert('Esta carrera ya fue tomada por otro conductor o cancelada.'); renderRides(); return; }
-        activeRideId = id; activeRideData = snap.val();
-        listenChat(activeRideId);
-        renderActiveRide('assigned');
+        attachActiveRide(id, snap.val());
       });
     }
 
@@ -489,11 +587,64 @@
     function finishTrip() {
       if (!activeRideId) return;
       ridesRef.child(activeRideId).update({ status: 'completed', completedAt: Date.now() });
-      if (chatListener) ridesRef.child(activeRideId).child('chat').off('value', chatListener);
-      closeChat(); activeRideId = null; activeRideData = null;
+      clearActiveRide();
+    }
+
+    function openCancelModal() {
+      selectedCancelReason = '';
+      document.getElementById('cancel-error').classList.add('hidden');
+      document.querySelectorAll('.cancel-opt').forEach(btn => {
+        btn.className = 'cancel-opt text-left p-3.5 rounded-2xl bg-black/50 border border-white/10 hover:border-red-400/50 transition';
+      });
+      const m = document.getElementById('cancel-modal');
+      m.classList.remove('hidden'); m.classList.add('flex');
+    }
+
+    function closeCancelModal() {
+      const m = document.getElementById('cancel-modal');
+      m.classList.add('hidden'); m.classList.remove('flex');
+    }
+
+    function selectCancelReason(reason) {
+      selectedCancelReason = reason;
+      document.getElementById('cancel-error').classList.add('hidden');
+      document.querySelectorAll('.cancel-opt').forEach(btn => {
+        const active = btn.textContent.trim() === reason;
+        btn.className = active
+          ? 'cancel-opt text-left p-3.5 rounded-2xl bg-red-500/20 border-2 border-red-400 text-white font-semibold transition'
+          : 'cancel-opt text-left p-3.5 rounded-2xl bg-black/50 border border-white/10 text-white/70 transition';
+      });
+    }
+
+    function confirmCancelRide() {
+      if (!selectedCancelReason) {
+        document.getElementById('cancel-error').classList.remove('hidden');
+        return;
+      }
+      if (activeRideId) {
+        ridesRef.child(activeRideId).update({
+          status: 'cancelled',
+          cancelledBy: 'driver',
+          cancelReason: selectedCancelReason,
+          cancelledAt: Date.now()
+        });
+      }
+      closeCancelModal();
+      clearActiveRide();
+    }
+
+    function clearActiveRide() {
+      if (activeRideId) {
+        if (activeRideListener) ridesRef.child(activeRideId).off('value', activeRideListener);
+        if (chatListener) ridesRef.child(activeRideId).child('chat').off('value', chatListener);
+      }
+      localStorage.removeItem(ACTIVE_RIDE_KEY);
+      closeChat();
+      activeRideId = null; activeRideData = null;
       document.getElementById('active-ride-card').classList.add('hidden');
       document.getElementById('active-ride-card').classList.remove('flex');
       document.getElementById('requests-section').classList.remove('hidden');
+      document.getElementById('requests-section').classList.add('flex');
       renderRides();
     }
 
@@ -516,6 +667,14 @@
       ridesRef.child(activeRideId).child('chat').push({ sender: 'driver', text, ts: Date.now() });
       inp.value = '';
     }
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible' && profile && isApproved) {
+        startGPS();
+        restoreActiveRide();
+        renderRides();
+      }
+    });
 
     window.addEventListener('beforeunload', () => { if (profile) driversRef.child(profile.id).update({ online: false }); });
 
