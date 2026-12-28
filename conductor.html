@@ -4,15 +4,12 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Conductor — DESTINOSVEN</title>
-
-  <!-- Configuración PWA instalable (Android / iOS) -->
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#10b981" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="DV Conductor" />
   <link rel="apple-touch-icon" href="https://via.placeholder.com/192/10b981/000000?text=DV" />
-
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -26,7 +23,6 @@
 
   <div class="w-full max-w-md flex flex-col gap-4">
 
-    <!-- ================= PANTALLA 1: REGISTRO / PERFIL ================= -->
     <section id="view-profile" class="flex flex-col gap-4 bg-[#141414] border border-white/10 rounded-3xl p-5">
       <div class="flex items-center justify-between">
         <div>
@@ -78,7 +74,6 @@
       </button>
     </section>
 
-    <!-- ================= PANTALLA 2: PANEL EN LÍNEA ================= -->
     <section id="view-dashboard" class="hidden flex-col gap-4">
 
       <div class="bg-[#141414] border border-white/10 rounded-3xl p-4 flex flex-col gap-3">
@@ -91,18 +86,22 @@
           <button onclick="editProfile()" class="px-3 py-1.5 rounded-xl bg-white/10 text-[11px] font-semibold">Editar</button>
         </div>
 
-        <div class="flex items-center justify-between pt-2 border-t border-white/10 text-xs">
-          <div class="flex items-center gap-2">
-            <span id="gps-dot" class="w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse"></span>
-            <span id="gps-label" class="text-white/70">Verificando estado...</span>
+        <div class="flex items-center justify-between pt-2 border-t border-white/10 text-xs gap-2">
+          <div class="flex items-center gap-2 min-w-0">
+            <span id="gps-dot" class="w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse shrink-0"></span>
+            <span id="gps-label" class="text-white/70 truncate">Verificando estado...</span>
           </div>
-          <button id="btn-toggle-online" onclick="toggleOnline()" class="hidden px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-400 font-bold text-[11px]">
-            EN LÍNEA
-          </button>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button onclick="playNewRideAlert()" class="px-2.5 py-1 rounded-full bg-white/10 text-white/80 font-semibold text-[11px] hover:bg-white/20 transition">
+              🔔 Probar
+            </button>
+            <button id="btn-toggle-online" onclick="toggleOnline()" class="hidden px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-400 font-bold text-[11px]">
+              EN LÍNEA
+            </button>
+          </div>
         </div>
       </div>
 
-      <!-- Tarjeta de carrera ACTIVA -->
       <div id="active-ride-card" class="hidden flex-col gap-3 bg-[#161b18] border border-emerald-500/50 rounded-3xl p-5">
         <div class="flex items-center justify-between">
           <span id="active-status-badge" class="px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-400 text-[10px] font-bold uppercase">Yendo a recoger</span>
@@ -128,9 +127,7 @@
         </button>
       </div>
 
-      <!-- Sección de solicitudes entrantes -->
       <div id="requests-section" class="hidden flex-col gap-3">
-        <!-- Control de radio en km -->
         <div class="bg-[#141414] border border-white/10 rounded-2xl px-3.5 py-2.5 flex items-center justify-between gap-2 text-xs">
           <span class="text-white/60 font-medium">Radio de búsqueda:</span>
           <select id="radius-filter" onchange="onRadiusChange(this.value)" class="bg-black/60 border border-white/15 rounded-xl px-2.5 py-1.5 text-emerald-400 font-bold focus:outline-none">
@@ -178,9 +175,7 @@
     let profile = null, photoDataUrl = '', isOnline = true, isApproved = false;
     let gpsWatchId = null, lastCoords = null, activeRideId = null, activeRideData = null;
     let latestRidesSnapshot = {};
-    let maxRadiusKm = 6; // Por defecto 6 km para priorizar Cordero antes que San Cristóbal
-
-    // ---------- PWA + ALERTA SONORA Y VIBRACIÓN ----------
+    let maxRadiusKm = 6;
     let audioCtx = null;
     let knownRideIds = new Set();
 
@@ -213,7 +208,6 @@
       navigator.serviceWorker.register('sw.js').catch(() => {});
     }
 
-    // ---------- DISTANCIA HAVERSINE (KM) ----------
     function distanceKmBetween(lat1, lng1, lat2, lng2) {
       if (lat1 == null || lng1 == null || lat2 == null || lng2 == null) return null;
       const R = 6371;
@@ -230,7 +224,6 @@
       renderRides();
     }
 
-    // ---------- PERFIL DEL CONDUCTOR ----------
     function handlePhoto(e) {
       const file = e.target.files && e.target.files[0];
       if (!file) return;
@@ -255,4 +248,295 @@
     }
 
     function loadProfile() {
-      try { return JSON.parse(localStorage.getItem(
+      try { return JSON.parse(localStorage.getItem(PROFILE_KEY) || 'null'); } catch { return null; }
+    }
+
+    function saveProfile() {
+      const name = document.getElementById('inp-name').value.trim();
+      const cedula = document.getElementById('inp-cedula').value.trim();
+      const phone = document.getElementById('inp-phone').value.trim();
+      const vtype = document.getElementById('inp-vtype').value;
+      const model = document.getElementById('inp-model').value.trim();
+      const plate = document.getElementById('inp-plate').value.trim().toUpperCase();
+      const err = document.getElementById('form-error');
+
+      if (!name || !cedula || !phone || !model || !plate) {
+        err.textContent = 'Completa todos los campos obligatorios (*).';
+        err.classList.remove('hidden');
+        return;
+      }
+      if (!photoDataUrl) {
+        err.textContent = 'Sube o toma una foto de perfil para continuar.';
+        err.classList.remove('hidden');
+        return;
+      }
+      err.classList.add('hidden');
+
+      const id = (profile && profile.id) || ('drv_' + cedula.replace(/[^a-zA-Z0-9]/g, ''));
+      profile = { id, name, cedula, phone, vtype, model, plate, photo: photoDataUrl };
+      localStorage.setItem(PROFILE_KEY, JSON.stringify(profile));
+
+      driversRef.child(id).update({
+        id, name, cedula, phone, vtype, model, plate, photo: photoDataUrl,
+        status: 'pending', approved: false, online: false, updatedAt: Date.now()
+      });
+
+      showDashboard();
+    }
+
+    function editProfile() {
+      if (!profile) return;
+      document.getElementById('inp-name').value = profile.name;
+      document.getElementById('inp-cedula').value = profile.cedula;
+      document.getElementById('inp-phone').value = profile.phone;
+      document.getElementById('inp-vtype').value = profile.vtype;
+      document.getElementById('inp-model').value = profile.model;
+      document.getElementById('inp-plate').value = profile.plate;
+      photoDataUrl = profile.photo;
+      if (photoDataUrl) {
+        document.getElementById('photo-preview').src = photoDataUrl;
+        document.getElementById('photo-preview').classList.remove('hidden');
+        document.getElementById('photo-placeholder').classList.add('hidden');
+      }
+      document.getElementById('btn-cancel-edit').classList.remove('hidden');
+      document.getElementById('view-dashboard').classList.add('hidden');
+      document.getElementById('view-dashboard').classList.remove('flex');
+      document.getElementById('view-profile').classList.remove('hidden');
+    }
+
+    function showDashboard() {
+      document.getElementById('view-profile').classList.add('hidden');
+      document.getElementById('view-dashboard').classList.remove('hidden');
+      document.getElementById('view-dashboard').classList.add('flex');
+
+      document.getElementById('drv-avatar').src = profile.photo;
+      document.getElementById('drv-display-name').textContent = profile.name;
+      document.getElementById('drv-display-vehicle').textContent = `${typeLabels[profile.vtype]} · ${profile.model} · ${profile.plate}`;
+
+      driversRef.child(profile.id).on('value', (snap) => {
+        const d = snap.val() || {};
+        isApproved = d.status === 'approved' || d.approved === true;
+        document.getElementById('requests-section').classList.toggle('hidden', !isApproved);
+        document.getElementById('requests-section').classList.toggle('flex', isApproved);
+        document.getElementById('btn-toggle-online').classList.toggle('hidden', !isApproved);
+
+        if (!isApproved) {
+          document.getElementById('gps-label').textContent = d.status === 'blocked'
+            ? 'Cuenta bloqueada por administración'
+            : 'Perfil en revisión — esperando aprobación';
+          document.getElementById('gps-dot').className = d.status === 'blocked'
+            ? 'w-2.5 h-2.5 rounded-full bg-red-500'
+            : 'w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse';
+        } else {
+          startGPS();
+          listenRides();
+        }
+      });
+    }
+
+    function toggleOnline() {
+      isOnline = !isOnline;
+      const btn = document.getElementById('btn-toggle-online');
+      btn.textContent = isOnline ? 'EN LÍNEA' : 'DESCONECTADO';
+      btn.className = isOnline
+        ? 'px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-400 font-bold text-[11px]'
+        : 'px-3 py-1 rounded-full bg-white/10 text-white/60 font-bold text-[11px]';
+      if (profile) driversRef.child(profile.id).update({ online: isOnline, updatedAt: Date.now() });
+    }
+
+    function startGPS() {
+      if (!navigator.geolocation || gpsWatchId !== null) return;
+      gpsWatchId = navigator.geolocation.watchPosition((pos) => {
+        lastCoords = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+        if (isApproved) {
+          document.getElementById('gps-dot').className = 'w-2.5 h-2.5 rounded-full bg-emerald-400';
+          document.getElementById('gps-label').textContent = 'GPS en vivo transmitiendo';
+        }
+        if (profile && isApproved) {
+          driversRef.child(profile.id).update({
+            lat: lastCoords.lat, lng: lastCoords.lng, online: isOnline, updatedAt: Date.now()
+          });
+          if (activeRideId) {
+            ridesRef.child(activeRideId).update({ driverLat: lastCoords.lat, driverLng: lastCoords.lng });
+          }
+          renderRides();
+        }
+      }, () => {
+        document.getElementById('gps-dot').className = 'w-2.5 h-2.5 rounded-full bg-red-500';
+        document.getElementById('gps-label').textContent = 'Activa el permiso GPS';
+      }, { enableHighAccuracy: true, maximumAge: 3000, timeout: 10000 });
+    }
+
+    let listening = false;
+    function listenRides() {
+      if (listening) return;
+      listening = true;
+      ridesRef.orderByChild('status').equalTo('searching').on('value', (snap) => {
+        latestRidesSnapshot = snap.val() || {};
+        renderRides();
+      });
+    }
+
+    function renderRides() {
+      const list = document.getElementById('rides-list');
+      if (activeRideId) {
+        document.getElementById('pending-count').textContent = '0';
+        return;
+      }
+
+      const rawEntries = Object.entries(latestRidesSnapshot);
+      let hiddenByRadius = 0;
+
+      const entries = rawEntries
+        .filter(([_, r]) => !r.type || r.type === 'cualquiera' || r.type === profile.vtype)
+        .map(([id, r]) => {
+          const distToPassenger = lastCoords
+            ? distanceKmBetween(lastCoords.lat, lastCoords.lng, r.lat, r.lng)
+            : null;
+          return { id, r, distToPassenger };
+        })
+        .filter((item) => {
+          if (item.distToPassenger !== null && maxRadiusKm < 999 && item.distToPassenger > maxRadiusKm) {
+            hiddenByRadius++;
+            return false;
+          }
+          return true;
+        })
+        .sort((a, b) => {
+          if (a.distToPassenger === null && b.distToPassenger === null) return (b.r.createdAt || 0) - (a.r.createdAt || 0);
+          if (a.distToPassenger === null) return 1;
+          if (b.distToPassenger === null) return -1;
+          return a.distToPassenger - b.distToPassenger;
+        });
+
+      document.getElementById('pending-count').textContent = entries.length;
+
+      let hasNewRide = false;
+      entries.forEach(({ id }) => {
+        if (!knownRideIds.has(id)) {
+          knownRideIds.add(id);
+          hasNewRide = true;
+        }
+      });
+      if (hasNewRide && isOnline && !activeRideId) {
+        playNewRideAlert();
+      }
+
+      if (!entries.length) {
+        const extra = hiddenByRadius > 0
+          ? `<div class="mt-1 text-white/40">(${hiddenByRadius} solicitud${hiddenByRadius > 1 ? 'es' : ''} fuera de tu radio de ${maxRadiusKm} km)</div>`
+          : '';
+        list.innerHTML = `<div class="p-8 border border-dashed border-white/10 rounded-3xl text-center text-xs text-white/50">No hay carreras de <strong>${typeLabels[profile.vtype]}</strong> dentro de ${maxRadiusKm < 999 ? maxRadiusKm + ' km' : 'todas las zonas'}.${extra}</div>`;
+        return;
+      }
+
+      list.innerHTML = entries.map(({ id, r, distToPassenger }) => {
+        const distBadge = distToPassenger !== null
+          ? `<span class="px-2 py-0.5 rounded-full ${distToPassenger <= 6 ? 'bg-emerald-500/20 text-emerald-400' : 'bg-amber-500/20 text-amber-400'} font-bold text-[10px]">A ${distToPassenger.toFixed(1)} km</span>`
+          : `<span class="px-2 py-0.5 rounded-full bg-white/10 text-white/50 font-semibold text-[10px]">GPS pendiente</span>`;
+
+        return `
+          <div class="bg-[#161616] border border-emerald-500/40 rounded-3xl p-5 flex flex-col gap-2.5 text-xs">
+            <div class="flex justify-between items-center">
+              <div class="flex items-center gap-1.5">
+                <span class="px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-400 font-bold uppercase text-[10px]">${typeLabels[r.type] || r.type}</span>
+                ${distBadge}
+              </div>
+              <strong class="text-lg text-white">$${Number(r.total || 0).toFixed(2)}</strong>
+            </div>
+            <div><span class="text-white/50">Recoger en:</span> <strong>${r.origin || ''}</strong></div>
+            <div><span class="text-white/50">Destino:</span> <strong>${r.dest || ''}</strong></div>
+            <div><span class="text-white/50">Viaje:</span> <strong class="text-emerald-400">${r.dist || '-'}</strong> · <span class="text-white/50">Pago:</span> <strong>${r.pay || ''}</strong></div>
+            <button onclick="acceptRide('${id}')" class="mt-2 w-full py-3.5 rounded-2xl bg-emerald-500 text-black font-bold text-sm">Aceptar carrera</button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function acceptRide(id) {
+      const rideRef = ridesRef.child(id);
+      rideRef.transaction((current) => {
+        if (!current || current.status !== 'searching') return;
+        return {
+          ...current,
+          status: 'assigned',
+          driverId: profile.id,
+          driverName: profile.name,
+          driverPhone: profile.phone,
+          driverPhoto: profile.photo,
+          vehicleType: profile.vtype,
+          vehicleInfo: `${typeLabels[profile.vtype]} · ${profile.model} · ${profile.plate}`,
+          driverLat: lastCoords ? lastCoords.lat : null,
+          driverLng: lastCoords ? lastCoords.lng : null,
+          acceptedAt: Date.now()
+        };
+      }, (error, committed, snap) => {
+        if (error || !committed) {
+          alert('Esta carrera ya fue tomada por otro conductor o cancelada.');
+          renderRides();
+          return;
+        }
+        activeRideId = id;
+        activeRideData = snap.val();
+        renderActiveRide('assigned');
+      });
+    }
+
+    function renderActiveRide(stage) {
+      const r = activeRideData;
+      document.getElementById('requests-section').classList.add('hidden');
+      const card = document.getElementById('active-ride-card');
+      card.classList.remove('hidden'); card.classList.add('flex');
+      document.getElementById('active-price').textContent = `$${Number(r.total || 0).toFixed(2)}`;
+      document.getElementById('active-origin').textContent = r.origin || '-';
+      document.getElementById('active-dest').textContent = r.dest || '-';
+      document.getElementById('active-pay').textContent = r.pay || '-';
+      document.getElementById('active-dist').textContent = r.dist || '-';
+      const phoneClean = (r.phone || '').replace(/\D/g, '');
+      const waBtn = document.getElementById('btn-wa-passenger');
+      waBtn.href = phoneClean ? `https://wa.me/${phoneClean}?text=${encodeURIComponent('Hola, ya acepté tu carrera en DESTINOSVEN y voy en camino.')}` : '#';
+      waBtn.classList.toggle('opacity-40', !phoneClean);
+
+      const navBtn = document.getElementById('btn-nav-gps');
+      if (stage === 'assigned') {
+        document.getElementById('active-status-badge').textContent = 'Yendo a recoger al pasajero';
+        navBtn.textContent = 'GPS hasta pasajero';
+        navBtn.href = `https://www.google.com/maps/dir/?api=1&destination=${r.lat},${r.lng}&travelmode=driving`;
+        document.getElementById('btn-pickup').classList.remove('hidden');
+        document.getElementById('btn-finish').classList.add('hidden');
+      } else {
+        document.getElementById('active-status-badge').textContent = 'Viaje en curso';
+        navBtn.textContent = 'GPS hasta destino';
+        navBtn.href = r.destLat && r.destLng
+          ? `https://www.google.com/maps/dir/?api=1&destination=${r.destLat},${r.destLng}&travelmode=driving`
+          : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(r.dest || '')}`;
+        document.getElementById('btn-pickup').classList.add('hidden');
+        document.getElementById('btn-finish').classList.remove('hidden');
+      }
+    }
+
+    function startTrip() {
+      if (!activeRideId) return;
+      ridesRef.child(activeRideId).update({ status: 'in_progress', pickedUpAt: Date.now() });
+      renderActiveRide('in_progress');
+    }
+
+    function finishTrip() {
+      if (!activeRideId) return;
+      ridesRef.child(activeRideId).update({ status: 'completed', completedAt: Date.now() });
+      activeRideId = null; activeRideData = null;
+      document.getElementById('active-ride-card').classList.add('hidden');
+      document.getElementById('active-ride-card').classList.remove('flex');
+      document.getElementById('requests-section').classList.remove('hidden');
+      renderRides();
+    }
+
+    window.addEventListener('beforeunload', () => {
+      if (profile) driversRef.child(profile.id).update({ online: false });
+    });
+
+    profile = loadProfile();
+    if (profile && profile.id) showDashboard();
+  </script>
+</body>
+</html>
