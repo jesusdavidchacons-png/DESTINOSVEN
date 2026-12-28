@@ -2,155 +2,314 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>DESTINOSVEN — Movilidad Privada</title>
-  <link rel="manifest" href="manifest.json" />
-  <meta name="theme-color" content="#10b981" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="DESTINOSVEN" />
-  <link rel="apple-touch-icon" href="https://via.placeholder.com/192/10b981/000000?text=DV" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>CorderoVoy — Tu pueblo en movimiento</title>
+  <meta name="theme-color" content="#0a0a0a" />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     * { font-family: 'Inter', sans-serif; -webkit-tap-highlight-color: transparent; }
-    .font-display { font-family: 'Bebas Neue', sans-serif; letter-spacing: 0.06em; }
-    body { background: #070707; color: #f5f5f5; }
+    body { background: #0a0a0a; color: #f5f5f5; overflow-x: hidden; }
+    .fade-out { opacity: 0; pointer-events: none; transition: opacity 0.5s ease; }
   </style>
 </head>
-<body class="min-h-screen flex flex-col items-center justify-center p-5 relative overflow-hidden">
+<body class="min-h-screen flex flex-col">
 
-  <div class="pointer-events-none fixed -top-40 -left-40 w-96 h-96 rounded-full bg-emerald-500/10 blur-[120px]"></div>
-  <div class="pointer-events-none fixed -bottom-40 -right-40 w-96 h-96 rounded-full bg-white/5 blur-[120px]"></div>
+  <!-- ========================================================= -->
+  <!-- 1. PANTALLA DE INTRO CON VIDEO (CorderoVoy.mp4)           -->
+  <!-- ========================================================= -->
+  <div id="introOverlay" class="fixed inset-0 z-50 bg-black flex items-center justify-center">
+    <video
+      id="introVideo"
+      src="CorderoVoy.mp4"
+      class="w-full h-full object-cover"
+      autoplay
+      muted
+      playsinline
+      preload="auto"
+    ></video>
 
-  <main class="w-full max-w-md flex flex-col gap-6 relative z-10">
+    <!-- Botón discreto para saltar la intro -->
+    <button
+      onclick="cerrarIntro()"
+      class="absolute top-6 right-5 px-4 py-1.5 rounded-full bg-black/50 backdrop-blur-md border border-white/20 text-xs font-semibold text-white/90 hover:bg-black/80 transition"
+    >
+      Saltar
+    </button>
+  </div>
 
-    <header class="text-center flex flex-col items-center gap-2">
-      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/5 border border-white/10 text-[11px] font-medium text-white/70">
-        <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
-        <span>Plataforma en línea</span>
+  <!-- ========================================================= -->
+  <!-- 2. CONTENIDO PRINCIPAL (INDEX SUPER APP)                  -->
+  <!-- ========================================================= -->
+  <div id="mainApp" class="w-full max-w-md mx-auto flex-1 flex flex-col px-4 pt-6 pb-8 gap-6">
+
+    <!-- Header minimalista -->
+    <header class="flex items-center justify-between">
+      <div>
+        <div class="flex items-center gap-2">
+          <span class="text-2xl font-extrabold tracking-tight text-white">Cordero<span class="text-emerald-400">Voy</span></span>
+        </div>
+        <p class="text-[11px] text-white/50 flex items-center gap-1 mt-0.5">
+          <span class="inline-block w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+          Cordero, Táchira
+        </p>
       </div>
-      <h1 class="font-display text-6xl leading-none text-white mt-2">DESTINOSVEN</h1>
-      <p class="text-sm text-white/55 max-w-xs">
-        Elige cómo quieres ingresar para iniciar o gestionar tu viaje en tiempo real.
-      </p>
+
+      <div class="flex items-center gap-2">
+        <a
+          href="conductor.html"
+          class="px-3 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-[11px] font-semibold text-white/80 transition"
+        >
+          Conductor
+        </a>
+        <a
+          href="admin.html"
+          class="px-2.5 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-[11px] font-semibold text-white/50 transition"
+          title="Administración"
+        >
+          Admin
+        </a>
+      </div>
     </header>
 
-    <button id="btn-install-app" onclick="triggerInstall()"
-            class="w-full py-3.5 px-4 rounded-2xl bg-emerald-500 text-black font-bold text-sm flex items-center justify-center gap-2 shadow-lg shadow-emerald-500/20 hover:bg-emerald-400 active:scale-[0.99] transition">
-      <span>📲 Instalar app en tu teléfono</span>
-    </button>
-
-    <div class="flex flex-col gap-3.5">
-
-      <a href="pasajero.html"
-         class="group p-5 rounded-3xl bg-[#111111] border border-white/10 hover:border-emerald-400/60 hover:bg-[#151515] active:scale-[0.99] transition flex items-center gap-4">
-        <div class="w-14 h-14 rounded-2xl bg-emerald-500/10 border border-emerald-400/20 flex items-center justify-center text-2xl shrink-0">
-          🚗
-        </div>
-        <div class="flex-1 min-w-0">
-          <div class="text-base font-bold text-white flex items-center justify-between">
-            <span>Soy Pasajero</span>
-            <span class="text-white/30 group-hover:text-emerald-400 transition">→</span>
-          </div>
-          <p class="text-xs text-white/55 mt-0.5">
-            Busca tu destino, elige moto, carro o camioneta y pide en vivo.
-          </p>
-        </div>
-      </a>
-
-      <a href="conductor.html"
-         class="group p-5 rounded-3xl bg-[#111111] border border-white/10 hover:border-white/40 hover:bg-[#151515] active:scale-[0.99] transition flex items-center gap-4">
-        <div class="w-14 h-14 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center text-2xl shrink-0">
-          🛞
-        </div>
-        <div class="flex-1 min-w-0">
-          <div class="text-base font-bold text-white flex items-center justify-between">
-            <span>Soy Conductor</span>
-            <span class="text-white/30 group-hover:text-white transition">→</span>
-          </div>
-          <p class="text-xs text-white/55 mt-0.5">
-            Registra tu perfil y vehículo, transmite tu GPS y acepta carreras.
-          </p>
-        </div>
-      </a>
-
-      <a href="admin.html"
-         class="mt-1 py-3 px-4 rounded-2xl bg-white/5 border border-white/10 hover:border-emerald-400/40 text-xs font-semibold text-white/70 hover:text-white flex items-center justify-between transition">
-        <span>Panel Administrador (Aprobar conductores)</span>
-        <span class="text-emerald-400">Abrir →</span>
-      </a>
-
-    </div>
-
-    <footer class="text-center text-[11px] text-white/35 mt-1">
-      destinosven.org · Movilidad privada en tiempo real
-    </footer>
-
-  </main>
-
-  <div id="ios-modal" class="hidden fixed inset-0 bg-black/80 backdrop-blur-sm z-50 items-center justify-center p-5">
-    <div class="w-full max-w-sm bg-[#141414] border border-white/15 rounded-3xl p-5 flex flex-col gap-3 text-sm">
-      <div class="flex items-center justify-between">
-        <strong class="text-base text-white">Instalar en iPhone</strong>
-        <button onclick="closeIosModal()" class="text-white/50 hover:text-white text-lg px-2">✕</button>
+    <!-- Hero principal (Motor actual: Transporte) -->
+    <section class="bg-[#141414] border border-white/10 rounded-3xl p-5 flex flex-col gap-4">
+      <div>
+        <span class="text-[11px] uppercase tracking-widest text-emerald-400 font-bold">Activo en Cordero</span>
+        <h1 class="text-xl font-extrabold text-white mt-1">¿A dónde vas hoy?</h1>
+        <p class="text-xs text-white/60 mt-1">Pide moto, carro o camioneta verificada en segundos.</p>
       </div>
-      <p class="text-xs text-white/70 leading-relaxed">
-        Para agregar <strong>DESTINOSVEN</strong> como app en tu pantalla de inicio:
-      </p>
-      <ol class="text-xs text-white/80 flex flex-col gap-2 list-decimal list-inside bg-black/40 p-3.5 rounded-2xl border border-white/10">
-        <li>Abre esta página en <strong>Safari</strong>.</li>
-        <li>Toca el botón <strong>Compartir</strong> (cuadrado con flecha hacia arriba).</li>
-        <li>Selecciona <strong>"Agregar a inicio"</strong> y pulsa <strong>Agregar</strong>.</li>
-      </ol>
-      <button onclick="closeIosModal()" class="w-full py-3 rounded-2xl bg-emerald-500 text-black font-bold text-xs mt-1">
-        Entendido
-      </button>
+
+      <a
+        href="pasajero.html"
+        class="w-full flex items-center justify-between bg-white text-black font-bold text-sm px-4 py-3.5 rounded-2xl hover:bg-neutral-200 active:scale-[0.98] transition"
+      >
+        <span class="flex items-center gap-2.5">
+          <span class="text-base">📍</span>
+          <span>Pedir un viaje ahora</span>
+        </span>
+        <span class="text-lg leading-none">→</span>
+      </a>
+    </section>
+
+    <!-- Cuadrícula de servicios (Visión Super App) -->
+    <section class="flex flex-col gap-3">
+      <div class="flex items-center justify-between px-1">
+        <h2 class="text-xs uppercase tracking-widest text-white/50 font-bold">Servicios</h2>
+      </div>
+
+      <div class="grid grid-cols-2 gap-3">
+
+        <!-- 1. Transporte (ACTIVO) -->
+        <a
+          href="pasajero.html"
+          class="bg-[#141414] border border-emerald-500/40 rounded-2xl p-4 flex flex-col justify-between gap-3 hover:border-emerald-400 transition active:scale-[0.98]"
+        >
+          <div class="flex items-start justify-between">
+            <span class="text-2xl">🚗</span>
+            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400">Activo</span>
+          </div>
+          <div>
+            <h3 class="text-sm font-bold text-white">Transporte</h3>
+            <p class="text-[11px] text-white/55 mt-0.5">Moto, carro y camioneta</p>
+          </div>
+        </a>
+
+        <!-- 2. Mandados -->
+        <button
+          onclick="abrirProximamente('Mandados y Encomiendas', 'Envía llaves, sobres, medicinas o compras en moto dentro de Cordero.')"
+          class="text-left bg-[#121212] border border-white/10 rounded-2xl p-4 flex flex-col justify-between gap-3 hover:border-white/25 transition active:scale-[0.98]"
+        >
+          <div class="flex items-start justify-between">
+            <span class="text-2xl opacity-80">📦</span>
+            <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-white/10 text-white/50">Pronto</span>
+          </div>
+          <div>
+            <h3 class="text-sm font-bold text-white/90">Mandados</h3>
+            <p class="text-[11px] text-white/45 mt-0.5">Envíos rápidos en moto</p>
+          </div>
+        </button>
+
+        <!-- 3. Delivery -->
+        <button
+          onclick="abrirProximamente('Delivery Local', 'Comida, panaderías, farmacias y abastos de Cordero directo a tu puerta.')"
+          class="text-left bg-[#121212] border border-white/10 rounded-2xl p-4 flex flex-col justify-between gap-3 hover:border-white/25 transition active:scale-[0.98]"
+        >
+          <div class="flex items-start justify-between">
+            <span class="text-2xl opacity-80">🍔</span>
+            <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-white/10 text-white/50">Pronto</span>
+          </div>
+          <div>
+            <h3 class="text-sm font-bold text-white/90">Delivery</h3>
+            <p class="text-[11px] text-white/45 mt-0.5">Comida y farmacias</p>
+          </div>
+        </button>
+
+        <!-- 4. Oficios -->
+        <button
+          onclick="abrirProximamente('Servicios y Oficios', 'Directorio verificado de electricistas, plomeros, mecánicos y técnicos del pueblo.')"
+          class="text-left bg-[#121212] border border-white/10 rounded-2xl p-4 flex flex-col justify-between gap-3 hover:border-white/25 transition active:scale-[0.98]"
+        >
+          <div class="flex items-start justify-between">
+            <span class="text-2xl opacity-80">🛠️</span>
+            <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-white/10 text-white/50">Pronto</span>
+          </div>
+          <div>
+            <h3 class="text-sm font-bold text-white/90">Oficios</h3>
+            <p class="text-[11px] text-white/45 mt-0.5">Técnicos verificados</p>
+          </div>
+        </button>
+
+        <!-- 5. Terrenos y Casas -->
+        <button
+          onclick="abrirProximamente('Terrenos y Casas', 'Compra, venta y alquiler de inmuebles y terrenos verificados en Cordero.')"
+          class="text-left bg-[#121212] border border-white/10 rounded-2xl p-4 flex flex-col justify-between gap-3 hover:border-white/25 transition active:scale-[0.98]"
+        >
+          <div class="flex items-start justify-between">
+            <span class="text-2xl opacity-80">🏡</span>
+            <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-white/10 text-white/50">Pronto</span>
+          </div>
+          <div>
+            <h3 class="text-sm font-bold text-white/90">Terrenos y Casas</h3>
+            <p class="text-[11px] text-white/45 mt-0.5">Compra, venta y alquiler</p>
+          </div>
+        </button>
+
+        <!-- 6. Vehículos -->
+        <button
+          onclick="abrirProximamente('Compra y Venta de Vehículos', 'Publica o busca carros y motos verificados en el municipio.')"
+          class="text-left bg-[#121212] border border-white/10 rounded-2xl p-4 flex flex-col justify-between gap-3 hover:border-white/25 transition active:scale-[0.98]"
+        >
+          <div class="flex items-start justify-between">
+            <span class="text-2xl opacity-80">🚘</span>
+            <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-white/10 text-white/50">Pronto</span>
+          </div>
+          <div>
+            <h3 class="text-sm font-bold text-white/90">Vehículos</h3>
+            <p class="text-[11px] text-white/45 mt-0.5">Carros y motos locales</p>
+          </div>
+        </button>
+
+      </div>
+    </section>
+
+    <!-- Banner de confianza local -->
+    <section class="bg-[#121212] border border-white/10 rounded-2xl p-4 flex flex-col gap-3">
+      <div class="flex items-start gap-3">
+        <span class="text-lg">🛡️</span>
+        <div>
+          <h3 class="text-xs font-bold text-white">Confianza y verificación local</h3>
+          <p class="text-[11px] text-white/55 mt-0.5 leading-relaxed">
+            Cada conductor en CorderoVoy está registrado con cédula, foto y placa para tu tranquilidad.
+          </p>
+        </div>
+      </div>
+      <a
+        href="conductor.html"
+        class="w-full text-center py-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-semibold text-white transition"
+      >
+        ¿Tienes moto o carro? Únete como fundador
+      </a>
+    </section>
+
+    <!-- Footer legal (Google Play) -->
+    <footer class="mt-auto pt-2 flex items-center justify-between text-[11px] text-white/40 px-1">
+      <span>© 2026 CorderoVoy</span>
+      <a href="privacidad.html" class="hover:text-white underline underline-offset-2 transition">
+        Política de Privacidad
+      </a>
+    </footer>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- 3. MODAL PARA SECCIONES "PRÓXIMAMENTE"                    -->
+  <!-- ========================================================= -->
+  <div id="modalProximo" class="fixed inset-0 z-40 hidden items-end sm:items-center justify-center bg-black/70 backdrop-blur-sm p-4">
+    <div class="w-full max-w-sm bg-[#161616] border border-white/10 rounded-3xl p-6 flex flex-col gap-4">
+      <div class="flex items-center justify-between">
+        <span class="text-[10px] uppercase tracking-widest font-bold text-emerald-400">Próximamente</span>
+        <button onclick="cerrarModal()" class="text-white/50 hover:text-white text-lg leading-none">✕</button>
+      </div>
+      <div>
+        <h3 id="modalTitulo" class="text-lg font-extrabold text-white"></h3>
+        <p id="modalDesc" class="text-xs text-white/65 mt-1.5 leading-relaxed"></p>
+      </div>
+      <div class="flex flex-col gap-2 pt-1">
+        <a
+          id="modalWhatsapp"
+          href="#"
+          target="_blank"
+          rel="noopener"
+          class="w-full text-center py-3 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-black font-bold text-xs transition"
+        >
+          Quiero registrarme o saber más por WhatsApp
+        </a>
+        <button
+          onclick="cerrarModal()"
+          class="w-full py-2.5 rounded-2xl bg-white/5 hover:bg-white/10 text-xs font-semibold text-white/80 transition"
+        >
+          Entendido
+        </button>
+      </div>
     </div>
   </div>
 
   <script>
-    if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.register('sw.js').catch(() => {});
+    // Coloca aquí tu número de WhatsApp con código de país (sin + ni espacios)
+    const WHATSAPP_NUMERO = '584140000000';
+
+    const introOverlay = document.getElementById('introOverlay');
+    const introVideo = document.getElementById('introVideo');
+
+    function cerrarIntro() {
+      if (!introOverlay || introOverlay.classList.contains('fade-out')) return;
+      introOverlay.classList.add('fade-out');
+      setTimeout(() => {
+        introOverlay.style.display = 'none';
+        if (introVideo) introVideo.pause();
+      }, 500);
     }
 
-    let deferredPrompt = null;
-    const installBtn = document.getElementById('btn-install-app');
-    const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
-    if (isStandalone) installBtn.classList.add('hidden');
-
-    window.addEventListener('beforeinstallprompt', (e) => {
-      e.preventDefault();
-      deferredPrompt = e;
-      if (!isStandalone) installBtn.classList.remove('hidden');
-    });
-
-    window.addEventListener('appinstalled', () => {
-      deferredPrompt = null;
-      installBtn.classList.add('hidden');
-    });
-
-    function triggerInstall() {
-      const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
-      if (deferredPrompt) {
-        deferredPrompt.prompt();
-        deferredPrompt.userChoice.finally(() => { deferredPrompt = null; });
-      } else if (isIOS) {
-        const modal = document.getElementById('ios-modal');
-        modal.classList.remove('hidden');
-        modal.classList.add('flex');
-      } else {
-        alert('Para instalar: toca el menú (⋮) de tu navegador y elige "Instalar aplicación" o "Agregar a la pantalla principal".');
-      }
+    // Cerrar intro automáticamente cuando termine el video
+    if (introVideo) {
+      introVideo.addEventListener('ended', cerrarIntro);
+      // Si el archivo no carga o falla en algún navegador, no bloquear la app
+      introVideo.addEventListener('error', cerrarIntro);
+      // Seguro de tiempo máximo (por si el video es muy largo o se congela en móvil)
+      setTimeout(() => {
+        if (introVideo.paused && introVideo.currentTime === 0) {
+          cerrarIntro();
+        }
+      }, 2500);
+    } else {
+      cerrarIntro();
     }
 
-    function closeIosModal() {
-      const modal = document.getElementById('ios-modal');
+    // Modal "Próximamente"
+    const modal = document.getElementById('modalProximo');
+    const modalTitulo = document.getElementById('modalTitulo');
+    const modalDesc = document.getElementById('modalDesc');
+    const modalWhatsapp = document.getElementById('modalWhatsapp');
+
+    function abrirProximamente(titulo, descripcion) {
+      modalTitulo.textContent = titulo;
+      modalDesc.textContent = descripcion;
+      const msg = encodeURIComponent(`Hola, me interesa información sobre la sección "${titulo}" en CorderoVoy.`);
+      modalWhatsapp.href = `https://wa.me/${WHATSAPP_NUMERO}?text=${msg}`;
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function cerrarModal() {
       modal.classList.add('hidden');
       modal.classList.remove('flex');
     }
+
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal) cerrarModal();
+    });
   </script>
 </body>
 </html>
