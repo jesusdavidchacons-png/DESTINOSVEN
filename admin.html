@@ -23,7 +23,7 @@
         <p class="text-xs text-white/50">Aprueba, pausa o bloquea unidades en tiempo real.</p>
       </div>
       <div class="flex items-center gap-3">
-        <a href="index.html" class="text-[11px] text-white/50 hover:text-white">← Inicio</a>
+        <a href="app.html" class="text-[11px] text-white/50 hover:text-white">← Inicio</a>
         <div class="flex items-center gap-1.5">
           <span id="fb-dot" class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
           <span class="text-[11px] font-semibold text-white/70" id="total-drivers">0 total</span>
@@ -39,9 +39,7 @@
     </div>
 
     <div id="drivers-list" class="flex flex-col gap-3">
-      <div class="p-8 border border-dashed border-white/10 rounded-3xl text-center text-xs text-white/50">
-        Cargando conductores...
-      </div>
+      <div class="p-8 border border-dashed border-white/10 rounded-3xl text-center text-xs text-white/50">Cargando conductores...</div>
     </div>
 
   </div>
@@ -61,19 +59,14 @@
     const db = firebase.database();
     const driversRef = db.ref('drivers');
 
-    const typeLabels = { pequeno: '🚗 Carro pequeño', camioneta: '🚙 Camioneta', suv: '🚐 SUV' };
+    const typeLabels = { moto: '🏍️ Moto', carro: '🚗 Carro pequeño', camioneta: '🚙 Camioneta' };
     let allDrivers = {}, currentFilter = 'all';
 
     db.ref('.info/connected').on('value', (s) => {
-      document.getElementById('fb-dot').className = s.val()
-        ? 'w-2.5 h-2.5 rounded-full bg-emerald-400'
-        : 'w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse';
+      document.getElementById('fb-dot').className = s.val() ? 'w-2.5 h-2.5 rounded-full bg-emerald-400' : 'w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse';
     });
 
-    driversRef.on('value', (snap) => {
-      allDrivers = snap.val() || {};
-      render();
-    });
+    driversRef.on('value', (snap) => { allDrivers = snap.val() || {}; render(); });
 
     function setFilter(f) {
       currentFilter = f;
@@ -87,8 +80,7 @@
 
     function updateStatus(id, status) {
       driversRef.child(id).update({
-        status,
-        approved: status === 'approved',
+        status, approved: status === 'approved',
         online: status === 'approved' ? (allDrivers[id]?.online || false) : false,
         reviewedAt: Date.now()
       });
@@ -97,7 +89,6 @@
     function render() {
       const entries = Object.entries(allDrivers);
       document.getElementById('total-drivers').textContent = `${entries.length} total`;
-
       const filtered = entries.filter(([_, d]) => {
         const st = d.status || (d.approved ? 'approved' : 'pending');
         return currentFilter === 'all' ? true : st === currentFilter;
@@ -116,7 +107,6 @@
           : st === 'blocked'
             ? '<span class="px-2.5 py-0.5 rounded-full bg-red-500/20 text-red-400 text-[10px] font-bold">BLOQUEADO</span>'
             : '<span class="px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-400 text-[10px] font-bold">PENDIENTE</span>';
-
         const phoneClean = (d.phone || '').replace(/\D/g, '');
         const waLink = phoneClean ? `https://wa.me/${phoneClean}` : '#';
         const onlineDot = d.online ? '<span class="text-emerald-400">● En línea</span>' : '<span class="text-white/40">● Desconectado</span>';
@@ -140,8 +130,7 @@
               <button onclick="updateStatus('${id}','pending')" class="py-2.5 rounded-2xl bg-white/10 text-white hover:bg-white/15 transition">Pausar</button>
               <button onclick="updateStatus('${id}','blocked')" class="py-2.5 rounded-2xl bg-red-500/20 text-red-400 hover:bg-red-500/30 transition">Bloquear</button>
             </div>
-          </div>
-        `;
+          </div>`;
       }).join('');
     }
   </script>
