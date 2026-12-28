@@ -20,13 +20,18 @@
     <div class="relative flex-1 bg-[#141619]">
       <div id="map" class="w-full h-full"></div>
 
-      <div class="absolute top-4 left-4 right-4 flex items-center justify-between z-10 pointer-events-none">
-        <div class="px-3 py-1.5 rounded-full bg-black/80 border border-white/10 text-[11px] flex items-center gap-2">
-          <span id="gps-dot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
-          <span id="gps-status">Activando GPS...</span>
-        </div>
-        <div class="px-3 py-1.5 rounded-full bg-black/80 border border-white/10 text-[11px]">
-          <span id="nearby-count" class="text-emerald-400 font-bold">0</span> cerca · <strong id="rate-badge">Bs 50</strong>
+      <div class="absolute top-4 left-4 right-4 flex items-center justify-between z-20 gap-2">
+        <a href="app.html" class="px-3 py-1.5 rounded-full bg-black/85 border border-white/15 text-[11px] font-semibold text-white hover:bg-black transition">
+          ← Inicio
+        </a>
+        <div class="flex items-center gap-1.5 pointer-events-none">
+          <div class="px-2.5 py-1.5 rounded-full bg-black/80 border border-white/10 text-[10px] flex items-center gap-1.5">
+            <span id="gps-dot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+            <span id="gps-status">GPS...</span>
+          </div>
+          <div class="px-2.5 py-1.5 rounded-full bg-black/80 border border-white/10 text-[10px]">
+            <span id="nearby-count" class="text-emerald-400 font-bold">0</span> cerca · <strong id="rate-badge">Bs 50</strong>
+          </div>
         </div>
       </div>
 
@@ -40,7 +45,7 @@
       <div id="step-booking" class="flex flex-col gap-3">
         <div class="flex items-center justify-between">
           <h1 class="text-lg font-bold">¿A dónde vamos?</h1>
-          <a href="app.html" class="text-[11px] text-white/45 hover:text-white">← Inicio</a>
+          <span class="text-[11px] text-white/40">Toca el mapa o escribe</span>
         </div>
 
         <div class="relative flex flex-col gap-2 bg-[#1a1a1a] p-3 rounded-2xl border border-white/5">
@@ -105,7 +110,7 @@
       <div id="step-searching" class="hidden py-6 text-center flex flex-col items-center gap-3">
         <div class="w-11 h-11 rounded-full border-4 border-white/10 border-t-emerald-400 animate-spin"></div>
         <div class="text-sm font-bold">Buscando conductor disponible...</div>
-        <button onclick="cancelRide()" class="px-4 py-2 rounded-xl bg-white/10 text-xs font-semibold">Cancelar</button>
+        <button onclick="openCancelModal()" class="px-5 py-2.5 rounded-xl bg-red-500/20 text-red-400 border border-red-500/30 text-xs font-bold">Cancelar carrera</button>
       </div>
 
       <div id="step-assigned" class="hidden flex-col gap-3">
@@ -137,11 +142,40 @@
           <a id="wa-btn" href="#" target="_blank" class="py-3 rounded-2xl bg-white/10 text-white font-bold text-xs text-center">WhatsApp</a>
         </div>
 
-        <button onclick="cancelRide()" class="w-full py-2.5 rounded-2xl bg-white/5 border border-white/10 text-xs text-white/60 font-semibold">
-          Cancelar / Nueva carrera
+        <button onclick="openCancelModal()" class="w-full py-2.5 rounded-2xl bg-red-500/15 border border-red-500/25 text-xs text-red-400 font-bold">
+          Cancelar carrera
         </button>
       </div>
 
+    </div>
+  </div>
+
+  <div id="cancel-modal" class="hidden fixed inset-0 bg-black/85 backdrop-blur-sm z-50 items-center justify-center p-4">
+    <div class="w-full max-w-sm bg-[#141414] border border-white/15 rounded-3xl p-5 flex flex-col gap-3">
+      <div class="flex items-center justify-between">
+        <strong class="text-base text-white">¿Por qué cancelas?</strong>
+        <button onclick="closeCancelModal()" class="text-white/50 hover:text-white text-lg px-2">✕</button>
+      </div>
+      <p class="text-xs text-white/60">Selecciona un motivo para finalizar la carrera:</p>
+
+      <div class="flex flex-col gap-2 text-xs">
+        <button onclick="selectCancelReason('El conductor tarda demasiado o no se mueve')" class="cancel-opt text-left p-3.5 rounded-2xl bg-black/50 border border-white/10 hover:border-red-400/50 transition">
+          El conductor tarda demasiado o no se mueve
+        </button>
+        <button onclick="selectCancelReason('Cambié de planes / Ya no necesito el viaje')" class="cancel-opt text-left p-3.5 rounded-2xl bg-black/50 border border-white/10 hover:border-red-400/50 transition">
+          Cambié de planes / Ya no necesito el viaje
+        </button>
+        <button onclick="selectCancelReason('Acordé otro transporte o me equivoqué de destino')" class="cancel-opt text-left p-3.5 rounded-2xl bg-black/50 border border-white/10 hover:border-red-400/50 transition">
+          Acordé otro transporte o me equivoqué de destino
+        </button>
+      </div>
+
+      <p id="cancel-error" class="hidden text-xs text-red-400 font-medium">Elige un motivo para confirmar.</p>
+
+      <div class="grid grid-cols-2 gap-2 pt-1">
+        <button onclick="closeCancelModal()" class="py-3 rounded-2xl bg-white/10 text-xs font-semibold">Volver</button>
+        <button onclick="confirmCancelRide()" class="py-3 rounded-2xl bg-red-500 text-white text-xs font-bold">Confirmar</button>
+      </div>
     </div>
   </div>
 
@@ -181,6 +215,7 @@
     const db = firebase.database();
     const ridesRef = db.ref('rides');
     const driversRef = db.ref('drivers');
+    const ACTIVE_RIDE_KEY = 'destinosven_active_ride_passenger';
 
     const RATE_BS = 50;
     const FARES = {
@@ -203,6 +238,7 @@
     let driverMarkers = {};
     let originCoords = DEFAULT_CENTER, destPlace = null, distanceKm = 1.0, durationMin = 4, selectedVehicle = 'carro';
     let activeRideId = null, activeListener = null, chatListener = null, acTimer = null, lastPickupEtaFetch = 0;
+    let selectedCancelReason = '';
 
     function approxKm(a, b) {
       const R = 6371, dLat = (b.lat - a.lat) * Math.PI / 180, dLng = (b.lng - a.lng) * Math.PI / 180;
@@ -338,6 +374,7 @@
 
       centerGPS();
       listenLiveDrivers();
+      restoreActiveRide();
     };
 
     function listenLiveDrivers() {
@@ -392,7 +429,7 @@
         if (destPlace) calcRouteNewAPI();
       }, () => {
         document.getElementById('gps-dot').className = 'w-2 h-2 rounded-full bg-red-500';
-        document.getElementById('gps-status').textContent = 'GPS sin permiso';
+        document.getElementById('gps-status').textContent = 'Sin GPS';
       }, { enableHighAccuracy: true });
     }
 
@@ -515,39 +552,26 @@
       updatePrices();
     }
 
-    function requestRide() {
-      const origin = document.getElementById('input-origin').value.trim() || 'Ubicación GPS';
-      const dest = document.getElementById('input-dest').value.trim();
-      if (!dest) return document.getElementById('input-dest').focus();
+    function attachRideListener(rideId) {
+      activeRideId = rideId;
+      localStorage.setItem(ACTIVE_RIDE_KEY, rideId);
+      listenChat(rideId);
 
-      const total = Number(getPrice(selectedVehicle).toFixed(2));
-      const pay = document.getElementById('payment-method').value;
-      const phone = document.getElementById('passenger-phone').value.trim();
-      const ref = ridesRef.push();
-      activeRideId = ref.key;
-
-      ref.set({
-        origin, dest, total, pay, phone, type: selectedVehicle,
-        dist: `${distanceKm.toFixed(1)} km`,
-        eta: `~${durationMin} min`,
-        lat: originCoords.lat, lng: originCoords.lng,
-        destLat: destPlace ? destPlace.lat : null,
-        destLng: destPlace ? destPlace.lng : null,
-        status: 'searching', createdAt: Date.now()
-      });
-
-      document.getElementById('step-booking').classList.add('hidden');
-      document.getElementById('step-searching').classList.remove('hidden');
-
-      listenChat(activeRideId);
-
-      if (activeListener) ridesRef.child(activeRideId).off('value', activeListener);
+      const ref = ridesRef.child(rideId);
+      if (activeListener) ref.off('value', activeListener);
       activeListener = ref.on('value', (snap) => {
         const d = snap.val();
-        if (!d) return;
-        if (d.status === 'assigned' || d.status === 'in_progress') {
+        if (!d) { resetRideUI(); return; }
+
+        if (d.status === 'searching') {
+          document.getElementById('step-booking').classList.add('hidden');
+          document.getElementById('step-assigned').classList.add('hidden');
+          document.getElementById('step-searching').classList.remove('hidden');
+        } else if (d.status === 'assigned' || d.status === 'in_progress') {
+          document.getElementById('step-booking').classList.add('hidden');
           document.getElementById('step-searching').classList.add('hidden');
           document.getElementById('step-assigned').classList.remove('hidden');
+          document.getElementById('step-assigned').classList.add('flex');
           document.getElementById('ride-stage-label').textContent = d.status === 'in_progress'
             ? `Viaje en curso (${d.eta || ''})`
             : 'Conductor en camino';
@@ -567,22 +591,102 @@
             updatePickupEta(d.driverLat, d.driverLng, d.vehicleType || d.type);
           }
         } else if (d.status === 'completed' || d.status === 'cancelled') {
-          cancelRide();
+          resetRideUI();
         }
       });
     }
 
-    function cancelRide() {
-      if (activeRideId) {
-        ridesRef.child(activeRideId).update({ status: 'cancelled' });
-        ridesRef.child(activeRideId).off('value', activeListener);
-        if (chatListener) ridesRef.child(activeRideId).child('chat').off('value', chatListener);
-        activeRideId = null;
+    function restoreActiveRide() {
+      const savedId = localStorage.getItem(ACTIVE_RIDE_KEY);
+      if (!savedId) return;
+      ridesRef.child(savedId).once('value', (snap) => {
+        const d = snap.val();
+        if (d && (d.status === 'searching' || d.status === 'assigned' || d.status === 'in_progress')) {
+          attachRideListener(savedId);
+        } else {
+          localStorage.removeItem(ACTIVE_RIDE_KEY);
+        }
+      });
+    }
+
+    function requestRide() {
+      const origin = document.getElementById('input-origin').value.trim() || 'Ubicación GPS';
+      const dest = document.getElementById('input-dest').value.trim();
+      if (!dest) return document.getElementById('input-dest').focus();
+
+      const total = Number(getPrice(selectedVehicle).toFixed(2));
+      const pay = document.getElementById('payment-method').value;
+      const phone = document.getElementById('passenger-phone').value.trim();
+      const ref = ridesRef.push();
+
+      ref.set({
+        origin, dest, total, pay, phone, type: selectedVehicle,
+        dist: `${distanceKm.toFixed(1)} km`,
+        eta: `~${durationMin} min`,
+        lat: originCoords.lat, lng: originCoords.lng,
+        destLat: destPlace ? destPlace.lat : null,
+        destLng: destPlace ? destPlace.lng : null,
+        status: 'searching', createdAt: Date.now()
+      });
+
+      attachRideListener(ref.key);
+    }
+
+    function openCancelModal() {
+      selectedCancelReason = '';
+      document.getElementById('cancel-error').classList.add('hidden');
+      document.querySelectorAll('.cancel-opt').forEach(btn => {
+        btn.className = 'cancel-opt text-left p-3.5 rounded-2xl bg-black/50 border border-white/10 hover:border-red-400/50 transition';
+      });
+      const m = document.getElementById('cancel-modal');
+      m.classList.remove('hidden'); m.classList.add('flex');
+    }
+
+    function closeCancelModal() {
+      const m = document.getElementById('cancel-modal');
+      m.classList.add('hidden'); m.classList.remove('flex');
+    }
+
+    function selectCancelReason(reason) {
+      selectedCancelReason = reason;
+      document.getElementById('cancel-error').classList.add('hidden');
+      document.querySelectorAll('.cancel-opt').forEach(btn => {
+        const active = btn.textContent.trim() === reason;
+        btn.className = active
+          ? 'cancel-opt text-left p-3.5 rounded-2xl bg-red-500/20 border-2 border-red-400 text-white font-semibold transition'
+          : 'cancel-opt text-left p-3.5 rounded-2xl bg-black/50 border border-white/10 text-white/70 transition';
+      });
+    }
+
+    function confirmCancelRide() {
+      if (!selectedCancelReason) {
+        document.getElementById('cancel-error').classList.remove('hidden');
+        return;
       }
+      if (activeRideId) {
+        ridesRef.child(activeRideId).update({
+          status: 'cancelled',
+          cancelledBy: 'passenger',
+          cancelReason: selectedCancelReason,
+          cancelledAt: Date.now()
+        });
+      }
+      closeCancelModal();
+      resetRideUI();
+    }
+
+    function resetRideUI() {
+      if (activeRideId) {
+        if (activeListener) ridesRef.child(activeRideId).off('value', activeListener);
+        if (chatListener) ridesRef.child(activeRideId).child('chat').off('value', chatListener);
+      }
+      localStorage.removeItem(ACTIVE_RIDE_KEY);
+      activeRideId = null;
       if (activeDriverMarker) { activeDriverMarker.setMap(null); activeDriverMarker = null; }
       closeChat();
       document.getElementById('step-searching').classList.add('hidden');
       document.getElementById('step-assigned').classList.add('hidden');
+      document.getElementById('step-assigned').classList.remove('flex');
       document.getElementById('step-booking').classList.remove('hidden');
     }
 
@@ -625,6 +729,13 @@
       ridesRef.child(activeRideId).child('chat').push({ sender: 'passenger', text, ts: Date.now() });
       inp.value = '';
     }
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') {
+        centerGPS();
+        restoreActiveRide();
+      }
+    });
 
     document.addEventListener('click', (e) => {
       if (!e.target.closest('#input-dest') && !e.target.closest('#dest-suggestions')) {
