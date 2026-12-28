@@ -15,9 +15,8 @@
 </head>
 <body class="min-h-screen flex flex-col items-center justify-center p-0 sm:p-4">
 
-  <div class="w-full max-w-md h-screen sm:h-[800px] bg-[#0f0f0f] sm:rounded-[32px] overflow-hidden sm:border border-white/10 flex flex-col">
+  <div class="w-full max-w-md h-screen sm:h-[820px] bg-[#0f0f0f] sm:rounded-[32px] overflow-hidden sm:border border-white/10 flex flex-col">
 
-    <!-- Mapa -->
     <div class="relative flex-1 bg-[#141619]">
       <div id="map" class="w-full h-full"></div>
 
@@ -32,19 +31,18 @@
       </div>
 
       <button onclick="centerGPS()" title="Mi ubicación" class="absolute bottom-4 right-4 w-11 h-11 rounded-full bg-black/85 border border-white/15 flex items-center justify-center text-emerald-400 z-10 active:scale-95 transition">◎</button>
-      <div id="route-pill" class="hidden absolute bottom-4 left-4 px-3 py-1.5 rounded-full bg-emerald-500 text-black text-xs font-bold z-10">0 km</div>
+      <button onclick="toggleTraffic()" id="btn-traffic" title="Tráfico en vivo" class="absolute bottom-4 right-16 px-3 h-11 rounded-full bg-black/85 border border-emerald-400/50 text-[11px] font-bold text-emerald-400 z-10 active:scale-95 transition">Tráfico ON</button>
+      <div id="route-pill" class="hidden absolute bottom-4 left-4 px-3 py-1.5 rounded-full bg-emerald-500 text-black text-xs font-bold z-10">0 km · 0 min</div>
     </div>
 
-    <!-- Panel inferior -->
-    <div class="bg-[#121212] border-t border-white/10 rounded-t-[28px] p-5 flex flex-col gap-3 max-h-[64%] overflow-y-auto">
+    <div class="bg-[#121212] border-t border-white/10 rounded-t-[28px] p-5 flex flex-col gap-3 max-h-[65%] overflow-y-auto">
 
       <div id="step-booking" class="flex flex-col gap-3">
         <div class="flex items-center justify-between">
           <h1 class="text-lg font-bold">¿A dónde vamos?</h1>
-          <a href="index.html" class="text-[11px] text-white/45 hover:text-white">← Inicio</a>
+          <a href="app.html" class="text-[11px] text-white/45 hover:text-white">← Inicio</a>
         </div>
 
-        <!-- Origen y Destino -->
         <div class="relative flex flex-col gap-2 bg-[#1a1a1a] p-3 rounded-2xl border border-white/5">
           <div class="flex items-center gap-2.5">
             <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 shrink-0"></span>
@@ -60,31 +58,37 @@
                    class="w-full bg-transparent text-sm text-white placeholder-white/40 focus:outline-none" />
             <button id="btn-clear-dest" onclick="clearDest()" class="hidden text-xs text-white/40 hover:text-white px-1">✕</button>
           </div>
-
           <div id="dest-suggestions" class="hidden absolute left-0 right-0 top-full mt-2 bg-[#161616] border border-white/15 rounded-2xl overflow-hidden shadow-2xl z-50 max-h-56 overflow-y-auto"></div>
         </div>
 
-        <!-- Selector por tipo de vehículo -->
+        <div id="trip-eta-bar" class="hidden items-center justify-between px-3.5 py-2 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 text-xs">
+          <span class="text-white/75">Duración estimada (con tráfico):</span>
+          <strong class="text-emerald-400" id="trip-eta-text">-</strong>
+        </div>
+
         <div class="grid grid-cols-3 gap-2">
-          <button onclick="selectVehicle('pequeno')" id="veh-pequeno" class="p-3 rounded-2xl border-2 border-white bg-white/10 text-left">
-            <div class="text-xs font-bold">🚗 Pequeño</div>
-            <div class="text-[10px] text-white/50" id="cnt-pequeno">0 en línea</div>
-            <div class="text-xs font-bold text-emerald-400 mt-1" id="price-pequeno">$2.70</div>
+          <button onclick="selectVehicle('moto')" id="veh-moto" class="p-3 rounded-2xl border border-white/10 bg-[#1a1a1a] text-left">
+            <div class="text-xs font-bold">🏍️ Moto</div>
+            <div class="text-[10px] text-white/60">1 pas. · sin maleta</div>
+            <div class="text-[10px] text-white/45" id="cnt-moto">0 en línea</div>
+            <div class="text-xs font-bold mt-1" id="price-moto">$1.55</div>
+          </button>
+          <button onclick="selectVehicle('carro')" id="veh-carro" class="p-3 rounded-2xl border-2 border-white bg-white/10 text-left">
+            <div class="text-xs font-bold">🚗 Carro</div>
+            <div class="text-[10px] text-white/60">3 pas. · 2 maletas</div>
+            <div class="text-[10px] text-white/45" id="cnt-carro">0 en línea</div>
+            <div class="text-xs font-bold text-emerald-400 mt-1" id="price-carro">$2.65</div>
           </button>
           <button onclick="selectVehicle('camioneta')" id="veh-camioneta" class="p-3 rounded-2xl border border-white/10 bg-[#1a1a1a] text-left">
             <div class="text-xs font-bold">🚙 Camioneta</div>
-            <div class="text-[10px] text-white/50" id="cnt-camioneta">0 en línea</div>
-            <div class="text-xs font-bold mt-1" id="price-camioneta">$4.32</div>
-          </button>
-          <button onclick="selectVehicle('suv')" id="veh-suv" class="p-3 rounded-2xl border border-white/10 bg-[#1a1a1a] text-left">
-            <div class="text-xs font-bold">🚐 SUV</div>
-            <div class="text-[10px] text-white/50" id="cnt-suv">0 en línea</div>
-            <div class="text-xs font-bold mt-1" id="price-suv">$5.40</div>
+            <div class="text-[10px] text-white/60">4 pas. · 3 maletas</div>
+            <div class="text-[10px] text-white/45" id="cnt-camioneta">0 en línea</div>
+            <div class="text-xs font-bold mt-1" id="price-camioneta">$4.15</div>
           </button>
         </div>
 
         <div class="grid grid-cols-2 gap-2">
-          <input id="passenger-phone" type="tel" placeholder="Tu WhatsApp (opcional)" class="bg-[#1a1a1a] px-3 py-2.5 rounded-2xl border border-white/5 text-xs focus:outline-none" />
+          <input id="passenger-phone" type="tel" placeholder="Tu teléfono / WhatsApp *" class="bg-[#1a1a1a] px-3 py-2.5 rounded-2xl border border-white/5 text-xs focus:outline-none" />
           <select id="payment-method" class="bg-[#1a1a1a] px-3 py-2.5 rounded-2xl border border-white/5 text-xs font-semibold focus:outline-none">
             <option value="Pago Móvil">Pago Móvil</option>
             <option value="Efectivo $">Efectivo ($)</option>
@@ -94,7 +98,7 @@
         </div>
 
         <button onclick="requestRide()" class="w-full py-3.5 rounded-2xl bg-white text-black font-bold text-sm active:scale-[0.99] transition">
-          Pedir carrera <span id="cta-total" class="text-black/60">· $2.70</span>
+          Pedir carrera <span id="cta-total" class="text-black/60">· $2.65</span>
         </button>
       </div>
 
@@ -107,8 +111,14 @@
       <div id="step-assigned" class="hidden flex-col gap-3">
         <div class="flex justify-between items-center">
           <span id="ride-stage-label" class="text-xs font-bold text-emerald-400 uppercase">Conductor en camino</span>
-          <strong class="text-sm" id="assigned-price">$2.70</strong>
+          <strong class="text-sm" id="assigned-price">$2.65</strong>
         </div>
+
+        <div id="pickup-eta-box" class="px-3.5 py-2.5 rounded-2xl bg-emerald-500/10 border border-emerald-500/25 flex items-center justify-between text-xs">
+          <span class="text-white/80">Tiempo estimado de llegada:</span>
+          <strong class="text-emerald-400" id="pickup-eta-text">Calculando...</strong>
+        </div>
+
         <div class="p-3.5 rounded-2xl bg-[#1a1a1a] border border-white/10 flex items-center gap-3">
           <img id="assigned-photo" src="" alt="" class="w-12 h-12 rounded-2xl object-cover bg-white/10 shrink-0" />
           <div class="text-xs flex flex-col gap-0.5 min-w-0">
@@ -117,12 +127,41 @@
             <div class="text-emerald-400" id="assigned-payment">-</div>
           </div>
         </div>
-        <div class="grid grid-cols-2 gap-2">
-          <a id="wa-btn" href="#" target="_blank" class="py-3 rounded-2xl bg-emerald-500 text-black font-bold text-xs text-center">WhatsApp chofer</a>
-          <button onclick="cancelRide()" class="py-3 rounded-2xl bg-white/10 text-xs font-semibold">Nueva carrera</button>
+
+        <div class="grid grid-cols-3 gap-2">
+          <button onclick="openChat()" class="py-3 rounded-2xl bg-white text-black font-bold text-xs text-center relative">
+            💬 Chat
+            <span id="chat-badge" class="hidden absolute -top-1 -right-1 w-4 h-4 rounded-full bg-emerald-500 text-black text-[10px] font-bold flex items-center justify-center">!</span>
+          </button>
+          <a id="call-btn" href="#" class="py-3 rounded-2xl bg-emerald-500 text-black font-bold text-xs text-center">📞 Llamar</a>
+          <a id="wa-btn" href="#" target="_blank" class="py-3 rounded-2xl bg-white/10 text-white font-bold text-xs text-center">WhatsApp</a>
         </div>
+
+        <button onclick="cancelRide()" class="w-full py-2.5 rounded-2xl bg-white/5 border border-white/10 text-xs text-white/60 font-semibold">
+          Cancelar / Nueva carrera
+        </button>
       </div>
 
+    </div>
+  </div>
+
+  <div id="chat-modal" class="hidden fixed inset-0 bg-black/80 backdrop-blur-sm z-50 items-center justify-center p-4">
+    <div class="w-full max-w-sm h-[520px] bg-[#141414] border border-white/15 rounded-3xl flex flex-col overflow-hidden">
+      <div class="p-4 border-b border-white/10 flex items-center justify-between">
+        <div>
+          <div class="font-bold text-sm" id="chat-title">Chat con conductor</div>
+          <div class="text-[10px] text-emerald-400">En vivo por la web</div>
+        </div>
+        <button onclick="closeChat()" class="text-white/50 hover:text-white text-lg px-2">✕</button>
+      </div>
+      <div id="chat-messages" class="flex-1 p-4 overflow-y-auto flex flex-col gap-2 text-xs">
+        <div class="text-center text-white/35 my-auto">Escribe un mensaje para coordinar el punto exacto.</div>
+      </div>
+      <form onsubmit="sendChatMessage(event)" class="p-3 border-t border-white/10 flex gap-2">
+        <input id="chat-input" type="text" placeholder="Escribe un mensaje..." autocomplete="off"
+               class="flex-1 bg-black/60 border border-white/10 rounded-xl px-3 py-2.5 text-xs focus:outline-none focus:border-emerald-400" />
+        <button type="submit" class="px-4 py-2.5 rounded-xl bg-emerald-500 text-black font-bold text-xs">Enviar</button>
+      </form>
     </div>
   </div>
 
@@ -143,9 +182,12 @@
     const ridesRef = db.ref('rides');
     const driversRef = db.ref('drivers');
 
-    const RATE_BS = 50, BASE_FARE = 2.00, PRICE_PER_KM = 0.70;
-    const multipliers = { pequeno: 1.0, camioneta: 1.6, suv: 2.0 };
-    const typeIcons = { pequeno: '🚗', camioneta: '🚙', suv: '🚐' };
+    const RATE_BS = 50;
+    const FARES = {
+      moto: { base: 1.20, perKm: 0.35, icon: '🏍️' },
+      carro: { base: 2.00, perKm: 0.65, icon: '🚗' },
+      camioneta: { base: 3.20, perKm: 0.95, icon: '🚙' }
+    };
     const DEFAULT_CENTER = { lat: 7.8548, lng: -72.1816 };
 
     const darkStyle = [
@@ -157,15 +199,25 @@
       { featureType: 'poi', elementType: 'labels', stylers: [{ visibility: 'off' }] }
     ];
 
-    let map, userMarker, destMarker, routeLine, geocoder;
+    let map, trafficLayer, trafficVisible = true, userMarker, destMarker, activeDriverMarker, routeLine, geocoder;
     let driverMarkers = {};
-    let originCoords = DEFAULT_CENTER, destPlace = null, distanceKm = 1.0, selectedVehicle = 'pequeno';
-    let activeRideId = null, activeListener = null, acTimer = null;
+    let originCoords = DEFAULT_CENTER, destPlace = null, distanceKm = 1.0, durationMin = 4, selectedVehicle = 'carro';
+    let activeRideId = null, activeListener = null, chatListener = null, acTimer = null, lastPickupEtaFetch = 0;
 
     function approxKm(a, b) {
       const R = 6371, dLat = (b.lat - a.lat) * Math.PI / 180, dLng = (b.lng - a.lng) * Math.PI / 180;
       const h = Math.sin(dLat / 2) ** 2 + Math.cos(a.lat * Math.PI / 180) * Math.cos(b.lat * Math.PI / 180) * Math.sin(dLng / 2) ** 2;
       return R * 2 * Math.atan2(Math.sqrt(h), Math.sqrt(1 - h)) * 1.35;
+    }
+
+    function toggleTraffic() {
+      trafficVisible = !trafficVisible;
+      if (trafficLayer) trafficLayer.setMap(trafficVisible ? map : null);
+      const btn = document.getElementById('btn-traffic');
+      btn.textContent = trafficVisible ? 'Tráfico ON' : 'Tráfico OFF';
+      btn.className = trafficVisible
+        ? 'absolute bottom-4 right-16 px-3 h-11 rounded-full bg-black/85 border border-emerald-400/50 text-[11px] font-bold text-emerald-400 z-10 active:scale-95 transition'
+        : 'absolute bottom-4 right-16 px-3 h-11 rounded-full bg-black/85 border border-white/15 text-[11px] font-bold text-white/50 z-10 active:scale-95 transition';
     }
 
     function clearDest() {
@@ -175,8 +227,9 @@
       if (destMarker) { destMarker.setMap(null); destMarker = null; }
       if (routeLine) routeLine.setPath([]);
       document.getElementById('route-pill').classList.add('hidden');
-      destPlace = null;
-      distanceKm = 1.0;
+      document.getElementById('trip-eta-bar').classList.add('hidden');
+      document.getElementById('trip-eta-bar').classList.remove('flex');
+      destPlace = null; distanceKm = 1.0; durationMin = 4;
       updatePrices();
     }
 
@@ -184,10 +237,7 @@
       document.getElementById('btn-clear-dest').classList.toggle('hidden', !val);
       const box = document.getElementById('dest-suggestions');
       clearTimeout(acTimer);
-      if (!val || val.trim().length < 2) {
-        box.classList.add('hidden');
-        return;
-      }
+      if (!val || val.trim().length < 2) { box.classList.add('hidden'); return; }
       acTimer = setTimeout(() => fetchSuggestions(val.trim()), 280);
     }
 
@@ -196,28 +246,17 @@
       try {
         const res = await fetch('https://places.googleapis.com/v1/places:autocomplete', {
           method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'X-Goog-Api-Key': MAPS_KEY
-          },
+          headers: { 'Content-Type': 'application/json', 'X-Goog-Api-Key': MAPS_KEY },
           body: JSON.stringify({
             input: query,
             includedRegionCodes: ['ve'],
             languageCode: 'es',
-            locationBias: {
-              circle: {
-                center: { latitude: originCoords.lat, longitude: originCoords.lng },
-                radius: 40000.0
-              }
-            }
+            locationBias: { circle: { center: { latitude: originCoords.lat, longitude: originCoords.lng }, radius: 40000.0 } }
           })
         });
         const data = await res.json();
         const items = (data.suggestions || []).filter(s => s.placePrediction);
-        if (!items.length) {
-          box.classList.add('hidden');
-          return;
-        }
+        if (!items.length) { box.classList.add('hidden'); return; }
         box.innerHTML = items.slice(0, 6).map(s => {
           const p = s.placePrediction;
           const main = (p.structuredFormat?.mainText?.text || p.text?.text || '').replace(/"/g, '&quot;');
@@ -227,26 +266,19 @@
                     class="w-full text-left px-3.5 py-2.5 hover:bg-white/10 border-b border-white/5 last:border-b-0 flex flex-col">
               <span class="text-xs font-semibold text-white">${main}</span>
               ${sec ? `<span class="text-[10px] text-white/50 truncate">${sec}</span>` : ''}
-            </button>
-          `;
+            </button>`;
         }).join('');
         box.classList.remove('hidden');
-      } catch (e) {
-        box.classList.add('hidden');
-      }
+      } catch (e) { box.classList.add('hidden'); }
     }
 
     async function selectSuggestion(placeId, mainText, secText) {
       document.getElementById('dest-suggestions').classList.add('hidden');
       const label = secText ? `${mainText}, ${secText}` : mainText;
       document.getElementById('input-dest').value = label;
-
       try {
         const res = await fetch(`https://places.googleapis.com/v1/places/${placeId}`, {
-          headers: {
-            'X-Goog-Api-Key': MAPS_KEY,
-            'X-Goog-FieldMask': 'location,formattedAddress'
-          }
+          headers: { 'X-Goog-Api-Key': MAPS_KEY, 'X-Goog-FieldMask': 'location,formattedAddress' }
         });
         const data = await res.json();
         if (data.location) {
@@ -286,8 +318,7 @@
       document.getElementById('btn-clear-dest').classList.remove('hidden');
       if (map) {
         const bounds = new google.maps.LatLngBounds();
-        bounds.extend(originCoords);
-        bounds.extend(destPlace);
+        bounds.extend(originCoords); bounds.extend(destPlace);
         map.fitBounds(bounds, 60);
       }
       calcRouteNewAPI();
@@ -297,6 +328,9 @@
       map = new google.maps.Map(document.getElementById('map'), {
         center: DEFAULT_CENTER, zoom: 15, styles: darkStyle, disableDefaultUI: true, gestureHandling: 'greedy'
       });
+      trafficLayer = new google.maps.TrafficLayer();
+      trafficLayer.setMap(map);
+
       geocoder = new google.maps.Geocoder();
       userMarker = new google.maps.Marker({ position: DEFAULT_CENTER, map, title: 'Tú' });
       routeLine = new google.maps.Polyline({ map, strokeColor: '#10b981', strokeWeight: 5, strokeOpacity: 0.9 });
@@ -309,7 +343,7 @@
     function listenLiveDrivers() {
       driversRef.on('value', (snap) => {
         const val = snap.val() || {};
-        const counts = { pequeno: 0, camioneta: 0, suv: 0 };
+        const counts = { moto: 0, carro: 0, camioneta: 0 };
         let totalOnline = 0;
         const seen = {};
 
@@ -323,7 +357,7 @@
             driverMarkers[id] = new google.maps.Marker({
               map,
               position: { lat: d.lat, lng: d.lng },
-              label: { text: typeIcons[d.vtype] || '🚗', fontSize: '18px' },
+              label: { text: FARES[d.vtype]?.icon || '🚗', fontSize: '18px' },
               icon: { path: google.maps.SymbolPath.CIRCLE, scale: 0 },
               title: `${d.name || 'Conductor'} (${d.plate || ''})`
             });
@@ -337,9 +371,9 @@
         });
 
         document.getElementById('nearby-count').textContent = totalOnline;
-        document.getElementById('cnt-pequeno').textContent = `${counts.pequeno} en línea`;
+        document.getElementById('cnt-moto').textContent = `${counts.moto} en línea`;
+        document.getElementById('cnt-carro').textContent = `${counts.carro} en línea`;
         document.getElementById('cnt-camioneta').textContent = `${counts.camioneta} en línea`;
-        document.getElementById('cnt-suv').textContent = `${counts.suv} en línea`;
       });
     }
 
@@ -365,6 +399,7 @@
     async function calcRouteNewAPI() {
       if (!destPlace) return;
       const pill = document.getElementById('route-pill');
+      const etaBar = document.getElementById('trip-eta-bar');
       try {
         const res = await fetch('https://routes.googleapis.com/directions/v2:computeRoutes', {
           method: 'POST',
@@ -376,15 +411,18 @@
           body: JSON.stringify({
             origin: { location: { latLng: { latitude: originCoords.lat, longitude: originCoords.lng } } },
             destination: { location: { latLng: { latitude: destPlace.lat, longitude: destPlace.lng } } },
-            travelMode: 'DRIVE'
+            travelMode: 'DRIVE',
+            routingPreference: 'TRAFFIC_AWARE'
           })
         });
         const data = await res.json();
         const route = data.routes && data.routes[0];
         if (route) {
           distanceKm = Math.max(0.5, route.distanceMeters / 1000);
-          const mins = Math.max(1, Math.round(parseInt(route.duration || '60s', 10) / 60));
-          pill.textContent = `${distanceKm.toFixed(1)} km · ${mins} min`;
+          durationMin = Math.max(1, Math.round(parseInt(route.duration || '60s', 10) / 60));
+          pill.textContent = `${distanceKm.toFixed(1)} km · ~${durationMin} min`;
+          document.getElementById('trip-eta-text').textContent = `${durationMin} min · ${distanceKm.toFixed(1)} km`;
+          etaBar.classList.remove('hidden'); etaBar.classList.add('flex');
           if (route.polyline && route.polyline.encodedPolyline && google.maps.geometry) {
             routeLine.setPath(google.maps.geometry.encoding.decodePath(route.polyline.encodedPolyline));
           } else {
@@ -397,16 +435,70 @@
       } catch (e) {}
 
       distanceKm = Math.max(0.8, approxKm(originCoords, destPlace));
+      durationMin = Math.max(2, Math.round(distanceKm * 2.5));
       routeLine.setPath([originCoords, destPlace]);
-      pill.textContent = `~${distanceKm.toFixed(1)} km`;
+      pill.textContent = `~${distanceKm.toFixed(1)} km · ~${durationMin} min`;
+      document.getElementById('trip-eta-text').textContent = `~${durationMin} min · ${distanceKm.toFixed(1)} km`;
+      etaBar.classList.remove('hidden'); etaBar.classList.add('flex');
       pill.classList.remove('hidden');
       updatePrices();
     }
 
-    function getPrice(t) { return Math.max(BASE_FARE, BASE_FARE + distanceKm * PRICE_PER_KM) * multipliers[t]; }
+    async function updatePickupEta(driverLat, driverLng, vtype) {
+      if (!driverLat || !driverLng || !map) return;
+      const pos = { lat: driverLat, lng: driverLng };
+      if (!activeDriverMarker) {
+        activeDriverMarker = new google.maps.Marker({
+          map, position: pos,
+          label: { text: FARES[vtype]?.icon || '🚗', fontSize: '22px' },
+          icon: { path: google.maps.SymbolPath.CIRCLE, scale: 0 },
+          title: 'Tu conductor'
+        });
+      } else {
+        activeDriverMarker.setPosition(pos);
+      }
+
+      const now = Date.now();
+      if (now - lastPickupEtaFetch < 12000) return;
+      lastPickupEtaFetch = now;
+
+      try {
+        const res = await fetch('https://routes.googleapis.com/directions/v2:computeRoutes', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'X-Goog-Api-Key': MAPS_KEY,
+            'X-Goog-FieldMask': 'routes.distanceMeters,routes.duration'
+          },
+          body: JSON.stringify({
+            origin: { location: { latLng: { latitude: driverLat, longitude: driverLng } } },
+            destination: { location: { latLng: { latitude: originCoords.lat, longitude: originCoords.lng } } },
+            travelMode: 'DRIVE',
+            routingPreference: 'TRAFFIC_AWARE'
+          })
+        });
+        const data = await res.json();
+        const route = data.routes && data.routes[0];
+        if (route) {
+          const km = (route.distanceMeters / 1000).toFixed(1);
+          const mins = Math.max(1, Math.round(parseInt(route.duration || '60s', 10) / 60));
+          document.getElementById('pickup-eta-text').textContent = `~${mins} min (${km} km)`;
+          return;
+        }
+      } catch (e) {}
+
+      const km = approxKm(pos, originCoords);
+      const mins = Math.max(1, Math.round(km * 2.5));
+      document.getElementById('pickup-eta-text').textContent = `~${mins} min (${km.toFixed(1)} km)`;
+    }
+
+    function getPrice(t) {
+      const f = FARES[t];
+      return Math.max(f.base, f.base + distanceKm * f.perKm);
+    }
 
     function updatePrices() {
-      ['pequeno', 'camioneta', 'suv'].forEach((t) => {
+      ['moto', 'carro', 'camioneta'].forEach((t) => {
         document.getElementById(`price-${t}`).textContent = `$${getPrice(t).toFixed(2)}`;
       });
       const total = getPrice(selectedVehicle);
@@ -415,7 +507,7 @@
 
     function selectVehicle(t) {
       selectedVehicle = t;
-      ['pequeno', 'camioneta', 'suv'].forEach((k) => {
+      ['moto', 'carro', 'camioneta'].forEach((k) => {
         document.getElementById(`veh-${k}`).className = k === t
           ? 'p-3 rounded-2xl border-2 border-white bg-white/10 text-left'
           : 'p-3 rounded-2xl border border-white/10 bg-[#1a1a1a] text-left';
@@ -437,6 +529,7 @@
       ref.set({
         origin, dest, total, pay, phone, type: selectedVehicle,
         dist: `${distanceKm.toFixed(1)} km`,
+        eta: `~${durationMin} min`,
         lat: originCoords.lat, lng: originCoords.lng,
         destLat: destPlace ? destPlace.lat : null,
         destLng: destPlace ? destPlace.lng : null,
@@ -446,6 +539,8 @@
       document.getElementById('step-booking').classList.add('hidden');
       document.getElementById('step-searching').classList.remove('hidden');
 
+      listenChat(activeRideId);
+
       if (activeListener) ridesRef.child(activeRideId).off('value', activeListener);
       activeListener = ref.on('value', (snap) => {
         const d = snap.val();
@@ -453,14 +548,24 @@
         if (d.status === 'assigned' || d.status === 'in_progress') {
           document.getElementById('step-searching').classList.add('hidden');
           document.getElementById('step-assigned').classList.remove('hidden');
-          document.getElementById('ride-stage-label').textContent = d.status === 'in_progress' ? 'Viaje en curso' : 'Conductor en camino';
+          document.getElementById('ride-stage-label').textContent = d.status === 'in_progress'
+            ? `Viaje en curso (${d.eta || ''})`
+            : 'Conductor en camino';
+          document.getElementById('pickup-eta-box').classList.toggle('hidden', d.status === 'in_progress');
           document.getElementById('assigned-price').textContent = `$${Number(d.total).toFixed(2)}`;
           document.getElementById('assigned-driver').textContent = d.driverName || 'Conductor';
           document.getElementById('assigned-vehicle').textContent = d.vehicleInfo || '';
           document.getElementById('assigned-payment').textContent = d.pay;
+          document.getElementById('chat-title').textContent = `Chat con ${d.driverName || 'conductor'}`;
           if (d.driverPhoto) document.getElementById('assigned-photo').src = d.driverPhoto;
+
           const phoneClean = (d.driverPhone || '').replace(/\D/g, '');
+          document.getElementById('call-btn').href = phoneClean ? `tel:${phoneClean}` : '#';
           document.getElementById('wa-btn').href = phoneClean ? `https://wa.me/${phoneClean}` : '#';
+
+          if (d.status === 'assigned' && d.driverLat && d.driverLng) {
+            updatePickupEta(d.driverLat, d.driverLng, d.vehicleType || d.type);
+          }
         } else if (d.status === 'completed' || d.status === 'cancelled') {
           cancelRide();
         }
@@ -471,11 +576,54 @@
       if (activeRideId) {
         ridesRef.child(activeRideId).update({ status: 'cancelled' });
         ridesRef.child(activeRideId).off('value', activeListener);
+        if (chatListener) ridesRef.child(activeRideId).child('chat').off('value', chatListener);
         activeRideId = null;
       }
+      if (activeDriverMarker) { activeDriverMarker.setMap(null); activeDriverMarker = null; }
+      closeChat();
       document.getElementById('step-searching').classList.add('hidden');
       document.getElementById('step-assigned').classList.add('hidden');
       document.getElementById('step-booking').classList.remove('hidden');
+    }
+
+    function openChat() {
+      document.getElementById('chat-badge').classList.add('hidden');
+      const m = document.getElementById('chat-modal');
+      m.classList.remove('hidden'); m.classList.add('flex');
+    }
+    function closeChat() {
+      const m = document.getElementById('chat-modal');
+      m.classList.add('hidden'); m.classList.remove('flex');
+    }
+    function listenChat(rideId) {
+      if (chatListener) ridesRef.child(rideId).child('chat').off('value', chatListener);
+      chatListener = ridesRef.child(rideId).child('chat').on('value', (snap) => {
+        const val = snap.val();
+        const box = document.getElementById('chat-messages');
+        if (!val) {
+          box.innerHTML = '<div class="text-center text-white/35 my-auto">Escribe un mensaje para coordinar el punto exacto.</div>';
+          return;
+        }
+        const items = Object.values(val);
+        const last = items[items.length - 1];
+        if (last && last.sender === 'driver' && document.getElementById('chat-modal').classList.contains('hidden')) {
+          document.getElementById('chat-badge').classList.remove('hidden');
+        }
+        box.innerHTML = items.map((msg) => {
+          const mine = msg.sender === 'passenger';
+          return `<div class="max-w-[82%] px-3 py-2 rounded-2xl ${mine ? 'self-end bg-emerald-500 text-black font-medium' : 'self-start bg-white/10 text-white'}">${msg.text}</div>`;
+        }).join('');
+        box.scrollTop = box.scrollHeight;
+      });
+    }
+    function sendChatMessage(e) {
+      e.preventDefault();
+      if (!activeRideId) return;
+      const inp = document.getElementById('chat-input');
+      const text = inp.value.trim();
+      if (!text) return;
+      ridesRef.child(activeRideId).child('chat').push({ sender: 'passenger', text, ts: Date.now() });
+      inp.value = '';
     }
 
     document.addEventListener('click', (e) => {
