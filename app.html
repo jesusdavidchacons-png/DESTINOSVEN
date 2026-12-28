@@ -38,7 +38,6 @@
       </p>
     </header>
 
-    <!-- Botón visible para instalar la app en Android / iOS -->
     <button id="btn-install-app" onclick="triggerInstall()"
             class="w-full py-3.5 px-4 rounded-2xl bg-emerald-500 text-black font-bold text-sm flex items-center justify-center gap-2 shadow-lg shadow-emerald-500/20 hover:bg-emerald-400 active:scale-[0.99] transition">
       <span>📲 Instalar app en tu teléfono</span>
@@ -57,7 +56,7 @@
             <span class="text-white/30 group-hover:text-emerald-400 transition">→</span>
           </div>
           <p class="text-xs text-white/55 mt-0.5">
-            Busca tu destino, elige carro pequeño, camioneta o SUV y pide en vivo.
+            Busca tu destino, elige moto, carro o camioneta y pide en vivo.
           </p>
         </div>
       </a>
@@ -92,7 +91,6 @@
 
   </main>
 
-  <!-- Modal de instrucciones para iPhone (Safari) -->
   <div id="ios-modal" class="hidden fixed inset-0 bg-black/80 backdrop-blur-sm z-50 items-center justify-center p-5">
     <div class="w-full max-w-sm bg-[#141414] border border-white/15 rounded-3xl p-5 flex flex-col gap-3 text-sm">
       <div class="flex items-center justify-between">
@@ -114,28 +112,21 @@
   </div>
 
   <script>
-    // Registrar Service Worker para habilitar instalación PWA
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.register('sw.js').catch(() => {});
     }
 
     let deferredPrompt = null;
     const installBtn = document.getElementById('btn-install-app');
-
-    // Detectar si ya está abierta como app instalada
     const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
-    if (isStandalone) {
-      installBtn.classList.add('hidden');
-    }
+    if (isStandalone) installBtn.classList.add('hidden');
 
-    // Android / Chrome captura el evento de instalación
     window.addEventListener('beforeinstallprompt', (e) => {
       e.preventDefault();
       deferredPrompt = e;
       if (!isStandalone) installBtn.classList.remove('hidden');
     });
 
-    // Ocultar botón cuando termine de instalarse
     window.addEventListener('appinstalled', () => {
       deferredPrompt = null;
       installBtn.classList.add('hidden');
@@ -145,9 +136,7 @@
       const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
       if (deferredPrompt) {
         deferredPrompt.prompt();
-        deferredPrompt.userChoice.finally(() => {
-          deferredPrompt = null;
-        });
+        deferredPrompt.userChoice.finally(() => { deferredPrompt = null; });
       } else if (isIOS) {
         const modal = document.getElementById('ios-modal');
         modal.classList.remove('hidden');
@@ -163,6 +152,5 @@
       modal.classList.remove('flex');
     }
   </script>
-
 </body>
 </html>
