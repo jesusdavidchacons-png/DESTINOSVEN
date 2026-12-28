@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>CorderoVoy — Tu pueblo en movimiento</title>
   <meta name="theme-color" content="#0a0a0a" />
-  <link rel="icon" type="image/png" href="logo_CorderoVoy.png" />
-  <link rel="apple-touch-icon" href="logo_CorderoVoy.png" />
+  <link rel="icon" type="image/png" href="icono_CorderoVoy.png" />
+  <link rel="apple-touch-icon" href="icono_CorderoVoy.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -26,7 +26,7 @@
     <video
       id="introVideo"
       src="CorderoVoy.mp4"
-      poster="logo_CorderoVoy.png"
+      poster="icono_CorderoVoy.png"
       class="w-full h-full object-cover"
       autoplay
       muted
@@ -48,26 +48,21 @@
   <!-- ========================================================= -->
   <div id="mainApp" class="w-full max-w-md mx-auto flex-1 flex flex-col px-4 pt-6 pb-8 gap-6">
 
-    <!-- Header minimalista con logo -->
-    <header class="flex items-center justify-between">
-      <div class="flex items-center gap-2.5">
+    <!-- Header minimalista: logo sustituye las letras -->
+    <header class="flex items-center justify-between gap-3">
+      <div class="flex flex-col">
         <img
           src="logo_CorderoVoy.png"
           alt="CorderoVoy"
-          class="h-10 w-10 rounded-xl object-cover border border-white/10"
+          class="h-9 w-auto max-w-[180px] object-contain object-left"
         />
-        <div>
-          <span class="text-lg font-extrabold tracking-tight text-white leading-none block">
-            Cordero<span class="text-emerald-400">Voy</span>
-          </span>
-          <p class="text-[11px] text-white/50 flex items-center gap-1 mt-1">
-            <span class="inline-block w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
-            Cordero, Táchira
-          </p>
-        </div>
+        <p class="text-[11px] text-white/50 flex items-center gap-1 mt-1">
+          <span class="inline-block w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+          Cordero, Táchira
+        </p>
       </div>
 
-      <div class="flex items-center gap-2">
+      <div class="flex items-center gap-2 shrink-0">
         <a
           href="conductor.html"
           class="px-3 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-[11px] font-semibold text-white/80 transition"
@@ -227,7 +222,7 @@
     <!-- Footer legal (Google Play) -->
     <footer class="mt-auto pt-2 flex items-center justify-between text-[11px] text-white/40 px-1">
       <div class="flex items-center gap-2">
-        <img src="logo_CorderoVoy.png" alt="" class="h-4 w-4 rounded object-cover opacity-70" />
+        <img src="icono_CorderoVoy.png" alt="" class="h-4 w-4 rounded object-contain opacity-75" />
         <span>© 2026 CorderoVoy</span>
       </div>
       <a href="privacidad.html" class="hover:text-white underline underline-offset-2 transition">
@@ -243,7 +238,7 @@
     <div class="w-full max-w-sm bg-[#161616] border border-white/10 rounded-3xl p-6 flex flex-col gap-4">
       <div class="flex items-center justify-between">
         <div class="flex items-center gap-2">
-          <img src="logo_CorderoVoy.png" alt="" class="h-5 w-5 rounded-md object-cover" />
+          <img src="icono_CorderoVoy.png" alt="" class="h-5 w-5 rounded-md object-contain" />
           <span class="text-[10px] uppercase tracking-widest font-bold text-emerald-400">Próximamente</span>
         </div>
         <button onclick="cerrarModal()" class="text-white/50 hover:text-white text-lg leading-none">✕</button>
