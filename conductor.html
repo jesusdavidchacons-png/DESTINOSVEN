@@ -3,34 +3,55 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Conductor — DESTINOSVEN</title>
+  <title>Conductor — CorderoVoy</title>
   <link rel="manifest" href="manifest.json" />
-  <meta name="theme-color" content="#10b981" />
+  <meta name="theme-color" content="#A4F91E" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="DESTINOSVEN" />
-  <link rel="apple-touch-icon" href="https://via.placeholder.com/192/10b981/000000?text=DV" />
+  <meta name="apple-mobile-web-app-title" content="CorderoVoy" />
+  <link rel="apple-touch-icon" href="icono_CorderoVoy.png" />
+  <link rel="icon" type="image/png" href="icono_CorderoVoy.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
+    :root {
+      --cv-bg: #141414;
+      --cv-surface: #1b1b1b;
+      --cv-surface-2: #222222;
+      --cv-lime: #A4F91E;
+      --cv-lime-hover: #8CE012;
+      --cv-amber: #FFC400;
+      --cv-amber-hover: #E6AE00;
+      --cv-border: rgba(255, 255, 255, 0.10);
+    }
+
     * { font-family: 'Inter', sans-serif; -webkit-tap-highlight-color: transparent; }
-    body { background: #0a0a0a; color: #f5f5f5; }
+    body { background: var(--cv-bg); color: #f5f5f5; }
+    .cv-surface { background: var(--cv-surface); border-color: var(--cv-border); }
+    .cv-surface-2 { background: var(--cv-surface-2); border-color: var(--cv-border); }
+    .cv-text-lime { color: var(--cv-lime); }
+    .cv-text-amber { color: var(--cv-amber); }
+    .cv-btn-lime { background: var(--cv-lime); color: #111111; }
+    .cv-btn-lime:hover { background: var(--cv-lime-hover); }
+    .cv-btn-amber { background: var(--cv-amber); color: #111111; }
+    .cv-btn-amber:hover { background: var(--cv-amber-hover); }
+    .cv-focus:focus { outline: none; border-color: var(--cv-lime); }
   </style>
 </head>
 <body class="min-h-screen flex flex-col items-center p-4 pb-10">
 
   <div class="w-full max-w-md flex flex-col gap-4">
 
-    <section id="view-profile" class="flex flex-col gap-4 bg-[#141414] border border-white/10 rounded-3xl p-5">
+    <section id="view-profile" class="flex flex-col gap-4 cv-surface border rounded-3xl p-5">
       <div class="flex items-center justify-between gap-2">
         <div>
           <h1 class="text-lg font-bold">Perfil de Conductor</h1>
           <p class="text-xs text-white/50">Completa tus datos para enviar tu solicitud.</p>
         </div>
         <div class="flex items-center gap-2 shrink-0">
-          <a href="app.html" class="px-3 py-1.5 rounded-full bg-white/10 text-[11px] font-semibold text-white hover:bg-white/20">← Inicio</a>
+          <a href="index.html" class="px-3 py-1.5 rounded-full bg-white/10 text-[11px] font-semibold text-white hover:bg-white/20">← Inicio</a>
           <button id="btn-cancel-edit" onclick="showDashboard()" class="hidden text-xs text-white/60 hover:text-white">Cerrar</button>
         </div>
       </div>
@@ -50,38 +71,38 @@
       </div>
 
       <div class="grid grid-cols-1 gap-2.5 text-xs">
-        <input id="inp-name" type="text" placeholder="Nombre y apellido *" class="bg-black/60 border border-white/10 rounded-xl px-3.5 py-3 focus:outline-none focus:border-emerald-400" />
+        <input id="inp-name" type="text" placeholder="Nombre y apellido *" class="bg-black/60 border border-white/10 rounded-xl px-3.5 py-3 cv-focus" />
         <div class="grid grid-cols-2 gap-2.5">
-          <input id="inp-cedula" type="text" placeholder="Cédula (ej. V-12345678) *" class="bg-black/60 border border-white/10 rounded-xl px-3.5 py-3 focus:outline-none focus:border-emerald-400" />
-          <input id="inp-phone" type="tel" placeholder="WhatsApp / Teléfono *" class="bg-black/60 border border-white/10 rounded-xl px-3.5 py-3 focus:outline-none focus:border-emerald-400" />
+          <input id="inp-cedula" type="text" placeholder="Cédula (ej. V-12345678) *" class="bg-black/60 border border-white/10 rounded-xl px-3.5 py-3 cv-focus" />
+          <input id="inp-phone" type="tel" placeholder="WhatsApp / Teléfono *" class="bg-black/60 border border-white/10 rounded-xl px-3.5 py-3 cv-focus" />
         </div>
       </div>
 
       <div class="flex flex-col gap-2.5 text-xs pt-1">
         <span class="text-[11px] font-semibold uppercase tracking-wider text-white/40">Datos de tu vehículo</span>
-        <select id="inp-vtype" class="bg-black/60 border border-white/10 rounded-xl px-3.5 py-3 focus:outline-none focus:border-emerald-400 font-semibold">
+        <select id="inp-vtype" class="bg-black/60 border border-white/10 rounded-xl px-3.5 py-3 cv-focus font-semibold">
           <option value="moto">🏍️ Moto (1 pas. · sin maleta)</option>
           <option value="carro">🚗 Carro pequeño (3 pas. · 2 maletas)</option>
           <option value="camioneta">🚙 Camioneta (4 pas. · 3 maletas)</option>
         </select>
         <div class="grid grid-cols-2 gap-2.5">
-          <input id="inp-model" type="text" placeholder="Marca, modelo y color *" class="bg-black/60 border border-white/10 rounded-xl px-3.5 py-3 focus:outline-none focus:border-emerald-400" />
-          <input id="inp-plate" type="text" placeholder="Placa (ej. AB123CD) *" class="bg-black/60 border border-white/10 rounded-xl px-3.5 py-3 uppercase focus:outline-none focus:border-emerald-400" />
+          <input id="inp-model" type="text" placeholder="Marca, modelo y color *" class="bg-black/60 border border-white/10 rounded-xl px-3.5 py-3 cv-focus" />
+          <input id="inp-plate" type="text" placeholder="Placa (ej. AB123CD) *" class="bg-black/60 border border-white/10 rounded-xl px-3.5 py-3 uppercase cv-focus" />
         </div>
       </div>
 
       <p id="form-error" class="hidden text-xs text-red-400 font-medium"></p>
 
-      <button onclick="saveProfile()" class="w-full py-3.5 rounded-2xl bg-emerald-500 text-black font-bold text-sm hover:bg-emerald-400 transition">
+      <button onclick="saveProfile()" class="w-full py-3.5 rounded-2xl cv-btn-lime font-bold text-sm transition">
         Guardar y enviar a revisión
       </button>
     </section>
 
     <section id="view-dashboard" class="hidden flex-col gap-4">
 
-      <div class="bg-[#141414] border border-white/10 rounded-3xl p-4 flex flex-col gap-3">
+      <div class="cv-surface border rounded-3xl p-4 flex flex-col gap-3">
         <div class="flex items-center justify-between">
-          <a href="app.html" class="px-3 py-1 rounded-full bg-white/10 text-[11px] font-semibold text-white hover:bg-white/20 transition">← Inicio</a>
+          <a href="index.html" class="px-3 py-1 rounded-full bg-white/10 text-[11px] font-semibold text-white hover:bg-white/20 transition">← Inicio</a>
           <span class="text-[10px] uppercase tracking-wider text-white/35">Panel Conductor</span>
         </div>
 
@@ -96,26 +117,26 @@
 
         <div class="flex items-center justify-between pt-2 border-t border-white/10 text-xs gap-2">
           <div class="flex items-center gap-2 min-w-0">
-            <span id="gps-dot" class="w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse shrink-0"></span>
+            <span id="gps-dot" class="w-2.5 h-2.5 rounded-full animate-pulse shrink-0" style="background: var(--cv-amber);"></span>
             <span id="gps-label" class="text-white/70 truncate">Verificando estado...</span>
           </div>
           <div class="flex items-center gap-1.5 shrink-0">
             <button onclick="requestAlertPermissionAndTest()" class="px-2.5 py-1 rounded-full bg-white/10 text-white/80 font-semibold text-[11px] hover:bg-white/20 transition">🔔 Probar</button>
-            <button id="btn-toggle-online" onclick="toggleOnline()" class="hidden px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-400 font-bold text-[11px]">EN LÍNEA</button>
+            <button id="btn-toggle-online" onclick="toggleOnline()" class="hidden px-3 py-1 rounded-full font-bold text-[11px]" style="background: rgba(164, 249, 30, 0.16); color: var(--cv-lime);">EN LÍNEA</button>
           </div>
         </div>
       </div>
 
-      <div id="active-ride-card" class="hidden flex-col gap-3 bg-[#161b18] border border-emerald-500/50 rounded-3xl p-5">
+      <div id="active-ride-card" class="hidden flex-col gap-3 cv-surface-2 rounded-3xl p-5" style="border: 1px solid rgba(164, 249, 30, 0.5);">
         <div class="flex items-center justify-between">
-          <span id="active-status-badge" class="px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-400 text-[10px] font-bold uppercase">Yendo a recoger</span>
+          <span id="active-status-badge" class="px-2.5 py-1 rounded-full text-[10px] font-bold uppercase" style="background: rgba(164, 249, 30, 0.16); color: var(--cv-lime);">Yendo a recoger</span>
           <strong class="text-lg text-white" id="active-price">$0.00</strong>
         </div>
 
         <div class="text-xs flex flex-col gap-1.5">
           <div><span class="text-white/50">Pasajero (origen):</span> <strong id="active-origin">-</strong></div>
           <div><span class="text-white/50">Destino final:</span> <strong id="active-dest">-</strong></div>
-          <div><span class="text-white/50">Pago:</span> <strong id="active-pay">-</strong> · <span class="text-white/50">Viaje:</span> <strong id="active-dist" class="text-emerald-400">-</strong></div>
+          <div><span class="text-white/50">Pago:</span> <strong id="active-pay">-</strong> · <span class="text-white/50">Viaje:</span> <strong id="active-dist" class="cv-text-lime">-</strong></div>
         </div>
 
         <a id="btn-nav-gps" href="#" target="_blank" class="w-full py-3 rounded-2xl bg-white text-black text-xs font-bold text-center">GPS ruta</a>
@@ -123,13 +144,13 @@
         <div class="grid grid-cols-3 gap-2">
           <button onclick="openChat()" class="py-3 rounded-2xl bg-white/15 text-white text-xs font-bold text-center relative">
             💬 Chat
-            <span id="chat-badge" class="hidden absolute -top-1 -right-1 w-4 h-4 rounded-full bg-emerald-500 text-black text-[10px] font-bold flex items-center justify-center">!</span>
+            <span id="chat-badge" class="hidden absolute -top-1 -right-1 w-4 h-4 rounded-full cv-btn-lime text-[10px] font-bold flex items-center justify-center">!</span>
           </button>
-          <a id="btn-call-passenger" href="#" class="py-3 rounded-2xl bg-emerald-500 text-black text-xs font-bold text-center">📞 Llamar</a>
+          <a id="btn-call-passenger" href="#" class="py-3 rounded-2xl cv-btn-lime text-xs font-bold text-center">📞 Llamar</a>
           <a id="btn-wa-passenger" href="#" target="_blank" class="py-3 rounded-2xl bg-white/10 text-white text-xs font-bold text-center">WhatsApp</a>
         </div>
 
-        <button id="btn-pickup" onclick="startTrip()" class="w-full py-3.5 rounded-2xl bg-emerald-500 text-black font-bold text-sm">
+        <button id="btn-pickup" onclick="startTrip()" class="w-full py-3.5 rounded-2xl cv-btn-lime font-bold text-sm">
           Ya recogí al pasajero (Iniciar viaje)
         </button>
         <button id="btn-finish" onclick="finishTrip()" class="hidden w-full py-3.5 rounded-2xl bg-white text-black font-bold text-sm">
@@ -141,9 +162,9 @@
       </div>
 
       <div id="requests-section" class="hidden flex-col gap-3">
-        <div class="bg-[#141414] border border-white/10 rounded-2xl px-3.5 py-2.5 flex items-center justify-between gap-2 text-xs">
+        <div class="cv-surface border rounded-2xl px-3.5 py-2.5 flex items-center justify-between gap-2 text-xs">
           <span class="text-white/60 font-medium">Radio de búsqueda:</span>
-          <select id="radius-filter" onchange="onRadiusChange(this.value)" class="bg-black/60 border border-white/15 rounded-xl px-2.5 py-1.5 text-emerald-400 font-bold focus:outline-none">
+          <select id="radius-filter" onchange="onRadiusChange(this.value)" class="bg-black/60 border border-white/15 rounded-xl px-2.5 py-1.5 cv-text-lime font-bold focus:outline-none">
             <option value="3">3 km (Muy cerca)</option>
             <option value="6" selected>6 km (Cordero)</option>
             <option value="12">12 km (Zonas cercanas)</option>
@@ -154,7 +175,7 @@
 
         <div class="flex items-center justify-between px-1">
           <span class="text-xs font-bold uppercase tracking-wider text-white/40">Solicitudes cercanas</span>
-          <span id="pending-count" class="text-xs font-bold text-emerald-400">0</span>
+          <span id="pending-count" class="text-xs font-bold cv-text-lime">0</span>
         </div>
 
         <div id="rides-list" class="flex flex-col gap-3">
@@ -167,7 +188,7 @@
   </div>
 
   <div id="cancel-modal" class="hidden fixed inset-0 bg-black/85 backdrop-blur-sm z-50 items-center justify-center p-4">
-    <div class="w-full max-w-sm bg-[#141414] border border-white/15 rounded-3xl p-5 flex flex-col gap-3">
+    <div class="w-full max-w-sm cv-surface border rounded-3xl p-5 flex flex-col gap-3">
       <div class="flex items-center justify-between">
         <strong class="text-base text-white">¿Por qué cancelas?</strong>
         <button onclick="closeCancelModal()" class="text-white/50 hover:text-white text-lg px-2">✕</button>
@@ -196,11 +217,11 @@
   </div>
 
   <div id="chat-modal" class="hidden fixed inset-0 bg-black/80 backdrop-blur-sm z-50 items-center justify-center p-4">
-    <div class="w-full max-w-sm h-[520px] bg-[#141414] border border-white/15 rounded-3xl flex flex-col overflow-hidden">
+    <div class="w-full max-w-sm h-[520px] cv-surface border rounded-3xl flex flex-col overflow-hidden">
       <div class="p-4 border-b border-white/10 flex items-center justify-between">
         <div>
           <div class="font-bold text-sm">Chat con pasajero</div>
-          <div class="text-[10px] text-emerald-400">En vivo por la web</div>
+          <div class="text-[10px] cv-text-lime">En vivo por la web</div>
         </div>
         <button onclick="closeChat()" class="text-white/50 hover:text-white text-lg px-2">✕</button>
       </div>
@@ -209,8 +230,8 @@
       </div>
       <form onsubmit="sendChatMessage(event)" class="p-3 border-t border-white/10 flex gap-2">
         <input id="chat-input" type="text" placeholder="Escribe un mensaje..." autocomplete="off"
-               class="flex-1 bg-black/60 border border-white/10 rounded-xl px-3 py-2.5 text-xs focus:outline-none focus:border-emerald-400" />
-        <button type="submit" class="px-4 py-2.5 rounded-xl bg-emerald-500 text-black font-bold text-xs">Enviar</button>
+               class="flex-1 bg-black/60 border border-white/10 rounded-xl px-3 py-2.5 text-xs cv-focus" />
+        <button type="submit" class="px-4 py-2.5 rounded-xl cv-btn-lime font-bold text-xs">Enviar</button>
       </form>
     </div>
   </div>
@@ -274,13 +295,13 @@
       }
       if (Notification.permission !== 'granted') return;
 
-      const title = 'Nueva carrera — DESTINOSVEN';
+      const title = 'Nueva carrera — CorderoVoy';
       const body = `${ride.origin || 'Origen'} → ${ride.dest || 'Destino'} · $${Number(ride.total || 0).toFixed(2)}`;
 
       if ('serviceWorker' in navigator) {
         const reg = await navigator.serviceWorker.ready.catch(() => null);
         if (reg && reg.showNotification) {
-          reg.showNotification(title, { body, tag: 'dv-new-ride', renotify: true, vibrate: [250, 100, 250] });
+          reg.showNotification(title, { body, tag: 'cv-new-ride', renotify: true, vibrate: [250, 100, 250] });
           return;
         }
       }
@@ -390,7 +411,8 @@
 
         if (!isApproved) {
           document.getElementById('gps-label').textContent = d.status === 'blocked' ? 'Cuenta bloqueada por administración' : 'Perfil en revisión — esperando aprobación';
-          document.getElementById('gps-dot').className = d.status === 'blocked' ? 'w-2.5 h-2.5 rounded-full bg-red-500' : 'w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse';
+          document.getElementById('gps-dot').className = d.status === 'blocked' ? 'w-2.5 h-2.5 rounded-full bg-red-500' : 'w-2.5 h-2.5 rounded-full animate-pulse';
+          document.getElementById('gps-dot').style.background = d.status === 'blocked' ? '#ef4444' : 'var(--cv-amber)';
         } else {
           startGPS();
           listenRides();
@@ -406,7 +428,15 @@
       }
       const btn = document.getElementById('btn-toggle-online');
       btn.textContent = isOnline ? 'EN LÍNEA' : 'DESCONECTADO';
-      btn.className = isOnline ? 'px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-400 font-bold text-[11px]' : 'px-3 py-1 rounded-full bg-white/10 text-white/60 font-bold text-[11px]';
+      if (isOnline) {
+        btn.className = 'px-3 py-1 rounded-full font-bold text-[11px]';
+        btn.style.background = 'rgba(164, 249, 30, 0.16)';
+        btn.style.color = 'var(--cv-lime)';
+      } else {
+        btn.className = 'px-3 py-1 rounded-full bg-white/10 text-white/60 font-bold text-[11px]';
+        btn.style.background = '';
+        btn.style.color = '';
+      }
       if (profile) driversRef.child(profile.id).update({ online: isOnline, updatedAt: Date.now() });
     }
 
@@ -415,7 +445,9 @@
       gpsWatchId = navigator.geolocation.watchPosition((pos) => {
         lastCoords = { lat: pos.coords.latitude, lng: pos.coords.longitude };
         if (isApproved) {
-          document.getElementById('gps-dot').className = 'w-2.5 h-2.5 rounded-full bg-emerald-400';
+          const dot = document.getElementById('gps-dot');
+          dot.className = 'w-2.5 h-2.5 rounded-full';
+          dot.style.background = 'var(--cv-lime)';
           document.getElementById('gps-label').textContent = 'GPS en vivo transmitiendo';
         }
         if (profile && isApproved) {
@@ -424,7 +456,9 @@
           renderRides();
         }
       }, () => {
-        document.getElementById('gps-dot').className = 'w-2.5 h-2.5 rounded-full bg-red-500';
+        const dot = document.getElementById('gps-dot');
+        dot.className = 'w-2.5 h-2.5 rounded-full';
+        dot.style.background = '#ef4444';
         document.getElementById('gps-label').textContent = 'Activa el permiso GPS';
       }, { enableHighAccuracy: true, maximumAge: 3000, timeout: 10000 });
     }
@@ -472,21 +506,21 @@
 
       list.innerHTML = entries.map(({ id, r, distToPassenger }) => {
         const distBadge = distToPassenger !== null
-          ? `<span class="px-2 py-0.5 rounded-full ${distToPassenger <= 6 ? 'bg-emerald-500/20 text-emerald-400' : 'bg-amber-500/20 text-amber-400'} font-bold text-[10px]">A ${distToPassenger.toFixed(1)} km</span>`
+          ? `<span class="px-2 py-0.5 rounded-full font-bold text-[10px]" style="${distToPassenger <= 6 ? 'background: rgba(164, 249, 30, 0.16); color: var(--cv-lime);' : 'background: rgba(255, 196, 0, 0.16); color: var(--cv-amber);'}">A ${distToPassenger.toFixed(1)} km</span>`
           : `<span class="px-2 py-0.5 rounded-full bg-white/10 text-white/50 font-semibold text-[10px]">GPS pendiente</span>`;
         return `
-          <div class="bg-[#161616] border border-emerald-500/40 rounded-3xl p-5 flex flex-col gap-2.5 text-xs">
+          <div class="cv-surface rounded-3xl p-5 flex flex-col gap-2.5 text-xs" style="border: 1px solid rgba(164, 249, 30, 0.45);">
             <div class="flex justify-between items-center">
               <div class="flex items-center gap-1.5">
-                <span class="px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-400 font-bold uppercase text-[10px]">${typeLabels[r.type] || r.type}</span>
+                <span class="px-2.5 py-1 rounded-full font-bold uppercase text-[10px]" style="background: rgba(164, 249, 30, 0.16); color: var(--cv-lime);">${typeLabels[r.type] || r.type}</span>
                 ${distBadge}
               </div>
               <strong class="text-lg text-white">$${Number(r.total || 0).toFixed(2)}</strong>
             </div>
             <div><span class="text-white/50">Recoger en:</span> <strong>${r.origin || ''}</strong></div>
             <div><span class="text-white/50">Destino:</span> <strong>${r.dest || ''}</strong></div>
-            <div><span class="text-white/50">Viaje:</span> <strong class="text-emerald-400">${r.dist || '-'} ${r.eta ? '· ' + r.eta : ''}</strong> · <span class="text-white/50">Pago:</span> <strong>${r.pay || ''}</strong></div>
-            <button onclick="acceptRide('${id}')" class="mt-2 w-full py-3.5 rounded-2xl bg-emerald-500 text-black font-bold text-sm">Aceptar carrera</button>
+            <div><span class="text-white/50">Viaje:</span> <strong class="cv-text-lime">${r.dist || '-'} ${r.eta ? '· ' + r.eta : ''}</strong> · <span class="text-white/50">Pago:</span> <strong>${r.pay || ''}</strong></div>
+            <button onclick="acceptRide('${id}')" class="mt-2 w-full py-3.5 rounded-2xl cv-btn-lime font-bold text-sm">Aceptar carrera</button>
           </div>`;
       }).join('');
     }
@@ -557,7 +591,7 @@
       const waBtn = document.getElementById('btn-wa-passenger');
       callBtn.href = phoneClean ? `tel:${phoneClean}` : '#';
       callBtn.classList.toggle('opacity-40', !phoneClean);
-      waBtn.href = phoneClean ? `https://wa.me/${phoneClean}?text=${encodeURIComponent('Hola, ya acepté tu carrera en DESTINOSVEN y voy en camino.')}` : '#';
+      waBtn.href = phoneClean ? `https://wa.me/${phoneClean}?text=${encodeURIComponent('Hola, ya acepté tu carrera en CorderoVoy y voy en camino.')}` : '#';
       waBtn.classList.toggle('opacity-40', !phoneClean);
 
       const navBtn = document.getElementById('btn-nav-gps');
@@ -657,7 +691,7 @@
         if (!val) { box.innerHTML = '<div class="text-center text-white/35 my-auto">Escribe un mensaje al pasajero.</div>'; return; }
         const items = Object.values(val); const last = items[items.length - 1];
         if (last && last.sender === 'passenger' && document.getElementById('chat-modal').classList.contains('hidden')) document.getElementById('chat-badge').classList.remove('hidden');
-        box.innerHTML = items.map((msg) => `<div class="max-w-[82%] px-3 py-2 rounded-2xl ${msg.sender === 'driver' ? 'self-end bg-emerald-500 text-black font-medium' : 'self-start bg-white/10 text-white'}">${msg.text}</div>`).join('');
+        box.innerHTML = items.map((msg) => `<div class="max-w-[82%] px-3 py-2 rounded-2xl ${msg.sender === 'driver' ? 'self-end cv-btn-lime font-medium' : 'self-start bg-white/10 text-white'}">${msg.text}</div>`).join('');
         box.scrollTop = box.scrollHeight;
       });
     }
