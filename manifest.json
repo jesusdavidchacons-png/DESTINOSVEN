@@ -1,9 +1,9 @@
 {
-  "name": "DESTINOSVEN Conductor",
-  "short_name": "DV Conductor",
-  "start_url": "/conductor.html",
+  "name": "DESTINOSVEN",
+  "short_name": "DESTINOSVEN",
+  "start_url": "/app.html",
   "display": "standalone",
-  "background_color": "#0a0a0a",
+  "background_color": "#070707",
   "theme_color": "#10b981",
   "icons": [
     {
