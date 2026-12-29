@@ -13,67 +13,103 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     :root {
-      --cv-bg: #141414;
-      --cv-surface: #1b1b1b;
-      --cv-surface-2: #222222;
+      --cv-bg: #0f110e;
+      --cv-surface: #151914;
+      --cv-surface-2: #1c221a;
       --cv-lime: #A4F91E;
-      --cv-lime-hover: #8CE012;
+      --cv-lime-deep: #76CC0E;
       --cv-amber: #FFC400;
-      --cv-amber-hover: #E6AE00;
-      --cv-border: rgba(255, 255, 255, 0.10);
+      --cv-border: rgba(255, 255, 255, 0.09);
     }
 
     * { font-family: 'Inter', sans-serif; -webkit-tap-highlight-color: transparent; }
-    body { background: var(--cv-bg); color: #f5f5f5; }
+    body {
+      background: radial-gradient(circle at top, #1d2815 0%, #0b0d0a 55%, #070807 100%);
+      color: #f5f5f5;
+    }
+
+    /* Degradado atmosférico del panel inferior */
+    .cv-sheet {
+      background: linear-gradient(180deg, rgba(28, 37, 22, 0.96) 0%, rgba(18, 21, 17, 0.98) 38%, rgba(12, 14, 11, 1) 100%);
+      border-top: 1px solid rgba(164, 249, 30, 0.22);
+      box-shadow: 0 -18px 40px rgba(0, 0, 0, 0.55);
+    }
+
     .cv-surface { background: var(--cv-surface); border-color: var(--cv-border); }
-    .cv-surface-2 { background: var(--cv-surface-2); border-color: var(--cv-border); }
+    .cv-surface-2 {
+      background: linear-gradient(180deg, rgba(255,255,255,0.04) 0%, rgba(255,255,255,0.015) 100%);
+      border-color: var(--cv-border);
+    }
+
     .cv-text-lime { color: var(--cv-lime); }
-    .cv-text-amber { color: var(--cv-amber); }
-    .cv-btn-lime { background: var(--cv-lime); color: #111111; }
-    .cv-btn-lime:hover { background: var(--cv-lime-hover); }
-    .cv-btn-amber { background: var(--cv-amber); color: #111111; }
-    .cv-btn-amber:hover { background: var(--cv-amber-hover); }
-    .cv-focus:focus { outline: none; border-color: var(--cv-lime); }
+    .cv-btn-lime {
+      background: linear-gradient(135deg, #B5FF3B 0%, #A4F91E 45%, #73C90C 100%);
+      color: #0d1208;
+      box-shadow: 0 8px 24px rgba(164, 249, 30, 0.28);
+    }
+    .cv-btn-lime:hover {
+      filter: brightness(1.05);
+      box-shadow: 0 10px 28px rgba(164, 249, 30, 0.4);
+    }
+
+    .cv-veh-active {
+      background: linear-gradient(160deg, rgba(164, 249, 30, 0.22) 0%, rgba(118, 204, 14, 0.06) 100%);
+      border: 1.5px solid rgba(164, 249, 30, 0.85);
+      box-shadow: 0 6px 20px rgba(164, 249, 30, 0.14);
+    }
+
+    .cv-glass {
+      background: rgba(13, 16, 12, 0.72);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .cv-focus:focus { outline: none; border-color: var(--cv-lime); box-shadow: 0 0 0 2px rgba(164,249,30,0.18); }
   </style>
 </head>
 <body class="min-h-screen flex flex-col items-center justify-center p-0 sm:p-4">
 
-  <div class="w-full max-w-md h-screen sm:h-[820px] sm:rounded-[32px] overflow-hidden sm:border border-white/10 flex flex-col" style="background: var(--cv-bg);">
+  <div class="w-full max-w-md h-screen sm:h-[820px] sm:rounded-[34px] overflow-hidden sm:border border-white/15 flex flex-col shadow-2xl" style="background: var(--cv-bg);">
 
     <div class="relative flex-1 bg-[#141619]">
       <div id="map" class="w-full h-full"></div>
 
       <div class="absolute top-4 left-4 right-4 flex items-center justify-between z-20 gap-2">
-        <a href="index.html" class="px-3 py-1.5 rounded-full bg-black/85 border border-white/15 text-[11px] font-semibold text-white hover:bg-black transition">
+        <a href="index.html" class="px-3 py-1.5 rounded-full cv-glass text-[11px] font-semibold text-white hover:bg-black/80 transition">
           ← Inicio
         </a>
         <div class="flex items-center gap-1.5 pointer-events-none">
-          <div class="px-2.5 py-1.5 rounded-full bg-black/80 border border-white/10 text-[10px] flex items-center gap-1.5">
+          <div class="px-2.5 py-1.5 rounded-full cv-glass text-[10px] flex items-center gap-1.5">
             <span id="gps-dot" class="w-2 h-2 rounded-full animate-pulse" style="background: var(--cv-amber);"></span>
             <span id="gps-status">GPS...</span>
           </div>
-          <div class="px-2.5 py-1.5 rounded-full bg-black/80 border border-white/10 text-[10px]">
+          <div class="px-2.5 py-1.5 rounded-full cv-glass text-[10px]">
             <span id="nearby-count" class="cv-text-lime font-bold">0</span> cerca · <strong id="rate-badge">Bs 50</strong>
           </div>
         </div>
       </div>
 
-      <button onclick="centerGPS()" title="Mi ubicación" class="absolute bottom-4 right-4 w-11 h-11 rounded-full bg-black/85 border border-white/15 flex items-center justify-center cv-text-lime z-10 active:scale-95 transition">◎</button>
-      <button onclick="toggleTraffic()" id="btn-traffic" title="Tráfico en vivo" class="absolute bottom-4 right-16 px-3 h-11 rounded-full bg-black/85 text-[11px] font-bold cv-text-lime z-10 active:scale-95 transition" style="border: 1px solid rgba(164, 249, 30, 0.5);">Tráfico ON</button>
-      <div id="route-pill" class="hidden absolute bottom-4 left-4 px-3 py-1.5 rounded-full cv-btn-lime text-xs font-bold z-10">0 km · 0 min</div>
+      <button onclick="centerGPS()" title="Mi ubicación" class="absolute bottom-4 right-4 w-11 h-11 rounded-full cv-glass flex items-center justify-center cv-text-lime z-10 active:scale-95 transition">◎</button>
+      <button onclick="toggleTraffic()" id="btn-traffic" title="Tráfico en vivo" class="absolute bottom-4 right-16 px-3 h-11 rounded-full cv-glass text-[11px] font-bold cv-text-lime z-10 active:scale-95 transition" style="border-color: rgba(164, 249, 30, 0.45);">Tráfico ON</button>
+      <div id="route-pill" class="hidden absolute bottom-4 left-4 px-3.5 py-1.5 rounded-full cv-btn-lime text-xs font-extrabold z-10">0 km · 0 min</div>
     </div>
 
-    <div class="cv-surface border-t rounded-t-[28px] p-5 flex flex-col gap-3 max-h-[65%] overflow-y-auto">
+    <div class="cv-sheet rounded-t-[30px] px-5 pt-3 pb-5 flex flex-col gap-3 max-h-[65%] overflow-y-auto">
+      <div class="w-10 h-1 rounded-full bg-white/20 mx-auto mb-0.5 shrink-0"></div>
 
       <div id="step-booking" class="flex flex-col gap-3">
         <div class="flex items-center justify-between">
-          <h1 class="text-lg font-bold">¿A dónde vamos?</h1>
-          <span class="text-[11px] text-white/40">Toca el mapa o escribe</span>
+          <div>
+            <h1 class="text-lg font-extrabold tracking-tight">¿A dónde vamos?</h1>
+            <p class="text-[11px] text-white/45">Cordero, Táchira · Tarifa clara al instante</p>
+          </div>
+          <span class="px-2.5 py-1 rounded-full text-[10px] font-semibold cv-text-lime" style="background: rgba(164,249,30,0.12); border: 1px solid rgba(164,249,30,0.22);">Fase 01</span>
         </div>
 
         <div class="relative flex flex-col gap-2 cv-surface-2 p-3 rounded-2xl border">
           <div class="flex items-center gap-2.5">
-            <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background: var(--cv-lime);"></span>
+            <span class="w-2.5 h-2.5 rounded-full shrink-0 shadow-[0_0_8px_#A4F91E]" style="background: var(--cv-lime);"></span>
             <input id="input-origin" type="text" placeholder="Buscando tu ubicación GPS..." class="w-full bg-transparent text-sm text-white placeholder-white/40 focus:outline-none" />
           </div>
           <div class="h-px bg-white/10 ml-5"></div>
@@ -89,44 +125,44 @@
           <div id="dest-suggestions" class="hidden absolute left-0 right-0 top-full mt-2 cv-surface border rounded-2xl overflow-hidden shadow-2xl z-50 max-h-56 overflow-y-auto"></div>
         </div>
 
-        <div id="trip-eta-bar" class="hidden items-center justify-between px-3.5 py-2 rounded-2xl text-xs" style="background: rgba(164, 249, 30, 0.10); border: 1px solid rgba(164, 249, 30, 0.25);">
-          <span class="text-white/75">Duración estimada (con tráfico):</span>
+        <div id="trip-eta-bar" class="hidden items-center justify-between px-3.5 py-2.5 rounded-2xl text-xs" style="background: linear-gradient(90deg, rgba(164, 249, 30, 0.16) 0%, rgba(164, 249, 30, 0.05) 100%); border: 1px solid rgba(164, 249, 30, 0.28);">
+          <span class="text-white/80">Duración estimada (con tráfico):</span>
           <strong class="cv-text-lime" id="trip-eta-text">-</strong>
         </div>
 
         <div class="grid grid-cols-3 gap-2">
-          <button onclick="selectVehicle('moto')" id="veh-moto" class="p-3 rounded-2xl border border-white/10 cv-surface-2 text-left">
+          <button onclick="selectVehicle('moto')" id="veh-moto" class="p-3 rounded-2xl border cv-surface-2 text-left transition">
             <div class="text-xs font-bold">🏍️ Moto</div>
-            <div class="text-[10px] text-white/60">1 pas. · sin maleta</div>
+            <div class="text-[10px] text-white/60">1 pas. · ligero</div>
             <div class="text-[10px] text-white/45" id="cnt-moto">0 en línea</div>
-            <div class="text-xs font-bold mt-1" id="price-moto">$1.55</div>
+            <div class="text-xs font-extrabold mt-1" id="price-moto">$1.55</div>
           </button>
-          <button onclick="selectVehicle('carro')" id="veh-carro" class="p-3 rounded-2xl border-2 text-left" style="border-color: var(--cv-lime); background: rgba(164, 249, 30, 0.10);">
+          <button onclick="selectVehicle('carro')" id="veh-carro" class="p-3 rounded-2xl cv-veh-active text-left transition">
             <div class="text-xs font-bold">🚗 Carro</div>
-            <div class="text-[10px] text-white/60">3 pas. · 2 maletas</div>
-            <div class="text-[10px] text-white/45" id="cnt-carro">0 en línea</div>
-            <div class="text-xs font-bold cv-text-lime mt-1" id="price-carro">$2.65</div>
+            <div class="text-[10px] text-white/70">3 pas. · 2 mal.</div>
+            <div class="text-[10px] text-white/50" id="cnt-carro">0 en línea</div>
+            <div class="text-xs font-extrabold cv-text-lime mt-1" id="price-carro">$2.65</div>
           </button>
-          <button onclick="selectVehicle('camioneta')" id="veh-camioneta" class="p-3 rounded-2xl border border-white/10 cv-surface-2 text-left">
+          <button onclick="selectVehicle('camioneta')" id="veh-camioneta" class="p-3 rounded-2xl border cv-surface-2 text-left transition">
             <div class="text-xs font-bold">🚙 Camioneta</div>
-            <div class="text-[10px] text-white/60">4 pas. · 3 maletas</div>
+            <div class="text-[10px] text-white/60">4 pas. · 3 mal.</div>
             <div class="text-[10px] text-white/45" id="cnt-camioneta">0 en línea</div>
-            <div class="text-xs font-bold mt-1" id="price-camioneta">$4.15</div>
+            <div class="text-xs font-extrabold mt-1" id="price-camioneta">$4.15</div>
           </button>
         </div>
 
         <div class="grid grid-cols-2 gap-2">
-          <input id="passenger-phone" type="tel" placeholder="Tu teléfono / WhatsApp *" class="cv-surface-2 px-3 py-2.5 rounded-2xl border text-xs cv-focus" />
-          <select id="payment-method" class="cv-surface-2 px-3 py-2.5 rounded-2xl border text-xs font-semibold cv-focus">
-            <option value="Pago Móvil">Pago Móvil</option>
-            <option value="Efectivo $">Efectivo ($)</option>
-            <option value="Efectivo Bs">Efectivo (Bs)</option>
-            <option value="Binance / USDT">Binance / USDT</option>
+          <input id="passenger-phone" type="tel" placeholder="Tu teléfono / WhatsApp *" class="cv-surface-2 px-3 py-2.5 rounded-2xl border text-xs cv-focus text-white placeholder-white/40" />
+          <select id="payment-method" class="cv-surface-2 px-3 py-2.5 rounded-2xl border text-xs font-semibold cv-focus text-white">
+            <option value="Pago Móvil" class="bg-[#151914]">Pago Móvil</option>
+            <option value="Efectivo $" class="bg-[#151914]">Efectivo ($)</option>
+            <option value="Efectivo Bs" class="bg-[#151914]">Efectivo (Bs)</option>
+            <option value="Binance / USDT" class="bg-[#151914]">Binance / USDT</option>
           </select>
         </div>
 
-        <button onclick="requestRide()" class="w-full py-3.5 rounded-2xl cv-btn-lime font-bold text-sm active:scale-[0.99] transition">
-          Pedir carrera <span id="cta-total" class="text-black/65">· $2.65</span>
+        <button onclick="requestRide()" class="w-full py-3.5 rounded-2xl cv-btn-lime font-extrabold text-sm active:scale-[0.99] transition">
+          Pedir carrera <span id="cta-total" class="text-black/70 font-bold">· $2.65</span>
         </button>
       </div>
 
@@ -138,21 +174,21 @@
 
       <div id="step-assigned" class="hidden flex-col gap-3">
         <div class="flex justify-between items-center">
-          <span id="ride-stage-label" class="text-xs font-bold cv-text-lime uppercase">Conductor en camino</span>
+          <span id="ride-stage-label" class="text-xs font-extrabold cv-text-lime uppercase tracking-wide">Conductor en camino</span>
           <strong class="text-sm" id="assigned-price">$2.65</strong>
         </div>
 
-        <div id="pickup-eta-box" class="px-3.5 py-2.5 rounded-2xl flex items-center justify-between text-xs" style="background: rgba(164, 249, 30, 0.10); border: 1px solid rgba(164, 249, 30, 0.25);">
+        <div id="pickup-eta-box" class="px-3.5 py-2.5 rounded-2xl flex items-center justify-between text-xs" style="background: linear-gradient(90deg, rgba(164, 249, 30, 0.16) 0%, rgba(164, 249, 30, 0.05) 100%); border: 1px solid rgba(164, 249, 30, 0.28);">
           <span class="text-white/80">Tiempo estimado de llegada:</span>
           <strong class="cv-text-lime" id="pickup-eta-text">Calculando...</strong>
         </div>
 
         <div class="p-3.5 rounded-2xl cv-surface-2 border flex items-center gap-3">
-          <img id="assigned-photo" src="" alt="" class="w-12 h-12 rounded-2xl object-cover bg-white/10 shrink-0" />
+          <img id="assigned-photo" src="" alt="" class="w-12 h-12 rounded-2xl object-cover bg-white/10 shrink-0 border border-white/10" />
           <div class="text-xs flex flex-col gap-0.5 min-w-0">
             <div class="font-bold text-sm truncate" id="assigned-driver">-</div>
             <div class="text-white/60 truncate" id="assigned-vehicle">-</div>
-            <div class="cv-text-lime" id="assigned-payment">-</div>
+            <div class="cv-text-lime font-semibold" id="assigned-payment">-</div>
           </div>
         </div>
 
@@ -162,7 +198,7 @@
             <span id="chat-badge" class="hidden absolute -top-1 -right-1 w-4 h-4 rounded-full cv-btn-lime text-[10px] font-bold flex items-center justify-center">!</span>
           </button>
           <a id="call-btn" href="#" class="py-3 rounded-2xl cv-btn-lime font-bold text-xs text-center">📞 Llamar</a>
-          <a id="wa-btn" href="#" target="_blank" class="py-3 rounded-2xl bg-white/10 text-white font-bold text-xs text-center">WhatsApp</a>
+          <a id="wa-btn" href="#" target="_blank" class="py-3 rounded-2xl bg-white/10 text-white font-bold text-xs text-center border border-white/10">WhatsApp</a>
         </div>
 
         <button onclick="openCancelModal()" class="w-full py-2.5 rounded-2xl bg-red-500/15 border border-red-500/25 text-xs text-red-400 font-bold">
@@ -173,6 +209,7 @@
     </div>
   </div>
 
+  <!-- Modales (Cancelar y Chat) -->
   <div id="cancel-modal" class="hidden fixed inset-0 bg-black/85 backdrop-blur-sm z-50 items-center justify-center p-4">
     <div class="w-full max-w-sm cv-surface border rounded-3xl p-5 flex flex-col gap-3">
       <div class="flex items-center justify-between">
@@ -216,7 +253,7 @@
       </div>
       <form onsubmit="sendChatMessage(event)" class="p-3 border-t border-white/10 flex gap-2">
         <input id="chat-input" type="text" placeholder="Escribe un mensaje..." autocomplete="off"
-               class="flex-1 bg-black/60 border border-white/10 rounded-xl px-3 py-2.5 text-xs cv-focus" />
+               class="flex-1 bg-black/60 border border-white/10 rounded-xl px-3 py-2.5 text-xs cv-focus text-white" />
         <button type="submit" class="px-4 py-2.5 rounded-xl cv-btn-lime font-bold text-xs">Enviar</button>
       </form>
     </div>
@@ -275,11 +312,11 @@
       const btn = document.getElementById('btn-traffic');
       btn.textContent = trafficVisible ? 'Tráfico ON' : 'Tráfico OFF';
       if (trafficVisible) {
-        btn.className = 'absolute bottom-4 right-16 px-3 h-11 rounded-full bg-black/85 text-[11px] font-bold cv-text-lime z-10 active:scale-95 transition';
-        btn.style.border = '1px solid rgba(164, 249, 30, 0.5)';
+        btn.className = 'absolute bottom-4 right-16 px-3 h-11 rounded-full cv-glass text-[11px] font-bold cv-text-lime z-10 active:scale-95 transition';
+        btn.style.borderColor = 'rgba(164, 249, 30, 0.45)';
       } else {
-        btn.className = 'absolute bottom-4 right-16 px-3 h-11 rounded-full bg-black/85 border border-white/15 text-[11px] font-bold text-white/50 z-10 active:scale-95 transition';
-        btn.style.border = '';
+        btn.className = 'absolute bottom-4 right-16 px-3 h-11 rounded-full cv-glass text-[11px] font-bold text-white/50 z-10 active:scale-95 transition';
+        btn.style.borderColor = '';
       }
     }
 
@@ -579,15 +616,11 @@
         const el = document.getElementById(`veh-${k}`);
         const priceEl = document.getElementById(`price-${k}`);
         if (k === t) {
-          el.className = 'p-3 rounded-2xl border-2 text-left';
-          el.style.borderColor = 'var(--cv-lime)';
-          el.style.background = 'rgba(164, 249, 30, 0.10)';
-          priceEl.className = 'text-xs font-bold cv-text-lime mt-1';
+          el.className = 'p-3 rounded-2xl cv-veh-active text-left transition';
+          priceEl.className = 'text-xs font-extrabold cv-text-lime mt-1';
         } else {
-          el.className = 'p-3 rounded-2xl border border-white/10 cv-surface-2 text-left';
-          el.style.borderColor = '';
-          el.style.background = '';
-          priceEl.className = 'text-xs font-bold mt-1';
+          el.className = 'p-3 rounded-2xl border cv-surface-2 text-left transition';
+          priceEl.className = 'text-xs font-extrabold mt-1';
         }
       });
       updatePrices();
