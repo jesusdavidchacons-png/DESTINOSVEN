@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Conductor — CorderoVoy</title>
   <link rel="manifest" href="manifest.json" />
-  <meta name="theme-color" content="#A4F91E" />
+  <meta name="theme-color" content="#0f130d" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="CorderoVoy" />
@@ -17,27 +17,64 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     :root {
-      --cv-bg: #141414;
-      --cv-surface: #1b1b1b;
-      --cv-surface-2: #222222;
+      --cv-bg: #0c0e0b;
+      --cv-surface: #151914;
+      --cv-surface-2: #1c221a;
       --cv-lime: #A4F91E;
-      --cv-lime-hover: #8CE012;
+      --cv-lime-deep: #73C90C;
       --cv-amber: #FFC400;
       --cv-amber-hover: #E6AE00;
-      --cv-border: rgba(255, 255, 255, 0.10);
+      --cv-border: rgba(255, 255, 255, 0.09);
     }
 
     * { font-family: 'Inter', sans-serif; -webkit-tap-highlight-color: transparent; }
-    body { background: var(--cv-bg); color: #f5f5f5; }
-    .cv-surface { background: var(--cv-surface); border-color: var(--cv-border); }
-    .cv-surface-2 { background: var(--cv-surface-2); border-color: var(--cv-border); }
+
+    body {
+      background: radial-gradient(circle at top center, #1e2a15 0%, #10130e 45%, #090a08 100%);
+      color: #f5f5f5;
+      overflow-x: hidden;
+    }
+
+    .cv-surface {
+      background: linear-gradient(180deg, rgba(28, 37, 22, 0.72) 0%, rgba(19, 22, 18, 0.92) 55%, rgba(15, 17, 14, 0.98) 100%);
+      border-color: var(--cv-border);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+    }
+
+    .cv-surface-2 {
+      background: linear-gradient(155deg, rgba(38, 54, 24, 0.78) 0%, rgba(20, 25, 18, 0.95) 55%, rgba(14, 16, 13, 0.99) 100%);
+      border-color: rgba(164, 249, 30, 0.38);
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
+    }
+
+    .cv-glass {
+      background: rgba(15, 19, 13, 0.68);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
     .cv-text-lime { color: var(--cv-lime); }
     .cv-text-amber { color: var(--cv-amber); }
-    .cv-btn-lime { background: var(--cv-lime); color: #111111; }
-    .cv-btn-lime:hover { background: var(--cv-lime-hover); }
+
+    .cv-btn-lime {
+      background: linear-gradient(135deg, #B5FF3B 0%, #A4F91E 45%, #73C90C 100%);
+      color: #0d1208;
+      box-shadow: 0 8px 24px rgba(164, 249, 30, 0.26);
+    }
+    .cv-btn-lime:hover {
+      filter: brightness(1.05);
+      box-shadow: 0 10px 28px rgba(164, 249, 30, 0.38);
+    }
+
     .cv-btn-amber { background: var(--cv-amber); color: #111111; }
     .cv-btn-amber:hover { background: var(--cv-amber-hover); }
-    .cv-focus:focus { outline: none; border-color: var(--cv-lime); }
+
+    .cv-focus:focus {
+      outline: none;
+      border-color: var(--cv-lime);
+      box-shadow: 0 0 0 2px rgba(164, 249, 30, 0.18);
+    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col items-center p-4 pb-10">
@@ -47,53 +84,67 @@
     <section id="view-profile" class="flex flex-col gap-4 cv-surface border rounded-3xl p-5">
       <div class="flex items-center justify-between gap-2">
         <div>
-          <h1 class="text-lg font-bold">Perfil de Conductor</h1>
-          <p class="text-xs text-white/50">Completa tus datos para enviar tu solicitud.</p>
+          <span class="inline-flex items-center gap-1.5 text-[10px] uppercase tracking-widest cv-text-lime font-bold px-2.5 py-0.5 rounded-full mb-1" style="background: rgba(164, 249, 30, 0.12); border: 1px solid rgba(164, 249, 30, 0.25);">
+            Fase 01 · Fundadores
+          </span>
+          <h1 class="text-lg font-extrabold tracking-tight">Perfil de Conductor</h1>
+          <p class="text-xs text-white/55">Completa tus datos para enviar tu solicitud.</p>
         </div>
         <div class="flex items-center gap-2 shrink-0">
-          <a href="index.html" class="px-3 py-1.5 rounded-full bg-white/10 text-[11px] font-semibold text-white hover:bg-white/20">← Inicio</a>
+          <a href="index.html" class="px-3 py-1.5 rounded-full cv-glass text-[11px] font-semibold text-white hover:border-[var(--cv-lime)] transition">← Inicio</a>
           <button id="btn-cancel-edit" onclick="showDashboard()" class="hidden text-xs text-white/60 hover:text-white">Cerrar</button>
         </div>
       </div>
 
-      <div class="flex items-center gap-4 bg-black/40 p-3.5 rounded-2xl border border-white/10">
+      <!-- Barra de progreso visual del registro -->
+      <div class="flex flex-col gap-1.5">
+        <div class="flex items-center justify-between text-[11px] text-white/60">
+          <span>Progreso de postulación</span>
+          <strong id="profile-progress-label" class="cv-text-lime">0%</strong>
+        </div>
+        <div class="w-full h-2 rounded-full bg-black/50 overflow-hidden border border-white/10">
+          <div id="profile-progress-bar" class="h-full rounded-full transition-all duration-300" style="width: 0%; background: linear-gradient(90deg, #73C90C, #A4F91E);"></div>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-4 bg-black/45 p-3.5 rounded-2xl border border-white/10">
         <div class="w-16 h-16 rounded-2xl bg-white/10 overflow-hidden flex items-center justify-center shrink-0 border border-white/10">
           <img id="photo-preview" src="" alt="" class="hidden w-full h-full object-cover" />
           <span id="photo-placeholder" class="text-2xl">📸</span>
         </div>
         <div class="flex flex-col gap-2 flex-1">
-          <label class="cursor-pointer py-2 px-3 rounded-xl bg-white text-black text-xs font-bold text-center hover:bg-white/90 transition">
+          <label class="cursor-pointer py-2 px-3 rounded-xl bg-white text-black text-xs font-extrabold text-center hover:bg-white/90 transition">
             Tomar o subir foto
             <input id="input-photo" type="file" accept="image/*" capture="user" class="hidden" onchange="handlePhoto(event)" />
           </label>
-          <span class="text-[10px] text-white/45">Se usa para verificación y que el pasajero te reconozca.</span>
+          <span class="text-[10px] text-white/50">Se usa para verificación y que el pasajero te reconozca.</span>
         </div>
       </div>
 
       <div class="grid grid-cols-1 gap-2.5 text-xs">
-        <input id="inp-name" type="text" placeholder="Nombre y apellido *" class="bg-black/60 border border-white/10 rounded-xl px-3.5 py-3 cv-focus" />
+        <input id="inp-name" oninput="updateProfileProgress()" type="text" placeholder="Nombre y apellido *" class="bg-black/55 border border-white/10 rounded-xl px-3.5 py-3 text-white cv-focus" />
         <div class="grid grid-cols-2 gap-2.5">
-          <input id="inp-cedula" type="text" placeholder="Cédula (ej. V-12345678) *" class="bg-black/60 border border-white/10 rounded-xl px-3.5 py-3 cv-focus" />
-          <input id="inp-phone" type="tel" placeholder="WhatsApp / Teléfono *" class="bg-black/60 border border-white/10 rounded-xl px-3.5 py-3 cv-focus" />
+          <input id="inp-cedula" oninput="updateProfileProgress()" type="text" placeholder="Cédula (ej. V-12345678) *" class="bg-black/55 border border-white/10 rounded-xl px-3.5 py-3 text-white cv-focus" />
+          <input id="inp-phone" oninput="updateProfileProgress()" type="tel" placeholder="WhatsApp / Teléfono *" class="bg-black/55 border border-white/10 rounded-xl px-3.5 py-3 text-white cv-focus" />
         </div>
       </div>
 
       <div class="flex flex-col gap-2.5 text-xs pt-1">
-        <span class="text-[11px] font-semibold uppercase tracking-wider text-white/40">Datos de tu vehículo</span>
-        <select id="inp-vtype" class="bg-black/60 border border-white/10 rounded-xl px-3.5 py-3 cv-focus font-semibold">
-          <option value="moto">🏍️ Moto (1 pas. · sin maleta)</option>
-          <option value="carro">🚗 Carro pequeño (3 pas. · 2 maletas)</option>
-          <option value="camioneta">🚙 Camioneta (4 pas. · 3 maletas)</option>
+        <span class="text-[11px] font-semibold uppercase tracking-wider text-white/45">Datos de tu vehículo</span>
+        <select id="inp-vtype" class="bg-black/55 border border-white/10 rounded-xl px-3.5 py-3 text-white cv-focus font-semibold">
+          <option value="moto" class="bg-[#151914]">🏍️ Moto (1 pas. · sin maleta)</option>
+          <option value="carro" class="bg-[#151914]">🚗 Carro pequeño (3 pas. · 2 maletas)</option>
+          <option value="camioneta" class="bg-[#151914]">🚙 Camioneta (4 pas. · 3 maletas)</option>
         </select>
         <div class="grid grid-cols-2 gap-2.5">
-          <input id="inp-model" type="text" placeholder="Marca, modelo y color *" class="bg-black/60 border border-white/10 rounded-xl px-3.5 py-3 cv-focus" />
-          <input id="inp-plate" type="text" placeholder="Placa (ej. AB123CD) *" class="bg-black/60 border border-white/10 rounded-xl px-3.5 py-3 uppercase cv-focus" />
+          <input id="inp-model" oninput="updateProfileProgress()" type="text" placeholder="Marca, modelo y color *" class="bg-black/55 border border-white/10 rounded-xl px-3.5 py-3 text-white cv-focus" />
+          <input id="inp-plate" oninput="updateProfileProgress()" type="text" placeholder="Placa (ej. AB123CD) *" class="bg-black/55 border border-white/10 rounded-xl px-3.5 py-3 text-white uppercase cv-focus" />
         </div>
       </div>
 
       <p id="form-error" class="hidden text-xs text-red-400 font-medium"></p>
 
-      <button onclick="saveProfile()" class="w-full py-3.5 rounded-2xl cv-btn-lime font-bold text-sm transition">
+      <button onclick="saveProfile()" class="w-full py-3.5 rounded-2xl cv-btn-lime font-extrabold text-sm transition active:scale-[0.99]">
         Guardar y enviar a revisión
       </button>
     </section>
@@ -102,17 +153,17 @@
 
       <div class="cv-surface border rounded-3xl p-4 flex flex-col gap-3">
         <div class="flex items-center justify-between">
-          <a href="index.html" class="px-3 py-1 rounded-full bg-white/10 text-[11px] font-semibold text-white hover:bg-white/20 transition">← Inicio</a>
-          <span class="text-[10px] uppercase tracking-wider text-white/35">Panel Conductor</span>
+          <a href="index.html" class="px-3 py-1 rounded-full cv-glass text-[11px] font-semibold text-white hover:border-[var(--cv-lime)] transition">← Inicio</a>
+          <span class="text-[10px] uppercase tracking-wider text-white/40 font-semibold">Panel Conductor</span>
         </div>
 
         <div class="flex items-center gap-3">
-          <img id="drv-avatar" src="" alt="" class="w-12 h-12 rounded-2xl object-cover bg-white/10 border border-white/10 shrink-0" />
+          <img id="drv-avatar" src="" alt="" class="w-12 h-12 rounded-2xl object-cover bg-white/10 border border-white/15 shrink-0" />
           <div class="flex-1 min-w-0">
             <div class="font-bold text-sm truncate" id="drv-display-name">Conductor</div>
             <div class="text-[11px] text-white/60 truncate" id="drv-display-vehicle">-</div>
           </div>
-          <button onclick="editProfile()" class="px-3 py-1.5 rounded-xl bg-white/10 text-[11px] font-semibold">Editar</button>
+          <button onclick="editProfile()" class="px-3 py-1.5 rounded-xl cv-glass text-[11px] font-semibold hover:border-[var(--cv-lime)] transition">Editar</button>
         </div>
 
         <div class="flex items-center justify-between pt-2 border-t border-white/10 text-xs gap-2">
@@ -121,15 +172,15 @@
             <span id="gps-label" class="text-white/70 truncate">Verificando estado...</span>
           </div>
           <div class="flex items-center gap-1.5 shrink-0">
-            <button onclick="requestAlertPermissionAndTest()" class="px-2.5 py-1 rounded-full bg-white/10 text-white/80 font-semibold text-[11px] hover:bg-white/20 transition">🔔 Probar</button>
-            <button id="btn-toggle-online" onclick="toggleOnline()" class="hidden px-3 py-1 rounded-full font-bold text-[11px]" style="background: rgba(164, 249, 30, 0.16); color: var(--cv-lime);">EN LÍNEA</button>
+            <button onclick="requestAlertPermissionAndTest()" class="px-2.5 py-1 rounded-full cv-glass text-white/85 font-semibold text-[11px] hover:border-white/30 transition">🔔 Probar</button>
+            <button id="btn-toggle-online" onclick="toggleOnline()" class="hidden px-3 py-1 rounded-full font-bold text-[11px]" style="background: rgba(164, 249, 30, 0.16); color: var(--cv-lime); border: 1px solid rgba(164, 249, 30, 0.35);">EN LÍNEA</button>
           </div>
         </div>
       </div>
 
-      <div id="active-ride-card" class="hidden flex-col gap-3 cv-surface-2 rounded-3xl p-5" style="border: 1px solid rgba(164, 249, 30, 0.5);">
+      <div id="active-ride-card" class="hidden flex-col gap-3 cv-surface-2 border rounded-3xl p-5">
         <div class="flex items-center justify-between">
-          <span id="active-status-badge" class="px-2.5 py-1 rounded-full text-[10px] font-bold uppercase" style="background: rgba(164, 249, 30, 0.16); color: var(--cv-lime);">Yendo a recoger</span>
+          <span id="active-status-badge" class="px-2.5 py-1 rounded-full text-[10px] font-bold uppercase" style="background: rgba(164, 249, 30, 0.16); color: var(--cv-lime); border: 1px solid rgba(164, 249, 30, 0.35);">Yendo a recoger</span>
           <strong class="text-lg text-white" id="active-price">$0.00</strong>
         </div>
 
@@ -139,21 +190,21 @@
           <div><span class="text-white/50">Pago:</span> <strong id="active-pay">-</strong> · <span class="text-white/50">Viaje:</span> <strong id="active-dist" class="cv-text-lime">-</strong></div>
         </div>
 
-        <a id="btn-nav-gps" href="#" target="_blank" class="w-full py-3 rounded-2xl bg-white text-black text-xs font-bold text-center">GPS ruta</a>
+        <a id="btn-nav-gps" href="#" target="_blank" class="w-full py-3 rounded-2xl bg-white text-black text-xs font-extrabold text-center transition hover:bg-white/90">GPS ruta</a>
 
         <div class="grid grid-cols-3 gap-2">
-          <button onclick="openChat()" class="py-3 rounded-2xl bg-white/15 text-white text-xs font-bold text-center relative">
+          <button onclick="openChat()" class="py-3 rounded-2xl cv-glass text-white text-xs font-bold text-center relative">
             💬 Chat
             <span id="chat-badge" class="hidden absolute -top-1 -right-1 w-4 h-4 rounded-full cv-btn-lime text-[10px] font-bold flex items-center justify-center">!</span>
           </button>
-          <a id="btn-call-passenger" href="#" class="py-3 rounded-2xl cv-btn-lime text-xs font-bold text-center">📞 Llamar</a>
-          <a id="btn-wa-passenger" href="#" target="_blank" class="py-3 rounded-2xl bg-white/10 text-white text-xs font-bold text-center">WhatsApp</a>
+          <a id="btn-call-passenger" href="#" class="py-3 rounded-2xl cv-btn-lime text-xs font-extrabold text-center">📞 Llamar</a>
+          <a id="btn-wa-passenger" href="#" target="_blank" class="py-3 rounded-2xl cv-glass text-xs font-bold text-center">WhatsApp</a>
         </div>
 
-        <button id="btn-pickup" onclick="startTrip()" class="w-full py-3.5 rounded-2xl cv-btn-lime font-bold text-sm">
+        <button id="btn-pickup" onclick="startTrip()" class="w-full py-3.5 rounded-2xl cv-btn-lime font-extrabold text-sm">
           Ya recogí al pasajero (Iniciar viaje)
         </button>
-        <button id="btn-finish" onclick="finishTrip()" class="hidden w-full py-3.5 rounded-2xl bg-white text-black font-bold text-sm">
+        <button id="btn-finish" onclick="finishTrip()" class="hidden w-full py-3.5 rounded-2xl bg-white text-black font-extrabold text-sm">
           Finalizar carrera
         </button>
         <button onclick="openCancelModal()" class="w-full py-2.5 rounded-2xl bg-red-500/15 border border-red-500/25 text-xs text-red-400 font-bold">
@@ -165,21 +216,21 @@
         <div class="cv-surface border rounded-2xl px-3.5 py-2.5 flex items-center justify-between gap-2 text-xs">
           <span class="text-white/60 font-medium">Radio de búsqueda:</span>
           <select id="radius-filter" onchange="onRadiusChange(this.value)" class="bg-black/60 border border-white/15 rounded-xl px-2.5 py-1.5 cv-text-lime font-bold focus:outline-none">
-            <option value="3">3 km (Muy cerca)</option>
-            <option value="6" selected>6 km (Cordero)</option>
-            <option value="12">12 km (Zonas cercanas)</option>
-            <option value="25">25 km (Incluye San Cristóbal)</option>
-            <option value="999">Todas las zonas</option>
+            <option value="3" class="bg-[#151914]">3 km (Muy cerca)</option>
+            <option value="6" class="bg-[#151914]" selected>6 km (Cordero)</option>
+            <option value="12" class="bg-[#151914]">12 km (Zonas cercanas)</option>
+            <option value="25" class="bg-[#151914]">25 km (Incluye San Cristóbal)</option>
+            <option value="999" class="bg-[#151914]">Todas las zonas</option>
           </select>
         </div>
 
         <div class="flex items-center justify-between px-1">
-          <span class="text-xs font-bold uppercase tracking-wider text-white/40">Solicitudes cercanas</span>
-          <span id="pending-count" class="text-xs font-bold cv-text-lime">0</span>
+          <span class="text-xs font-bold uppercase tracking-wider text-white/45">Solicitudes cercanas</span>
+          <span id="pending-count" class="text-xs font-extrabold cv-text-lime">0</span>
         </div>
 
         <div id="rides-list" class="flex flex-col gap-3">
-          <div class="p-8 border border-dashed border-white/10 rounded-3xl text-center text-xs text-white/50">Esperando carreras...</div>
+          <div class="p-8 border border-dashed border-white/15 rounded-3xl text-center text-xs text-white/50">Esperando carreras...</div>
         </div>
       </div>
 
@@ -210,7 +261,7 @@
       <p id="cancel-error" class="hidden text-xs text-red-400 font-medium">Elige un motivo para confirmar.</p>
 
       <div class="grid grid-cols-2 gap-2 pt-1">
-        <button onclick="closeCancelModal()" class="py-3 rounded-2xl bg-white/10 text-xs font-semibold">Volver</button>
+        <button onclick="closeCancelModal()" class="py-3 rounded-2xl cv-glass text-xs font-semibold">Volver</button>
         <button onclick="confirmCancelRide()" class="py-3 rounded-2xl bg-red-500 text-white text-xs font-bold">Confirmar</button>
       </div>
     </div>
@@ -230,8 +281,8 @@
       </div>
       <form onsubmit="sendChatMessage(event)" class="p-3 border-t border-white/10 flex gap-2">
         <input id="chat-input" type="text" placeholder="Escribe un mensaje..." autocomplete="off"
-               class="flex-1 bg-black/60 border border-white/10 rounded-xl px-3 py-2.5 text-xs cv-focus" />
-        <button type="submit" class="px-4 py-2.5 rounded-xl cv-btn-lime font-bold text-xs">Enviar</button>
+               class="flex-1 bg-black/60 border border-white/10 rounded-xl px-3 py-2.5 text-xs text-white cv-focus" />
+        <button type="submit" class="px-4 py-2.5 rounded-xl cv-btn-lime font-extrabold text-xs">Enviar</button>
       </form>
     </div>
   </div>
@@ -264,6 +315,23 @@
     let gpsWatchId = null, lastCoords = null, activeRideId = null, activeRideData = null, activeRideListener = null, chatListener = null;
     let latestRidesSnapshot = {}, maxRadiusKm = 6, audioCtx = null, knownRideIds = new Set();
     let selectedCancelReason = '';
+
+    function updateProfileProgress() {
+      const fields = [
+        !!photoDataUrl,
+        !!document.getElementById('inp-name').value.trim(),
+        !!document.getElementById('inp-cedula').value.trim(),
+        !!document.getElementById('inp-phone').value.trim(),
+        !!document.getElementById('inp-model').value.trim(),
+        !!document.getElementById('inp-plate').value.trim()
+      ];
+      const done = fields.filter(Boolean).length;
+      const pct = Math.round((done / fields.length) * 100);
+      const bar = document.getElementById('profile-progress-bar');
+      const label = document.getElementById('profile-progress-label');
+      if (bar) bar.style.width = `${pct}%`;
+      if (label) label.textContent = `${pct}%`;
+    }
 
     function unlockAudio() {
       if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
@@ -339,6 +407,7 @@
           document.getElementById('photo-preview').src = photoDataUrl;
           document.getElementById('photo-preview').classList.remove('hidden');
           document.getElementById('photo-placeholder').classList.add('hidden');
+          updateProfileProgress();
         };
         img.src = ev.target.result;
       };
@@ -388,6 +457,7 @@
         document.getElementById('photo-preview').classList.remove('hidden');
         document.getElementById('photo-placeholder').classList.add('hidden');
       }
+      updateProfileProgress();
       document.getElementById('btn-cancel-edit').classList.remove('hidden');
       document.getElementById('view-dashboard').classList.add('hidden');
       document.getElementById('view-dashboard').classList.remove('flex');
@@ -432,10 +502,12 @@
         btn.className = 'px-3 py-1 rounded-full font-bold text-[11px]';
         btn.style.background = 'rgba(164, 249, 30, 0.16)';
         btn.style.color = 'var(--cv-lime)';
+        btn.style.border = '1px solid rgba(164, 249, 30, 0.35)';
       } else {
         btn.className = 'px-3 py-1 rounded-full bg-white/10 text-white/60 font-bold text-[11px]';
         btn.style.background = '';
         btn.style.color = '';
+        btn.style.border = '';
       }
       if (profile) driversRef.child(profile.id).update({ online: isOnline, updatedAt: Date.now() });
     }
@@ -500,7 +572,7 @@
 
       if (!entries.length) {
         const extra = hiddenByRadius > 0 ? `<div class="mt-1 text-white/40">(${hiddenByRadius} fuera de tu radio de ${maxRadiusKm} km)</div>` : '';
-        list.innerHTML = `<div class="p-8 border border-dashed border-white/10 rounded-3xl text-center text-xs text-white/50">No hay carreras de <strong>${typeLabels[profile.vtype] || profile.vtype}</strong> en ${maxRadiusKm < 999 ? maxRadiusKm + ' km' : 'todas las zonas'}.${extra}</div>`;
+        list.innerHTML = `<div class="p-8 border border-dashed border-white/15 rounded-3xl text-center text-xs text-white/50">No hay carreras de <strong>${typeLabels[profile.vtype] || profile.vtype}</strong> en ${maxRadiusKm < 999 ? maxRadiusKm + ' km' : 'todas las zonas'}.${extra}</div>`;
         return;
       }
 
@@ -509,7 +581,7 @@
           ? `<span class="px-2 py-0.5 rounded-full font-bold text-[10px]" style="${distToPassenger <= 6 ? 'background: rgba(164, 249, 30, 0.16); color: var(--cv-lime);' : 'background: rgba(255, 196, 0, 0.16); color: var(--cv-amber);'}">A ${distToPassenger.toFixed(1)} km</span>`
           : `<span class="px-2 py-0.5 rounded-full bg-white/10 text-white/50 font-semibold text-[10px]">GPS pendiente</span>`;
         return `
-          <div class="cv-surface rounded-3xl p-5 flex flex-col gap-2.5 text-xs" style="border: 1px solid rgba(164, 249, 30, 0.45);">
+          <div class="cv-surface-2 border rounded-3xl p-5 flex flex-col gap-2.5 text-xs">
             <div class="flex justify-between items-center">
               <div class="flex items-center gap-1.5">
                 <span class="px-2.5 py-1 rounded-full font-bold uppercase text-[10px]" style="background: rgba(164, 249, 30, 0.16); color: var(--cv-lime);">${typeLabels[r.type] || r.type}</span>
@@ -520,7 +592,7 @@
             <div><span class="text-white/50">Recoger en:</span> <strong>${r.origin || ''}</strong></div>
             <div><span class="text-white/50">Destino:</span> <strong>${r.dest || ''}</strong></div>
             <div><span class="text-white/50">Viaje:</span> <strong class="cv-text-lime">${r.dist || '-'} ${r.eta ? '· ' + r.eta : ''}</strong> · <span class="text-white/50">Pago:</span> <strong>${r.pay || ''}</strong></div>
-            <button onclick="acceptRide('${id}')" class="mt-2 w-full py-3.5 rounded-2xl cv-btn-lime font-bold text-sm">Aceptar carrera</button>
+            <button onclick="acceptRide('${id}')" class="mt-2 w-full py-3.5 rounded-2xl cv-btn-lime font-extrabold text-sm">Aceptar carrera</button>
           </div>`;
       }).join('');
     }
@@ -714,6 +786,7 @@
 
     profile = loadProfile();
     if (profile && profile.id) showDashboard();
+    else updateProfileProgress();
   </script>
 </body>
 </html>
