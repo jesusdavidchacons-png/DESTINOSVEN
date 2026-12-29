@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>CorderoVoy — Tu pueblo en movimiento</title>
-  <meta name="theme-color" content="#141414" />
+  <meta name="theme-color" content="#0f130d" />
   <link rel="icon" type="image/png" href="icono_CorderoVoy.png" />
   <link rel="apple-touch-icon" href="icono_CorderoVoy.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -13,47 +13,104 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     :root {
-      --cv-bg: #141414;
-      --cv-surface: #1b1b1b;
-      --cv-surface-2: #222222;
+      --cv-bg: #0c0e0b;
+      --cv-surface: #151914;
+      --cv-surface-2: #1c221a;
       --cv-lime: #A4F91E;
-      --cv-lime-hover: #8CE012;
+      --cv-lime-deep: #73C90C;
       --cv-amber: #FFC400;
       --cv-amber-hover: #E6AE00;
-      --cv-border: rgba(255, 255, 255, 0.10);
+      --cv-border: rgba(255, 255, 255, 0.09);
     }
 
     * { font-family: 'Inter', sans-serif; -webkit-tap-highlight-color: transparent; }
-    body { background: var(--cv-bg); color: #f5f5f5; overflow-x: hidden; }
+
+    body {
+      background: radial-gradient(circle at top center, #1e2a15 0%, #10130e 45%, #090a08 100%);
+      color: #f5f5f5;
+      overflow-x: hidden;
+    }
+
     .fade-out { opacity: 0; pointer-events: none; transition: opacity 0.5s ease; }
 
-    .cv-surface { background: var(--cv-surface); border-color: var(--cv-border); }
-    .cv-surface-2 { background: var(--cv-surface-2); border-color: var(--cv-border); }
+    .cv-surface {
+      background: linear-gradient(180deg, rgba(28, 37, 22, 0.72) 0%, rgba(19, 22, 18, 0.92) 55%, rgba(15, 17, 14, 0.98) 100%);
+      border-color: var(--cv-border);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+    }
+
+    .cv-surface-hero {
+      background: linear-gradient(155deg, rgba(38, 54, 24, 0.88) 0%, rgba(20, 25, 18, 0.95) 55%, rgba(14, 16, 13, 0.99) 100%);
+      border: 1px solid rgba(164, 249, 30, 0.28);
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(164, 249, 30, 0.16);
+    }
+
+    .cv-surface-2 {
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.05) 0%, rgba(255, 255, 255, 0.015) 100%);
+      border-color: var(--cv-border);
+    }
+
     .cv-text-lime { color: var(--cv-lime); }
     .cv-text-amber { color: var(--cv-amber); }
 
-    .cv-dot-lime { background: var(--cv-lime); box-shadow: 0 0 8px rgba(164, 249, 30, 0.55); }
+    .cv-dot-lime { background: var(--cv-lime); box-shadow: 0 0 10px rgba(164, 249, 30, 0.75); }
+
     .cv-badge-activo {
-      background: rgba(164, 249, 30, 0.14);
+      background: rgba(164, 249, 30, 0.16);
       color: var(--cv-lime);
-      border: 1px solid rgba(164, 249, 30, 0.35);
+      border: 1px solid rgba(164, 249, 30, 0.38);
     }
+
     .cv-badge-pronto {
       background: rgba(255, 196, 0, 0.12);
       color: var(--cv-amber);
       border: 1px solid rgba(255, 196, 0, 0.28);
     }
-    .cv-card-activo {
-      background: var(--cv-surface);
-      border: 1px solid rgba(164, 249, 30, 0.45);
-    }
-    .cv-card-activo:hover { border-color: var(--cv-lime); }
 
-    .cv-btn-lime { background: var(--cv-lime); color: #111111; }
-    .cv-btn-lime:hover { background: var(--cv-lime-hover); }
+    .cv-card-activo {
+      background: linear-gradient(160deg, rgba(164, 249, 30, 0.20) 0%, rgba(28, 36, 22, 0.90) 60%, rgba(16, 19, 15, 0.98) 100%);
+      border: 1px solid rgba(164, 249, 30, 0.65);
+      box-shadow: 0 10px 26px rgba(164, 249, 30, 0.12);
+    }
+    .cv-card-activo:hover {
+      border-color: var(--cv-lime);
+      box-shadow: 0 12px 30px rgba(164, 249, 30, 0.20);
+    }
+
+    .cv-card-pronto {
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.035) 0%, rgba(18, 21, 17, 0.92) 100%);
+      border: 1px solid var(--cv-border);
+    }
+    .cv-card-pronto:hover {
+      border-color: rgba(255, 196, 0, 0.45);
+      background: linear-gradient(180deg, rgba(255, 196, 0, 0.05) 0%, rgba(18, 21, 17, 0.95) 100%);
+    }
+
+    .cv-btn-lime {
+      background: linear-gradient(135deg, #B5FF3B 0%, #A4F91E 45%, #73C90C 100%);
+      color: #0d1208;
+      box-shadow: 0 8px 24px rgba(164, 249, 30, 0.28);
+    }
+    .cv-btn-lime:hover {
+      filter: brightness(1.05);
+      box-shadow: 0 10px 28px rgba(164, 249, 30, 0.4);
+    }
+
     .cv-btn-amber { background: var(--cv-amber); color: #111111; }
     .cv-btn-amber:hover { background: var(--cv-amber-hover); }
-    .cv-focus:focus { outline: none; border-color: var(--cv-lime); }
+
+    .cv-focus:focus {
+      outline: none;
+      border-color: var(--cv-lime);
+      box-shadow: 0 0 0 2px rgba(164, 249, 30, 0.18);
+    }
+
+    .cv-glass {
+      background: rgba(15, 19, 13, 0.65);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -75,8 +132,8 @@
 
     <button
       onclick="cerrarIntro()"
-      class="absolute top-6 right-5 px-4 py-1.5 rounded-full backdrop-blur-md text-xs font-semibold text-white/95 transition"
-      style="background: rgba(20, 20, 20, 0.65); border: 1px solid rgba(255, 196, 0, 0.35);"
+      class="absolute top-6 right-5 px-4 py-1.5 rounded-full cv-glass text-xs font-semibold text-white/95 transition"
+      style="border-color: rgba(255, 196, 0, 0.4);"
     >
       Saltar
     </button>
@@ -110,31 +167,31 @@
       <form id="authForm" onsubmit="submitAuth(event)" class="flex flex-col gap-3 text-xs">
         <div id="fieldNameWrap" class="hidden flex-col gap-1">
           <label for="authName" class="text-[11px] text-white/60 font-medium">Nombre y apellido *</label>
-          <input id="authName" type="text" placeholder="Ej. María Pérez" class="bg-black/60 border border-white/10 rounded-xl px-3.5 py-3 text-white cv-focus" />
+          <input id="authName" type="text" placeholder="Ej. María Pérez" class="bg-black/55 border border-white/10 rounded-xl px-3.5 py-3 text-white cv-focus" />
         </div>
 
         <div class="flex flex-col gap-1">
           <label for="authPhone" class="text-[11px] text-white/60 font-medium">Teléfono / WhatsApp *</label>
-          <input id="authPhone" type="tel" required placeholder="Ej. 04141234567" class="bg-black/60 border border-white/10 rounded-xl px-3.5 py-3 text-white cv-focus" />
+          <input id="authPhone" type="tel" required placeholder="Ej. 04141234567" class="bg-black/55 border border-white/10 rounded-xl px-3.5 py-3 text-white cv-focus" />
         </div>
 
         <div class="flex flex-col gap-1">
           <label for="authPin" class="text-[11px] text-white/60 font-medium">PIN o contraseña (mín. 4 dígitos) *</label>
-          <input id="authPin" type="password" required minlength="4" placeholder="••••" class="bg-black/60 border border-white/10 rounded-xl px-3.5 py-3 text-white cv-focus" />
+          <input id="authPin" type="password" required minlength="4" placeholder="••••" class="bg-black/55 border border-white/10 rounded-xl px-3.5 py-3 text-white cv-focus" />
         </div>
 
         <p id="authError" class="hidden text-xs text-red-400 font-medium"></p>
 
-        <button id="authSubmitBtn" type="submit" class="w-full py-3.5 rounded-2xl cv-btn-lime font-bold text-sm mt-1 transition active:scale-[0.99]">
+        <button id="authSubmitBtn" type="submit" class="w-full py-3.5 rounded-2xl cv-btn-lime font-extrabold text-sm mt-1 transition active:scale-[0.99]">
           Entrar a CorderoVoy
         </button>
       </form>
 
-      <div class="pt-1 border-t border-white/10 flex flex-col gap-2">
-        <button onclick="enterAsGuest()" class="w-full py-2.5 rounded-xl cv-surface-2 border text-xs font-semibold text-white/75 hover:text-white transition">
+      <div class="pt-2 border-t border-white/10 flex flex-col gap-2">
+        <button onclick="enterAsGuest()" class="w-full py-2.5 rounded-xl cv-surface-2 border text-xs font-semibold text-white/80 hover:text-white transition">
           Continuar como invitado
         </button>
-        <div class="flex items-center justify-between text-[11px] text-white/40 px-1">
+        <div class="flex items-center justify-between text-[11px] text-white/45 px-1">
           <a href="conductor.html" class="hover:text-[var(--cv-lime)] transition">Soy conductor</a>
           <a href="privacidad.html" class="hover:text-white underline underline-offset-2 transition">Política de Privacidad</a>
         </div>
@@ -145,9 +202,9 @@
   <!-- ========================================================= -->
   <!-- 3. CONTENIDO PRINCIPAL (INDEX SUPER APP)                  -->
   <!-- ========================================================= -->
-  <div id="mainApp" class="hidden w-full max-w-md mx-auto flex-1 flex flex-col px-4 pt-6 pb-8 gap-6">
+  <div id="mainApp" class="hidden w-full max-w-md mx-auto flex-1 flex flex-col px-4 pt-6 pb-8 gap-5">
 
-    <!-- Header minimalista: logo sustituye las letras -->
+    <!-- Header minimalista -->
     <header class="flex items-center justify-between gap-3">
       <div class="flex flex-col">
         <img
@@ -155,7 +212,7 @@
           alt="CorderoVoy"
           class="h-9 w-auto max-w-[180px] object-contain object-left"
         />
-        <p class="text-[11px] text-white/55 flex items-center gap-1.5 mt-1">
+        <p class="text-[11px] text-white/60 flex items-center gap-1.5 mt-1">
           <span class="inline-block w-1.5 h-1.5 rounded-full cv-dot-lime"></span>
           <span id="userGreeting">Cordero, Táchira</span>
         </p>
@@ -164,20 +221,20 @@
       <div class="flex items-center gap-1.5 shrink-0">
         <a
           href="conductor.html"
-          class="px-3 py-1.5 rounded-xl cv-surface-2 border text-[11px] font-semibold text-white/85 hover:border-[var(--cv-lime)] transition"
+          class="px-3 py-1.5 rounded-xl cv-glass text-[11px] font-semibold text-white/90 hover:border-[var(--cv-lime)] transition"
         >
           Conductor
         </a>
         <a
           href="admin.html"
-          class="px-2.5 py-1.5 rounded-xl cv-surface-2 border text-[11px] font-semibold text-white/55 hover:border-[var(--cv-amber)] transition"
+          class="px-2.5 py-1.5 rounded-xl cv-glass text-[11px] font-semibold text-white/60 hover:border-[var(--cv-amber)] transition"
           title="Administración"
         >
           Admin
         </a>
         <button
           onclick="logoutUser()"
-          class="px-2.5 py-1.5 rounded-xl cv-surface-2 border text-[11px] font-semibold text-white/55 hover:text-red-400 hover:border-red-400/40 transition"
+          class="px-2.5 py-1.5 rounded-xl cv-glass text-[11px] font-semibold text-white/60 hover:text-red-400 hover:border-red-400/40 transition"
           title="Cerrar sesión"
         >
           Salir
@@ -186,16 +243,19 @@
     </header>
 
     <!-- Hero principal (Motor actual: Transporte) -->
-    <section class="cv-surface border rounded-3xl p-5 flex flex-col gap-4">
+    <section class="cv-surface-hero rounded-3xl p-5 flex flex-col gap-4">
       <div>
-        <span class="text-[11px] uppercase tracking-widest cv-text-lime font-bold">Activo en Cordero</span>
-        <h1 class="text-xl font-extrabold text-white mt-1">¿A dónde vas hoy?</h1>
-        <p class="text-xs text-white/60 mt-1">Pide moto, carro o camioneta verificada en segundos.</p>
+        <span class="inline-flex items-center gap-1.5 text-[10px] uppercase tracking-widest cv-text-lime font-bold px-2.5 py-1 rounded-full" style="background: rgba(164, 249, 30, 0.12); border: 1px solid rgba(164, 249, 30, 0.25);">
+          <span class="w-1.5 h-1.5 rounded-full cv-dot-lime"></span>
+          Activo en Cordero
+        </span>
+        <h1 class="text-xl font-extrabold text-white mt-2.5 tracking-tight">¿A dónde vas hoy?</h1>
+        <p class="text-xs text-white/65 mt-1">Pide moto, carro o camioneta verificada en segundos.</p>
       </div>
 
       <a
         href="pasajero.html"
-        class="w-full flex items-center justify-between cv-btn-lime font-bold text-sm px-4 py-3.5 rounded-2xl active:scale-[0.98] transition"
+        class="w-full flex items-center justify-between cv-btn-lime font-extrabold text-sm px-4 py-3.5 rounded-2xl active:scale-[0.98] transition"
       >
         <span class="flex items-center gap-2.5">
           <span class="text-base">📍</span>
@@ -222,13 +282,13 @@
           </div>
           <div>
             <h3 class="text-sm font-bold text-white">Transporte</h3>
-            <p class="text-[11px] text-white/60 mt-0.5">Moto, carro y camioneta</p>
+            <p class="text-[11px] text-white/65 mt-0.5">Moto, carro y camioneta</p>
           </div>
         </a>
 
         <button
           onclick="abrirProximamente('Mandados y Encomiendas', 'Envía llaves, sobres, medicinas o compras en moto dentro de Cordero.')"
-          class="text-left cv-surface border rounded-2xl p-4 flex flex-col justify-between gap-3 hover:border-[var(--cv-amber)]/60 transition active:scale-[0.98]"
+          class="text-left cv-card-pronto rounded-2xl p-4 flex flex-col justify-between gap-3 transition active:scale-[0.98]"
         >
           <div class="flex items-start justify-between">
             <span class="text-2xl opacity-85">📦</span>
@@ -242,7 +302,7 @@
 
         <button
           onclick="abrirProximamente('Delivery Local', 'Comida, panaderías, farmacias y abastos de Cordero directo a tu puerta.')"
-          class="text-left cv-surface border rounded-2xl p-4 flex flex-col justify-between gap-3 hover:border-[var(--cv-amber)]/60 transition active:scale-[0.98]"
+          class="text-left cv-card-pronto rounded-2xl p-4 flex flex-col justify-between gap-3 transition active:scale-[0.98]"
         >
           <div class="flex items-start justify-between">
             <span class="text-2xl opacity-85">🍔</span>
@@ -256,7 +316,7 @@
 
         <button
           onclick="abrirProximamente('Servicios y Oficios', 'Directorio verificado de electricistas, plomeros, mecánicos y técnicos del pueblo.')"
-          class="text-left cv-surface border rounded-2xl p-4 flex flex-col justify-between gap-3 hover:border-[var(--cv-amber)]/60 transition active:scale-[0.98]"
+          class="text-left cv-card-pronto rounded-2xl p-4 flex flex-col justify-between gap-3 transition active:scale-[0.98]"
         >
           <div class="flex items-start justify-between">
             <span class="text-2xl opacity-85">🛠️</span>
@@ -270,7 +330,7 @@
 
         <button
           onclick="abrirProximamente('Terrenos y Casas', 'Compra, venta y alquiler de inmuebles y terrenos verificados en Cordero.')"
-          class="text-left cv-surface border rounded-2xl p-4 flex flex-col justify-between gap-3 hover:border-[var(--cv-amber)]/60 transition active:scale-[0.98]"
+          class="text-left cv-card-pronto rounded-2xl p-4 flex flex-col justify-between gap-3 transition active:scale-[0.98]"
         >
           <div class="flex items-start justify-between">
             <span class="text-2xl opacity-85">🏡</span>
@@ -284,7 +344,7 @@
 
         <button
           onclick="abrirProximamente('Compra y Venta de Vehículos', 'Publica o busca carros y motos verificados en el municipio.')"
-          class="text-left cv-surface border rounded-2xl p-4 flex flex-col justify-between gap-3 hover:border-[var(--cv-amber)]/60 transition active:scale-[0.98]"
+          class="text-left cv-card-pronto rounded-2xl p-4 flex flex-col justify-between gap-3 transition active:scale-[0.98]"
         >
           <div class="flex items-start justify-between">
             <span class="text-2xl opacity-85">🚘</span>
@@ -304,7 +364,7 @@
         <span class="text-lg cv-text-amber">🛡️</span>
         <div>
           <h3 class="text-xs font-bold text-white">Confianza y verificación local</h3>
-          <p class="text-[11px] text-white/55 mt-0.5 leading-relaxed">
+          <p class="text-[11px] text-white/60 mt-0.5 leading-relaxed">
             Cada conductor en CorderoVoy está registrado con cédula, foto y placa para tu tranquilidad.
           </p>
         </div>
@@ -333,7 +393,7 @@
   <!-- 4. MODAL PARA SECCIONES "PRÓXIMAMENTE"                    -->
   <!-- ========================================================= -->
   <div id="modalProximo" class="fixed inset-0 z-40 hidden items-end sm:items-center justify-center backdrop-blur-sm p-4" style="background: rgba(0, 0, 0, 0.72);">
-    <div class="w-full max-w-sm cv-surface-2 border rounded-3xl p-6 flex flex-col gap-4">
+    <div class="w-full max-w-sm cv-surface border rounded-3xl p-6 flex flex-col gap-4">
       <div class="flex items-center justify-between">
         <div class="flex items-center gap-2">
           <img src="icono_CorderoVoy.png" alt="" class="h-5 w-5 rounded-md object-contain" />
@@ -351,13 +411,13 @@
           href="#"
           target="_blank"
           rel="noopener"
-          class="w-full text-center py-3 rounded-2xl cv-btn-lime font-bold text-xs transition"
+          class="w-full text-center py-3 rounded-2xl cv-btn-lime font-extrabold text-xs transition"
         >
           Quiero registrarme o saber más por WhatsApp
         </a>
         <button
           onclick="cerrarModal()"
-          class="w-full py-2.5 rounded-2xl cv-surface border text-xs font-semibold text-white/80 hover:border-[var(--cv-amber)]/50 transition"
+          class="w-full py-2.5 rounded-2xl cv-surface-2 border text-xs font-semibold text-white/80 hover:border-[var(--cv-amber)]/50 transition"
         >
           Entendido
         </button>
@@ -366,7 +426,7 @@
   </div>
 
   <script>
-    const WHATSAPP_NUMERO = '584140000000';
+    const WHATSAPP_NUMERO = '584129315743';
     const SESSION_KEY = 'corderovoy_session_v1';
     const USERS_KEY = 'corderovoy_users_v1';
 
